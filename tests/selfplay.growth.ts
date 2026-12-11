@@ -17,7 +17,13 @@ import { nominalWaterPerWell } from "@/domain/production/production.js";
 import { housingCapacity } from "@/domain/population/population.js";
 import { moneyExists } from "@/domain/economy/economy.js";
 import type { FoodReservePlan } from "@/domain/storage/reserve.js";
-import { canPay, farmsForAgeFoodGoal, farmsNeeded } from "./selfplay.stoneage.js";
+import {
+  canPay,
+  farmsForAgeFoodGoal,
+  farmsNeeded,
+  foodPostType,
+  foodPostsNeeded,
+} from "./selfplay.stoneage.js";
 import type { BuildingType } from "@/content/buildings.js";
 import type { BuildGroup, ParkPriority } from "./selfplay.governor.js";
 
@@ -130,15 +136,43 @@ const housingGroup = (ctx: GrowthContext): Step[] => {
         // grenier tombé à 14 et la porte de l'âge jamais franchie. Une maison
         // attend donc que les fermes couvrent la bouche suivante — la même
         // forme que la porte de l'eau juste au-dessus.
-        ctx.deps.count("farm") >= farmsNeeded(state, pop + 1) &&
+        // Step182 : le poste de nourriture de l'ÂGE (hutte à l'âge 1, ferme
+        // ensuite), pas la ferme en dur — sinon une colonie d'âge 1 attend une
+        // ferme que sa porte interdit et ne bâtit plus jamais une maison.
+        ctx.deps.count(foodPostType(state)) >= foodPostsNeeded(state, pop + 1) &&
         canPay(state, "residence", { moneyFloor: 60 }),
       () => ctx.deps.build("residence", false, 20),
     ],
   ];
 };
 
+/**
+ * L'âge 1 se nourrit de cueillette (Step182).
+ *
+ * Le propriétaire : « deux huttes, pour l'instant on est sur la cueillette ».
+ * Une hutte rend 8 nourriture/tick pour une main, donc deux huttes tiennent
+ * 16 bouches et la porte des 20 habitants s'ouvre à la troisième. La hutte est
+ * posée À PORTÉE d'un terrain (`foodDeposits`), sinon elle ne produit rien — la
+ * même loi que la carrière lit pour la pierre.
+ */
+const hutGroup = (ctx: GrowthContext): Step[] => {
+  const { state, banking } = ctx;
+  const target = foodPostsNeeded(state, state.population + 1);
+  return [
+    [
+      !banking && ctx.deps.count("gatheringHut") < target &&
+        canPay(state, "gatheringHut", { reserve: false }),
+      () => ctx.deps.buildNearDeposit("gatheringHut", state.foodDeposits, true, 20),
+    ],
+  ];
+};
+
 const farmGroup = (ctx: GrowthContext): Step[] => {
   const { state, banking, reserve } = ctx;
+  // Step182 : tant que l'âge est de pierre, la ferme n'existe pas encore et
+  // c'est la hutte qui porte la nourriture. L'âge 2 retrouve la doctrine ferme
+  // ci-dessous, sans un chiffre de changé.
+  if (state.age < 2) return hutGroup(ctx);
   const pop = state.population;
   // Step152: the ground is a CLOCK, not a source. A band that keeps eating off
   // it and builds nothing stands on a larder that empties in about 125 ticks;
@@ -197,17 +231,21 @@ const wellGroup = (ctx: GrowthContext): Step[] => {
 const industryGroup = (ctx: GrowthContext): Step[] => {
   const { state, banking, campCap } = ctx;
   return [
-    // Step153 (P3) : le camp est la CHAÎNE, pas une dépense de confort — il
-    // ne passe pas par le plancher, sinon une colonie à 12 bois (sous la
-    // réserve de la carrière) ne poserait jamais le seul bâtiment qui produit
-    // du bois. Son propre prix (2) suffit.
-    [
-      !banking && ctx.deps.count("lumberCamp") < campCap,
-      () => ctx.deps.buildNearDeposit("lumberCamp", state.woodDeposits, true, 20),
-    ],
+    // Step182 (propriétaire, 2026-12-11) : « le camp de bûcherons coûte 2 de
+    // pierre, la carrière coûte du bois ». La carrière passe donc DEVANT le
+    // camp : elle ouvre la chaîne (8 bois) et son produit paie la hache. Le
+    // camp garde son propre prix pour sa condition — il ne passe pas par le
+    // plancher, sinon une colonie à 8 bois (le prix de la carrière) ne le
+    // poserait jamais.
     [
       !banking && ctx.deps.count("quarry") < 1 && canPay(state, "quarry", { reserve: false }),
       () => ctx.deps.buildNearDeposit("quarry", state.stoneDeposits, true, 20),
+    ],
+    [
+      !banking &&
+        ctx.deps.count("lumberCamp") < campCap &&
+        canPay(state, "lumberCamp", { reserve: false }),
+      () => ctx.deps.buildNearDeposit("lumberCamp", state.woodDeposits, true, 20),
     ],
   ];
 };
@@ -293,7 +331,19 @@ export function planOrder(
   hoist: { parkPriority: ParkPriority; parkGate: boolean; secondCampNext: boolean },
   /** Step167 : les puits ne couvrent plus les bouches, le puits passe devant. */
   waterShort = false,
-): Array<BuildGroup | "parkHoist" | "wellHoist"> {
+  /**
+   * Step182 : l'âge 1 n'a pas encore sa chaîne du bois. Le camp se paie en
+   * pierre et la carrière en bois, donc tant qu'aucun camp ne coupe, le groupe
+   * `industry` passe devant les maisons, les huttes et les puits.
+   *
+   * Mesuré sans ce hissage : le filet du Centre (1 bois/tick) partait en puits
+   * (t9) et en maisons (t11, t14) et la carrière ne se posait qu'au **t41** —
+   * la porte reculait de t41 à t55 pour une chaîne que le joueur lisait à
+   * l'envers. Le groupe reste le même : c'est sa PLACE qui change, comme le
+   * hissage du puits de Step167.
+   */
+  chainShort = false,
+): Array<BuildGroup | "parkHoist" | "wellHoist" | "quarryHoist"> {
   const hoistsPark =
     hoist.parkPriority === "park-before-camp" && hoist.parkGate && hoist.secondCampNext;
   const planned: Array<BuildGroup | "parkHoist"> = hoistsPark
@@ -308,5 +358,8 @@ export function planOrder(
   // l'eau tombait à **zéro au tick 15**, satisfaction **33 %**, avec deux puits
   // (6 eau) pour douze lits. Le puits passe donc devant TOUT quand sa production
   // ne couvre plus les bouches — pas « avant les fermes » : avant le toit.
-  return waterShort ? ["wellHoist", ...planned] : planned;
+  const chained: Array<BuildGroup | "parkHoist" | "quarryHoist"> = chainShort
+    ? ["quarryHoist", ...planned]
+    : planned;
+  return waterShort ? ["wellHoist", ...chained] : chained;
 }

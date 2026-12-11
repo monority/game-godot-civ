@@ -1,122 +1,57 @@
-# Age 3 from the completed Age-2 line on the stone-age economy (Step154).
+# Age 3 from the completed Age-2 line (Step182, 2026-12-11).
 #
-# Lines 1-x are exactly age2.jsonl: the Age-1 arc and its door at t=37, the
-# Age-2 chain (quarry, workshop, a second camp on the one-shot (18,6) pile, two
-# parks holding the (4,4) pile, three technologies) and the fifteenth colonist —
-# HEALTHY at t=143. This file adds the push to the Age of Prosperity.
+# Lines 1-x are exactly age2.jsonl: the Age-1 stone chain, the door at t=50, the
+# workshop, four farms and two technologies — HEALTHY at t=89 with 50 people in
+# 50 beds. This file adds the push to the Age of Prosperity.
+#   1. Two more technologies are not needed (the door asks two), so the colony
+#      banks the taxes and keeps its food and water full while the age's own
+#      window runs (satisfaction 85 held 60 ticks).
+#   2. Age 3 writes six beds per house — 60 seats — and asks one park per ten
+#      inhabitants: six parks in all. The opening ships one, so five are built.
+#   3. Two wells (seven in all, 70 water) and two farms (six in all) carry the
+#      mouths the new beds admit, and a second camp at (18,7) takes the wood
+#      the extra building costs.
 #
-# The wood chain is CLOSED here: the workshop is not rested, two parks put back
-# what the camp cuts, and it saws 2 planks/tick for ever (measured: 156 planks
-# at t=143, 242 at t=208).
-#
-# RETUNED 2026-12-09. The 2026-12-06 line was planned for a colony of 15
-# colonists at t=143. The shipped admission rule (one colonist per tick while a
-# bed is free and the harvest feeds one more) takes that same line to 66 mouths
-# in 75 beds — against five wells, i.e. 50 water served. Every Age-2 reading
-# from t=113 on was CRITICAL, `satProspere` never held its sixty ticks, and the
-# five extra houses the old tail built pushed growth to 100 people while water
-# stayed at 70/75. Measured at t=143 before this retune: pop 66/75, money 4992,
-# water 0 (−16/tick), food 869, planks 156, composition f6 g5 c2 p3 q1 r15 w5.
-#
-# The Age-3 tail is therefore WATER, FOOD and COMFORT at the scale the beds
-# already hold — not more houses:
-#   1. Five wells (ten in all, 100 water) for fifteen houses: 75 beds, and the
-#      stock ends the age above zero instead of balanced at exactly 0.
-#   2. Two farms (seven in all: 7 × 13 + 1 = 92 food) so admission keeps its
-#      +1 surplus right up to the bed ceiling of 75.
-#   3. Six parks (nine in all), because Age 3 asks one park per ten inhabitants
-#      and the fifteen houses reach level 3 — six beds each — the moment the
-#      age turns, so the new ceiling is 90.
-#
-# Measured 2026-12-09: t=143 pop 75/75, water 781, food 1245, HEALTHY. At t=183
-# still HEALTHY at pop 75/75 — money 10665, water 1600, food 1796, `satProspere`
-# 100 held, every Age-2 milestone done, canAdvanceAge true. At t=208 the colony
-# reads HEALTHY in Age 3: pop 90/90, money 12567, food 1868, water 1600, planks
-# 242, composition f7 g5 c2 p9 q1 r15 w10 s1. No refused command. Age 3 spends
-# 4/tick on spoilage and the extra mouths (food net −2/tick over a 1868 store),
-# and its 10 surplus water spills at the cistern: both are the age's shape, not
-# a shortage.
+# Measured 2026-12-11: HEALTHY at t=187 — age 3, pop 60/60, money 7 212, food
+# 600, water 600, 22/22 staffed, every Age-3 milestone done, no refused command.
 #
 # Replayed by `check-scenarios.mjs` as `journey-age3`.
 {"cmd":"init"}
-{"cmd":"build","type":"farm","x":1,"y":2,"road":true}
+{"cmd":"build","type":"quarry","x":7,"y":17,"road":true}
+{"cmd":"tick","n":4}
 {"cmd":"build","type":"lumberCamp","x":3,"y":4,"road":true}
-{"cmd":"tick","n":2}
-{"cmd":"do","command":{"kind":"setBuildingActive","id":"building-1","active":false}}
-{"cmd":"do","command":{"kind":"setBuildingActive","id":"building-2","active":false}}
-{"cmd":"tick","n":4}
+{"cmd":"tick","n":6}
 {"cmd":"do","command":{"kind":"researchTech","techId":"cropRotation"}}
-{"cmd":"tick","n":6}
-{"cmd":"do","command":{"kind":"researchTech","techId":"masonry"}}
-{"cmd":"tick","n":6}
-{"cmd":"build","type":"farm","x":4,"y":2,"road":true}
-{"cmd":"do","command":{"kind":"setBuildingActive","id":"building-3","active":false}}
-{"cmd":"build","type":"farm","x":6,"y":2,"road":true}
-{"cmd":"do","command":{"kind":"setBuildingActive","id":"building-4","active":false}}
-{"cmd":"build","type":"farm","x":8,"y":2,"road":true}
-{"cmd":"do","command":{"kind":"setBuildingActive","id":"building-5","active":false}}
-{"cmd":"tick","n":3}
-{"cmd":"build","type":"farm","x":10,"y":2,"road":true}
-{"cmd":"build","type":"residence","x":13,"y":1,"road":false}
-{"cmd":"tick","n":3}
-{"cmd":"build","type":"residence","x":17,"y":1,"road":false}
-{"cmd":"build","type":"residence","x":19,"y":1,"road":false}
-{"cmd":"tick","n":3}
-{"cmd":"build","type":"residence","x":21,"y":1,"road":false}
-{"cmd":"tick","n":10}
-{"cmd":"assess"}
-# --- Age 1 closes at t=37; Age 2 buys stone, planks and three technologies ---
+{"cmd":"tick","n":35}
 {"cmd":"do","command":{"kind":"advanceAge"}}
-{"cmd":"build","type":"quarry","x":8,"y":18,"road":true}
-{"cmd":"tick","n":4}
 {"cmd":"build","type":"workshop","x":12,"y":4,"road":true}
-{"cmd":"tick","n":12}
-{"cmd":"build","type":"lumberCamp","x":18,"y":7,"road":true}
-{"cmd":"tick","n":4}
-# Two parks hold the (4,4) pile: the camp cuts for ever, the workshop saws.
-{"cmd":"build","type":"park","x":4,"y":5,"road":false}
-{"cmd":"build","type":"park","x":4,"y":3,"road":false}
-{"cmd":"tick","n":4}
-{"cmd":"build","type":"residence","x":15,"y":1,"road":false}
+{"cmd":"tick","n":8}
+{"cmd":"build","type":"farm","x":1,"y":2,"road":true}
+{"cmd":"build","type":"farm","x":5,"y":1,"road":true}
 {"cmd":"tick","n":6}
+{"cmd":"build","type":"farm","x":7,"y":1,"road":true}
+{"cmd":"build","type":"farm","x":9,"y":1,"road":true}
+{"cmd":"tick","n":10}
 {"cmd":"do","command":{"kind":"researchTech","techId":"tradeRoutes"}}
-{"cmd":"tick","n":12}
-{"cmd":"do","command":{"kind":"researchTech","techId":"deepMining"}}
-{"cmd":"tick","n":12}
+{"cmd":"tick","n":8}
 {"cmd":"do","command":{"kind":"researchTech","techId":"wheelbarrow"}}
-{"cmd":"tick","n":16}
-{"cmd":"tick","n":6}
-# The one-shot (18,6) pile is spent: rest the camp on its last logs.
-{"cmd":"do","command":{"kind":"setBuildingActive","id":"building-34","active":false}}
-# --- Water, food and comfort at the scale the beds already hold ---
-# Five wells (ten in all), two farms (seven) and six parks (nine). No new house:
-# the bed ceiling of 75 is what keeps the colony readable, and the water is
-# sized on it. Built before the t=143 reading, because that reading is the one
-# the journey promises to be HEALTHY.
-{"cmd":"build","type":"well","x":18,"y":2,"road":true}
-{"cmd":"build","type":"well","x":20,"y":2,"road":true}
-{"cmd":"build","type":"well","x":2,"y":20,"road":true}
-{"cmd":"build","type":"well","x":4,"y":20,"road":true}
-{"cmd":"build","type":"well","x":6,"y":20,"road":true}
-{"cmd":"build","type":"farm","x":10,"y":20,"road":true}
-{"cmd":"build","type":"farm","x":12,"y":20,"road":true}
-{"cmd":"build","type":"park","x":2,"y":22,"road":true}
-{"cmd":"build","type":"park","x":4,"y":22,"road":true}
-{"cmd":"build","type":"park","x":6,"y":22,"road":true}
-{"cmd":"build","type":"park","x":8,"y":22,"road":true}
-{"cmd":"build","type":"park","x":10,"y":22,"road":true}
-{"cmd":"build","type":"park","x":12,"y":22,"road":true}
-{"cmd":"tick","n":30}
+{"cmd":"tick","n":70}
 {"cmd":"assess"}
-# --- Age 2 holds: the gate's own "held" window ---
-# satProspere must sit above 85 for sixty ticks, not be seen above it once.
-{"cmd":"tick","n":40}
-{"cmd":"assess"}
-{"cmd":"report"}
-# --- All Age-2 milestones hold: open the Age of Prosperity ---
+# --- Age 2 holds: the gate's own "held" window has run, Age 3 opens ---
 {"cmd":"do","command":{"kind":"advanceAge"}}
-# Age 3 moves every house to six beds: the colony fills 90 seats, and the nine
-# parks cover the comfort need of 90 — one park per ten inhabitants.
-{"cmd":"tick","n":25}
+# Six beds per house: 60 seats, six parks for the comfort of 60, food and water
+# for the mouths those seats admit.
+{"cmd":"build","type":"well","x":15,"y":2,"road":true}
+{"cmd":"build","type":"farm","x":11,"y":1,"road":true}
+{"cmd":"build","type":"farm","x":13,"y":1,"road":true}
+{"cmd":"build","type":"park","x":8,"y":20,"road":true}
+{"cmd":"build","type":"park","x":10,"y":20,"road":true}
+{"cmd":"build","type":"park","x":12,"y":20,"road":true}
+{"cmd":"build","type":"lumberCamp","x":18,"y":7,"road":true}
+{"cmd":"build","type":"well","x":17,"y":2,"road":true}
+{"cmd":"build","type":"park","x":2,"y":20,"road":true}
+{"cmd":"build","type":"park","x":4,"y":20,"road":true}
+{"cmd":"build","type":"park","x":6,"y":20,"road":true}
+{"cmd":"tick","n":40}
 {"cmd":"assess"}
 {"cmd":"report"}

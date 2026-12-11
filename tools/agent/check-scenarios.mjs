@@ -142,19 +142,25 @@ scenario("labour-ceiling", [
  * The opening colony is a food-deficit start that a farm and a road repair;
  * this is the loop the first playtest had to prove by hand.
  */
-scenario("farm-repairs-deficit", [
+/**
+ * The Age-1 food post repairs a deficit (Step182: the farm is an Age-2
+ * discovery, so the post this scenario builds is the gathering hut). The hut
+ * needs a foraging ground within two cells; the shipped board carries the
+ * opening's own patches, and (1,2) reaches one.
+ */
+scenario("hut-repairs-deficit", [
   { cmd: "init" },
   { cmd: "do", command: { kind: "placeRoads", cells: ["2,2"] } },
-  { cmd: "do", command: { kind: "placeBuilding", type: "farm", x: 1, y: 2 } },
+  { cmd: "do", command: { kind: "placeBuilding", type: "gatheringHut", x: 1, y: 2 } },
   { cmd: "tick", n: 40 },
   { cmd: "state" },
 ], (replies, notes) => {
   const state = lastState(replies);
-  const farm = Object.values(state.buildings).find((b) => b.type === "farm" && b.x === 1 && b.y === 2);
-  check(Boolean(farm), "the farm is in the state", notes);
-  check(farm?.staffed === true, "the farm on a road is staffed and working", notes);
+  const hut = Object.values(state.buildings).find((b) => b.type === "gatheringHut" && b.x === 1 && b.y === 2);
+  check(Boolean(hut), "the hut is in the state", notes);
+  check(hut?.staffed === true, "the hut on a road is staffed and working", notes);
   check(num(state, "resources", "food") > 0, "the colony still has food after the build", notes);
-  notes.facts.push(`farm staffed=${farm?.staffed} · food ${num(state, "resources", "food")} after 40 ticks`);
+  notes.facts.push(`hut staffed=${hut?.staffed} · food ${num(state, "resources", "food")} after 40 ticks`);
 });
 
 /** A famine must be survivable or fatal on purpose — never silent. */
@@ -207,14 +213,14 @@ scenario("save-resumes", [
 scenario("determinism", [
   { cmd: "init" },
   { cmd: "do", command: { kind: "placeRoads", cells: ["2,2"] } },
-  { cmd: "do", command: { kind: "placeBuilding", type: "farm", x: 1, y: 2 } },
+  { cmd: "do", command: { kind: "placeBuilding", type: "gatheringHut", x: 1, y: 2 } },
   { cmd: "tick", n: 120 },
   { cmd: "state" },
 ], (replies, notes) => {
   const script = [
     { cmd: "init" },
     { cmd: "do", command: { kind: "placeRoads", cells: ["2,2"] } },
-    { cmd: "do", command: { kind: "placeBuilding", type: "farm", x: 1, y: 2 } },
+    { cmd: "do", command: { kind: "placeBuilding", type: "gatheringHut", x: 1, y: 2 } },
     { cmd: "tick", n: 120 },
     { cmd: "state" },
   ];

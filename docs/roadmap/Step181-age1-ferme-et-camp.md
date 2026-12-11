@@ -1,9 +1,9 @@
 # Step181 — L'âge 1 se nourrit sans ferme, et le camp se taille en pierre (2026-12-11)
 
-**Statut : PLAN SEUL.** Aucune règle du jeu n'est changée par ce document.
-Les chiffres marqués **fait** sont lus dans le code ou mesurés le 2026-12-11 ;
-ceux marqués **dérivé** sont de l'arithmétique sur ces faits. Le parc a déjà
-été livré (âge 2, commit `2a79786`) : ce plan ne le rouvre pas.
+**Statut : LIVRÉ le 2026-12-11 (Step182) — voir §8 pour les chiffres
+mesurés.** Les chiffres marqués **fait** sont lus dans le code ou mesurés le
+2026-12-11 ; ceux marqués **dérivé** sont de l'arithmétique sur ces faits. Le
+parc a déjà été livré (âge 2, commit `2a79786`) : ce plan ne le rouvre pas.
 
 ---
 
@@ -207,3 +207,44 @@ desserrer la porte.
 - Il n'ajoute aucune ressource, aucune migration de sauvegarde.
 - Il ne promet pas que la porte reste exactement à t41 : la cible est ≤ t50,
   mesurée, pas espérée.
+
+---
+
+## 8. Livré le 2026-12-11 (Step182) — ce que la mesure a dit
+
+**Décisions du propriétaire** : le camp coûte **2 pierre**, la carrière reste
+en bois, la ferme est une découverte de l'âge 2, et l'âge 1 mange de la
+cueillette (deux huttes d'abord, les chasseurs plus tard). D1 est donc tranché
+**sans** semer de pierre (O3 de la §4) : la chaîne `bois → carrière → pierre →
+camp` est le premier geste de l'âge. D2 : `cropRotation` reste la techno de la
+porte — elle se paie pour l'âge 2.
+
+| fait mesuré | valeur | lecture |
+| --- | --- | --- |
+| porte de l'âge 1 | **t53** (t41 avant) | les douze ticks sont la carrière et la pierre, pas les huttes |
+| population à la porte | **20** | 3 huttes construites, 2 staffées à cet instant (9 postes staffés) |
+| famine | jamais 0 après t5 | les 5 ticks à zéro sont le départ à 0/0/0 |
+| satisfaction minimale | **78 %** (t11) | au-dessus du palier `correct` (70) |
+| plateau D2 | âge 2 à **t30**, pop **120** à t2400 | la référence complète tient |
+| la ligne sans le hissage | porte **t55** | le filet du Centre part en hutte et en puits |
+| la ligne sans le garde-fou de recherche | **figée à 40 bouches** | 10 des 12 bois en techno au tick 2, carrière jamais payable |
+
+**Deux huttes ne suffisent pas à 20 bouches** : elles rendent 16/tick et
+l'admission exige `récolte ≥ population + 1`. Le jalon « deux huttes » est le
+premier de l'âge ; la troisième est ce que la porte des 20 demande. C'est écrit
+ici parce que le chiffre du propriétaire (20) et la loi (16) ne disent pas la
+même chose, et c'est la loi qui décide.
+
+**Tenir l'âge 1 est fini par la terre** : la même ligne,jouée 150 ticks en
+restant à l'âge 1, remplit ses 40 lits (t77) puis la cueillette s'épuise —
+nourriture 0 sur 90 ticks, bois 0 au t150, 2 huttes encore staffées sur 5. Ce
+n'est pas un défaut de la porte (elle s'ouvre à t53) : c'est la forme de l'âge
+de pierre, et la raison pour laquelle la ferme est ce que l'âge 2 apporte. Les
+chasseurs que le propriétaire annonce sont la réponse suivante, pas ce pas.
+
+**Conséquence de posture à connaître** : la chaîne de pierre est la même pour
+toutes les postures, donc la première moitié de la partie ne les départage plus
+— `taught` = `shipped` (0.620), la lecture fait jeu égal sur `base` et cède ses
+deux variantes (0.583 contre 0.620), la moyenne passe à 0.595 contre 0.620. Ce
+sont des gardes re-datées avec leur cause, pas des gardes relâchées : si la
+chaîne cesse d'être le goulot commun, ces trois lignes le diront.

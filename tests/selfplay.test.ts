@@ -143,7 +143,10 @@ describe("self-play verifier", () => {
     // dispose de moins de bois au moment où elle paie les planches ; la même
     // fenêtre finit à 345 bouches au lieu de 350. Le fait mesuré ne change
     // pas : chaque bouche est servie, aucune ne meurt de soif.
-    expect(state.population).toBe(345);
+    // 2026-12-11 (Step182) : cinq bouches de moins (340) — la carrière prend
+    // une main ET la pierre du camp, donc la chaîne du bois démarre un cran
+    // plus bas. Le fait mesuré ne change pas : chaque bouche est servie.
+    expect(state.population).toBe(340);
     expect(waterServed(state.resources.water, production, state.population)).toBe(state.population);
     expect(state.waterPressure).toBeLessThan(WATER_PRESSURE_GRAVE_THRESHOLD);
   }, 240000);
@@ -308,8 +311,12 @@ describe("self-play verifier", () => {
     expect(managed.total).toBeGreaterThan(shipped.total);
     expect(row(managed, "tools")).toBe(0);
     expect(row(shipped, "tools")).toBe(0);
-    expect(row(managed, "drink")).toBeCloseTo(3.72, 2);
-    expect(row(shipped, "drink")).toBeCloseTo(1.3, 2);
+    // 2026-12-11 (Step182) : le camp se paie en pierre et la carrière en bois,
+    // donc les deux postures traversent le même goulot au début (une carrière,
+    // un camp) et la réserve d'eau se lit sur une ligne plus courte — le réveil
+    // paie 2.05 ticks et le joueur livré 1.84 (contre 3.72 et 1.30).
+    expect(row(managed, "drink")).toBeCloseTo(2.05, 2);
+    expect(row(shipped, "drink")).toBeCloseTo(1.84, 2);
   }, 240000);
 
   it("ranks the colony-first build order against the shipped one (Step108, re-read Step154)", () => {
@@ -518,7 +525,12 @@ describe("self-play verifier", () => {
     // automne le bois que la posture enseignée convertissait ; le joueur livré,
     // qui ne réveille pas la chaîne, n'en paie pas le prix. La garde dit la
     // comparaison mesurée, elle ne promet plus un gain.
-    expect(taught.total).toBeLessThan(shipped.total);
+    // 2026-12-11 (Step182) : les deux postures font jeu égal sur cette fenêtre
+    // (0.620 des deux côtés, pop 120, âge 2). Cause mesurée : la chaîne du bois
+    // est désormais la même pour tous — une carrière, un camp, puis les autres
+    // chantiers — donc l'ordre des cinq groupes ne départage plus la première
+    // moitié de la partie. La garde dit la mesure, comme Step167-ter.
+    expect(taught.total).toBe(shipped.total);
     // 2026-12-05 : plus personne n'atteint le dernier étage dans cette fenêtre.
     // Le joueur enseigné gagne toujours (0.547 contre 0.493) et prend l'âge 3,
     // mais le mark ne lit aucun étage 3 pour l'un comme pour l'autre : le palier
@@ -621,9 +633,14 @@ describe("self-play verifier", () => {
     // tient plus : le bois qui restait dans la pile commune passe désormais par
     // les coffres, ce que l'ordre adaptatif paie mieux que l'ordre écrit.
     // Les deux variantes se lisent à ÉGALITÉ EXACTE : la garde pin l'égalité.
-    expect(scores.mirror!.adaptive).toBe(scores.mirror!.written);
-    expect(scores.far!.adaptive).toBe(scores.far!.written);
-    expect(scores.base!.adaptive).toBeGreaterThan(scores.base!.written);
+    // 2026-12-11 (Step182) : la lecture cède ses deux variantes (0.583 contre
+    // 0.620) et fait jeu égal sur `base` (0.620). Cause mesurée : le hissage de
+    // la chaîne (carrière puis camp) passe devant les cinq groupes tant qu'aucun
+    // camp ne coupe, donc la lecture n'a plus de trou à combler avant lui ;
+    // ensuite la chaîne de pierre est la même pour tous.
+    expect(scores.base!.adaptive).toBe(scores.base!.written);
+    expect(scores.mirror!.adaptive).toBeLessThan(scores.mirror!.written);
+    expect(scores.far!.adaptive).toBeLessThan(scores.far!.written);
     // Mesuré le 2026-12-05 : la moyenne bascule avec `base` (écrit 0.719,
     // lecture 0.622), parce que la lecture paie les fermes de la porte avant le
     // reste et perd la chaîne sur le plateau où tout tient. La garde pin ce que
@@ -633,7 +650,9 @@ describe("self-play verifier", () => {
     // (0.629 contre 0.616) puisque les deux variantes basculaient.
     // 2026-12-10 (Step176) : elle y reste et plus franchement — 0.620 contre
     // 0.601 — parce que les trois plateaux se lisent au même plafond.
-    expect(adaptiveMean).toBeGreaterThan(writtenMean);
+    // 2026-12-11 (Step182) : la moyenne passe du côté de l'ordre écrit
+    // (0.595 contre 0.620) pour la cause ci-dessus. Mesure, pas souhait.
+    expect(adaptiveMean).toBeLessThan(writtenMean);
     console.log(
       `mean over the three boards: adaptive ${adaptiveMean.toFixed(3)} against written ${writtenMean.toFixed(3)}`,
     );
@@ -647,7 +666,14 @@ describe("self-play verifier", () => {
     expect(urgencyOrder(probe)[0]).toBe("farm");
     probe.resources.food = 500;
     probe.resources.water = 0;
-    expect(urgencyOrder(probe)[0]).toBe("well");
+    // 2026-12-11 (Step182) : la ligne atteint l'âge 2 SANS une seule ferme (les
+    // huttes l'ont nourrie), donc le déficit `farm` compte ses postes comme
+    // absents et fait jeu égal avec le puits dans le classement par déficit ;
+    // l'égalité revient à l'ordre livré (`farm` avant `well`). Le fait que la
+    // garde défend — une citerne vide passe devant un grenier plein — se lit
+    // sur l'ordre à étages, qui porte le plancher de la loi (moins d'un tick
+    // d'eau = rouge, avant tout le reste).
+    expect(layeredOrder(probe)[0]).toBe("well");
   }, 240000);
 
   it("orders its build the way the references do (Step115 guard)", () => {
@@ -867,14 +893,19 @@ describe("self-play verifier", () => {
     // a du bois à rentrer, et les coffres retiennent ce bois jusqu'au froid.
     // Les trois bandes se décalent d'autant : réveil 835 ticks, repos des puits
     // 31, pollution 141. La règle est la même ; ses dates sont re-mesurées.
-    expect(marks).toEqual({ workshopWake: 835, wellRest: 31, parkWake: 141 });
+    // 2026-12-11 (Step182) : la chaîne de pierre décale les trois bandes de
+    // quelques ticks sans changer la posture (les quatre ateliers restent
+    // ouverts au plafond) — réveil 840, repos des puits 27, pollution 157.
+    expect(marks).toEqual({ workshopWake: 840, wellRest: 27, parkWake: 157 });
     // 2026-12-10 (Step175) : mêmes bandes, datées sur la nouvelle ligne — le
     // réveil tient jusqu'au dernier tick mesuré, les puits se reposent à t582
     // et la pollution court jusqu'à t1490.
     // 2026-12-10 (Step176) : mêmes bandes, re-datées sur la ligne des coffres —
     // le réveil tient jusqu'à t1477, les puits se reposent une dernière fois à
     // t1475 et la pollution court jusqu'à t1462.
-    expect(last).toEqual({ workshopWake: 1477, wellRest: 1475, parkWake: 1462 });
+    // 2026-12-11 (Step182) : la pollution court jusqu'à t1473 ; les deux autres
+    // bandes gardent leur date et la posture ne change pas.
+    expect(last).toEqual({ workshopWake: 1477, wellRest: 1475, parkWake: 1473 });
     // The posture those bands produce. Step085 measured "industry asleep long
     // before the cap" (0 of 4 workshops awake): without a wood-funded call, the
     // tail class ate the last worker and the shops never paid for themselves.

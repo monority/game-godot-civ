@@ -200,9 +200,11 @@ describe("Step128 park placement", () => {
     const referenceParks = parksOf(reference).slice(0, 2);
     const candidateParks = parksOf(candidate).slice(0, 2);
 
+    // 2026-12-11 (Step182) : la chaîne de pierre décale les deux parcs d'un
+    // tick (51 et 52) ; les cellules et les piles ne bougent pas.
     expect(referenceParks.map((p) => [p.tick, p.x, p.y, p.deposits])).toEqual([
-      [50, 12, 5, ["12,4"]],
-      [51, 3, 4, ["3,3"]],
+      [51, 12, 5, ["12,4"]],
+      [52, 3, 4, ["3,3"]],
     ]);
     expect(candidateParks).toEqual(referenceParks);
     // The first camp is decided before any park and cannot move.

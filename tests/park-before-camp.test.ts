@@ -73,6 +73,9 @@ function pendingCampAndPark(): ReturnType<typeof growthGroups> {
     stoneDeposits: [{ x: 10, y: 10, amount: 60 }],
   });
   state.resources.wood = 20;
+  // Step182 : le camp se paie 2 PIERRE (la carrière se paie en bois). Le
+  // fixture fournit donc le prix du camp, comme il fournissait le bois.
+  state.resources.stone = 2;
   state.pollution = 30;
   const deps: GrowthDeps = {
     // Un seul camp debout, aucun parc : exactement la fenêtre du hissage.
@@ -150,11 +153,14 @@ describe("Step127 park before the second camp", () => {
     const candidate = play("park-before-camp");
     expect(candidate).toEqual(reference);
 
+    // 2026-12-11 (Step182) : l'ouverture passe par la CARRIÈRE (8 bois) puis
+    // par la pierre, donc le premier camp se pose au tick 3 et non au tick 1 ;
+    // le second suit au tick 4, et les parcs glissent d'un tick (51, 52).
     expect(camps(reference).map((c) => [c.tick, c.x, c.y, c.deposits])).toEqual([
-      [1, 13, 4, ["12,4"]],
-      [2, 4, 3, ["3,3"]],
+      [3, 13, 4, ["12,4"]],
+      [4, 4, 3, ["3,3"]],
     ]);
-    expect(parks(reference).map((p) => p.tick)).toEqual([50, 51]);
+    expect(parks(reference).map((p) => p.tick)).toEqual([51, 52]);
     expect(camps(reference)[1]!.tick).toBeLessThan(parks(reference)[0]!.tick);
   });
 
@@ -169,8 +175,8 @@ describe("Step127 park before the second camp", () => {
     // repousse. Le pin garde ce que la scène produit, et le placement lui-même
     // reste mesuré sur un état construit (`park-distinct.test.ts`).
     expect(built.map((p) => [p.tick, p.x, p.y, p.deposits])).toEqual([
-      [50, 12, 5, ["12,4"]],
-      [51, 3, 4, ["3,3"]],
+      [51, 12, 5, ["12,4"]],
+      [52, 3, 4, ["3,3"]],
     ]);
     for (const park of built) expect(park.regrows).toEqual([false]);
     // Le parc borde bien `12,4`, et la pile a encore du bois au moment où il
@@ -183,7 +189,7 @@ describe("Step127 park before the second camp", () => {
     for (const policy of ["shipped", "park-before-camp"] as const) {
       const trace = play(policy);
       const firstCamp = camps(trace)[0]!;
-      expect(firstCamp).toMatchObject({ tick: 1, x: 13, y: 4, deposits: ["12,4"] });
+      expect(firstCamp).toMatchObject({ tick: 3, x: 13, y: 4, deposits: ["12,4"] });
       for (const park of parks(trace)) expect(park.tick).toBeGreaterThan(firstCamp.tick);
     }
   });
@@ -215,6 +221,8 @@ describe("Step127 park before the second camp", () => {
     expect(camp1!.money).toBe(0);
     expect(camp2!.money).toBe(0);
     const [first] = parks(trace);
-    expect(first!.money).toBe(577);
+    // 2026-12-11 (Step182) : la carrière et la pierre du camp prennent deux
+    // ticks de plus, donc la caisse du premier parc lit 612 au lieu de 577.
+    expect(first!.money).toBe(612);
   });
 });

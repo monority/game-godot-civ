@@ -106,6 +106,14 @@ export const BUILDING_DEFINITIONS: Record<BuildingType, BuildingDefinition> = {
     displayName: "Ferme",
     displayNamePlural: "Fermes",
     constructionTicks: 2,
+    // Âge 2 (propriétaire, 2026-12-11 : « les fermes arrivent tard. Dans l'âge
+    // 1, on est littéralement des hommes des grottes… ils découvrent le feu »).
+    // L'agriculture est une DÉCOUVERTE de l'âge 2, pas un achat de début de
+    // partie : à l'âge de pierre on mange ce que la terre donne (la hutte de
+    // cueillette, 8/tick), on ne laboure pas. La ferme reste le gain par main
+    // (12/tick et un sol qui ne s'épuise pas), donc elle est la première chose
+    // que l'âge 2 rend possible.
+    requiredAge: 2,
     moneyCost: 0,
     woodCost: 3,
     plankCost: 0,
@@ -186,15 +194,19 @@ export const BUILDING_DEFINITIONS: Record<BuildingType, BuildingDefinition> = {
     displayNamePlural: "Camps de bûcherons",
     constructionTicks: 2,
     moneyCost: 0,
-    // Step169 (propriétaire, 2026-12-09) : GRATUIT. C'est la seule construction
-    // à prix nul du catalogue, et c'est le sens de l'âge 1 : couper est le
-    // premier geste, donc il ne peut jamais être refusé. Un camp payé laissait
-    // une colonie sans bois dépendre du seul filet du Centre (1/tick),
-    // c'est-à-dire attendre ; l'âge doit commencer par un geste, pas par une
-    // attente.
+    // Step169 (propriétaire, 2026-12-09) : le camp était GRATUIT, parce que
+    // couper est le premier geste de l'âge de pierre. Step182 (propriétaire,
+    // 2026-12-11) le paie en PIERRE : « le camp de bûcherons, il coûte, on va
+    // dire, 2 de pierre. La carrière de pierre coûte du bois. » Une hache est
+    // une pierre taillée — on ne coupe pas un arbre à mains nues. Le premier
+    // geste de l'âge devient donc la CARRIÈRE (8 bois), puis la pierre paie le
+    // camp, et le camp paie le reste : le Centre ramasse 1 bois/tick sans
+    // route, donc la carrière reste toujours atteignable et l'âge ne se bloque
+    // pas. La carrière ne se paie jamais en pierre (ce serait le verrou de son
+    // seul producteur).
     woodCost: 0,
     plankCost: 0,
-    stoneCost: 0,
+    stoneCost: 2,
     waterCost: 0,
     jobCapacity: 1,
     housingCapacity: 0,

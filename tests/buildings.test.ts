@@ -50,14 +50,19 @@ describe("building placement", () => {
       ok: false,
       reason: "insufficientPlanks",
     });
-    // The same farm in the stone age is refused for want of TIMBER, with
-    // planks in store: the price is the age's, never the catalogue's.
+    // Step182 : la ferme est un bâtiment de l'ÂGE 2, donc l'âge de pierre la
+    // refuse sur son âge, pas sur son prix. Le prix en BOIS (et planches en
+    // réserve) se lit sur un bâtiment que l'âge 1 autorise : le puits, 5 bois
+    // à l'âge 1 contre 5 planches à l'âge 2.
     const stoneAge = freshState();
     stoneAge.age = 1;
     stoneAge.resources.wood = 0;
     const timberPoor = freeCell(stoneAge);
     expect(
       applyCommand(stoneAge, { kind: "placeBuilding", type: "farm", x: timberPoor.x, y: timberPoor.y }),
+    ).toEqual({ ok: false, reason: "ageLocked" });
+    expect(
+      applyCommand(stoneAge, { kind: "placeBuilding", type: "well", x: timberPoor.x, y: timberPoor.y }),
     ).toEqual({ ok: false, reason: "insufficientWood" });
     state.resources.wood = 200;
     // Step179 : l'entrepôt demande Maçonnerie ; ce cas mesure ses PRIX.

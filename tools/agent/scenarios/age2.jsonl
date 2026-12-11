@@ -1,110 +1,45 @@
-# Age 2 from the shipped opening on the stone-age economy (Step154).
+# Age 2 from the shipped opening (Step182, 2026-12-11).
 #
-# Lines 1-x are exactly balanced.jsonl: the Age-1 arc (wood chain first, two
-# timber-priced technologies, five farms, four houses) and its door at t=37.
-# This file then plays Age 2, which is where MONEY begins
-# (`MONEY_START_AGE = 2`): taxes mint the treasury that pays the Age-2
-# technologies, and the workshop finally has a customer.
+# Lines 1-x are exactly balanced.jsonl: the Age-1 stone chain (quarry paid in
+# timber, camp paid in stone, one technology) and its door, open at t=50. This
+# file then plays Age 2, where MONEY begins (`MONEY_START_AGE = 2`) and where
+# the FARM becomes available again:
+#   1. The workshop at (12,4): 6 wood + 2 stone + 1 water. It saws 2 wood into
+#      2 planks, and from Age 2 the light buildings are paid in PLANKS
+#      (`PLANKS_AT_AGE_2`).
+#   2. Four farms (3 planks each), because the age writes five beds per house:
+#      ten houses hold 50 people, and four farms (12/tick with Crop Rotation
+#      adding one) plus the surviving huts feed them.
+#   3. Two Age-2 technologies (150 $ each, paid by taxes) — the door asks two in
+#      total and Crop Rotation is the first.
 #
-# The age-2 chain, in the order the arithmetic demands:
-#   1. A quarry at (8,18), beside the (7,18) stone pile. Stone is what the
-#      workshop is made of, and the quarry is deliberately still paid in wood:
-#      stone cannot buy its own producer.
-#   2. A workshop at (12,4): 6 wood + 2 stone. It turns 2 wood into 2 planks,
-#      and planks are the Age-2 building currency (`PLANKS_AT_AGE_2`).
-#   3. A second camp at (18,7) on the (18,6) deposit. That pile is a ONE-SHOT:
-#      120 units against 2/tick is sixty ticks of cutting, and nothing grows
-#      there — the camp is rested on its last logs before the pile reads empty,
-#      because a staffed camp with no deposit in reach is a CRITICAL reading
-#      (measured at t=133 when it was left running).
-#   4. TWO PARKS beside the (4,4) deposit, and the first camp stays at work.
-#      This is the wood chain closing (Step154 lot 7, measured): a camp cuts
-#      2/tick and a park grows 1/tick back into the adjacent pile, so two parks
-#      hold the ground and the camp cuts for ever. One park halves the drain and
-#      settles the pile at its last unit (1 plank/tick); two run the workshop at
-#      full rate (2 planks/tick) with the deposit frozen. The workshop and the
-#      camps are NOT paid twice: a park costs 4 planks and has no upkeep.
-#   5. A residence (3 planks) for the fifteenth colonist, and the three
-#      Age-2 technologies (150 $ each, paid from taxes: the treasury reads
-#      +18/tick at fifteen colonists).
-#
-# Measured 2026-12-06: HEALTHY at t=143 — age 2, pop 15/15, money 1512, food
-# 134, water 80, wood 145, planks 187, stone 238, 38 buildings, five
-# technologies, every Age-2 milestone done, no refused command. The forest is a
-# steady state, so the wood line carries NO countdown: the (4,4) pile holds at
-# 10 units while the camp cuts 2/tick, and the (18,6) pile keeps the 4 units
-# left when its camp was rested.
-#
-# Before the parks this same line froze at t=133 — wood 1, a starved camp, 12
-# units stranded under (4,4) — and the wood countdown stayed silent until the
-# warning fired, because the projection read a still-total as "sustainable"
-# (`cuttingStopsInTicks`, same lot). The journey now runs thirty ticks past that
-# tick, so a regression of the loop cannot hide behind its own ending.
+# Measured 2026-12-11: HEALTHY at t=107 — age 2, pop 50/50, money 3 171, food
+# 600, water 600, 17/17 staffed, two technologies, every Age-2 milestone done,
+# no refused command.
 #
 # Replayed by `check-scenarios.mjs` as `journey-age2`.
 {"cmd":"init"}
-{"cmd":"build","type":"farm","x":1,"y":2,"road":true}
+{"cmd":"build","type":"quarry","x":7,"y":17,"road":true}
+{"cmd":"tick","n":4}
 {"cmd":"build","type":"lumberCamp","x":3,"y":4,"road":true}
-{"cmd":"tick","n":2}
-{"cmd":"do","command":{"kind":"setBuildingActive","id":"building-1","active":false}}
-{"cmd":"do","command":{"kind":"setBuildingActive","id":"building-2","active":false}}
-{"cmd":"tick","n":4}
+{"cmd":"tick","n":6}
 {"cmd":"do","command":{"kind":"researchTech","techId":"cropRotation"}}
-{"cmd":"tick","n":6}
-{"cmd":"do","command":{"kind":"researchTech","techId":"masonry"}}
-{"cmd":"tick","n":6}
-{"cmd":"build","type":"farm","x":4,"y":2,"road":true}
-{"cmd":"do","command":{"kind":"setBuildingActive","id":"building-3","active":false}}
-{"cmd":"build","type":"farm","x":6,"y":2,"road":true}
-{"cmd":"do","command":{"kind":"setBuildingActive","id":"building-4","active":false}}
-{"cmd":"build","type":"farm","x":8,"y":2,"road":true}
-{"cmd":"do","command":{"kind":"setBuildingActive","id":"building-5","active":false}}
-{"cmd":"tick","n":3}
-{"cmd":"build","type":"farm","x":10,"y":2,"road":true}
-{"cmd":"build","type":"residence","x":13,"y":1,"road":false}
-{"cmd":"tick","n":3}
-{"cmd":"build","type":"residence","x":17,"y":1,"road":false}
-{"cmd":"build","type":"residence","x":19,"y":1,"road":false}
-{"cmd":"tick","n":3}
-{"cmd":"build","type":"residence","x":21,"y":1,"road":false}
-{"cmd":"tick","n":10}
+{"cmd":"tick","n":35}
 {"cmd":"assess"}
-# --- Age 1 closes at t=37; the treasury starts at 0 and taxes fill it ---
+# --- The Age-1 door is open; Age 2 buys planks, farms and technologies ---
 {"cmd":"do","command":{"kind":"advanceAge"}}
-{"cmd":"build","type":"quarry","x":8,"y":18,"road":true}
-{"cmd":"tick","n":4}
-# 2 stone delivered: the workshop can be paid (6 wood + 2 stone).
 {"cmd":"build","type":"workshop","x":12,"y":4,"road":true}
-{"cmd":"tick","n":12}
-# Second camp on the one-shot pile: 120 units, sixty ticks of cutting.
-{"cmd":"build","type":"lumberCamp","x":18,"y":7,"road":true}
-{"cmd":"tick","n":4}
-# The (4,4) pile is down to its last logs after paying the Age-1 door. Two parks
-# put back what the first camp cuts: measured steady state, no countdown.
-{"cmd":"build","type":"park","x":4,"y":5,"road":false}
-{"cmd":"build","type":"park","x":4,"y":3,"road":false}
-{"cmd":"tick","n":4}
-{"cmd":"build","type":"residence","x":15,"y":1,"road":false}
-{"cmd":"tick","n":6}
-{"cmd":"do","command":{"kind":"researchTech","techId":"tradeRoutes"}}
-{"cmd":"tick","n":12}
-{"cmd":"do","command":{"kind":"researchTech","techId":"deepMining"}}
-{"cmd":"tick","n":12}
-{"cmd":"do","command":{"kind":"researchTech","techId":"wheelbarrow"}}
-{"cmd":"tick","n":16}
-{"cmd":"tick","n":6}
-# The (18,6) pile is nearly spent: rest the camp before it reads as empty.
-{"cmd":"do","command":{"kind":"setBuildingActive","id":"building-34","active":false}}
-# Step167-bis re-date: the D2 houses sleep four (five at Age 2) and the farms
-# feed ten, so the tail of this journey now has to feed and water the people
-# those beds admit. Measured without it: t143 CRITICAL, 56/75 housed, food
-# -1/tick, then water 50/75. With it: t143 HEALTHY, 75/75 housed, food 629,
-# water 814, no refused command.
+{"cmd":"tick","n":8}
+# Planks in hand: the farm is the Age-2 food post, 12/tick for one hand.
+{"cmd":"build","type":"farm","x":1,"y":2,"road":true}
 {"cmd":"build","type":"farm","x":5,"y":1,"road":true}
+{"cmd":"tick","n":6}
 {"cmd":"build","type":"farm","x":7,"y":1,"road":true}
-{"cmd":"build","type":"well","x":9,"y":1,"road":true}
-{"cmd":"build","type":"well","x":11,"y":1,"road":true}
-{"cmd":"build","type":"well","x":3,"y":2,"road":true}
+{"cmd":"build","type":"farm","x":9,"y":1,"road":true}
+{"cmd":"tick","n":10}
+{"cmd":"do","command":{"kind":"researchTech","techId":"tradeRoutes"}}
+{"cmd":"tick","n":8}
+{"cmd":"do","command":{"kind":"researchTech","techId":"wheelbarrow"}}
 {"cmd":"tick","n":30}
 {"cmd":"assess"}
 {"cmd":"report"}

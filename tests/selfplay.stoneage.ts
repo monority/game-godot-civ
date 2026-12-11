@@ -1,12 +1,15 @@
 import type { GameState } from "@/domain/simulation/state.js";
 import { applyCommand } from "@/domain/simulation/commands.js";
 import { BUILDING_DEFINITIONS, type BuildingType } from "@/content/buildings.js";
-import { buildingMaterialCost } from "@/content/prices.js";
+import { buildingMaterialCost, buildingStoneCost } from "@/content/prices.js";
 import {
   FOOD_PER_COLONY_CENTER_PER_TICK,
   foodPerFarm,
 } from "@/domain/production/production.js";
-import { groundInReach } from "@/domain/production/gathering.js";
+import {
+  FOOD_PER_GATHERING_HUT_PER_TICK,
+  groundInReach,
+} from "@/domain/production/gathering.js";
 import { moneyExists } from "@/domain/economy/economy.js";
 import { foodCapacity } from "@/domain/storage/storage.js";
 import { foodEquilibriumStock } from "@/domain/storage/spoilage.js";
@@ -30,6 +33,36 @@ import { AGE_MILESTONES } from "@/content/progression.js";
 /** Fermes que la loi réclame pour nourrir `population` bouches. */
 export function farmsNeeded(state: GameState, population: number): number {
   return Math.ceil(population / foodPerFarm(state));
+}
+
+/**
+ * Le poste de nourriture que l'ÂGE demande (Step182, propriétaire 2026-12-11 :
+ * « la technologie des fermes sera débloquée à l'âge 2… dans l'âge 1 on est
+ * littéralement des hommes des grottes »).
+ *
+ * À l'âge de pierre on mange ce que la terre donne : la hutte de cueillette.
+ * L'âge 2 apporte l'agriculture et la ferme redevient la cible. Une seule
+ * question pour les deux âges, donc un joueur qui vise la nourriture ne peut
+ * pas viser un bâtiment que sa porte interdit.
+ */
+export function foodPostType(state: GameState): BuildingType {
+  return state.age >= 2 ? "farm" : "gatheringHut";
+}
+
+/** Rendement nominal d'un poste de nourriture de l'âge (hutte 8, ferme 12+). */
+export function foodPerFoodPost(state: GameState): number {
+  return state.age >= 2 ? foodPerFarm(state) : FOOD_PER_GATHERING_HUT_PER_TICK;
+}
+
+/**
+ * Postes de nourriture que la loi réclame pour `population` bouches.
+ *
+ * Deux huttes tiennent 16 bouches (8 chacune) : c'est le premier jalon de
+ * l'âge 1. La porte des 20 habitants en demande une troisième — la loi
+ * d'admission (`récolte ≥ population + 1`) ne se négocie pas.
+ */
+export function foodPostsNeeded(state: GameState, population: number): number {
+  return Math.ceil(population / foodPerFoodPost(state));
 }
 
 /**
@@ -115,6 +148,11 @@ export function canPay(
   options: { moneyFloor?: number; reserve?: boolean } = {},
 ): boolean {
   const moneyFloor = options.moneyFloor ?? 0;
+  // La pierre (Step182) : le camp de bûcherons se paie en pierre à l'âge 1, et
+  // une hutte ou une maison n'en coûtent pas. Lue à l'âge, comme le bois, pour
+  // que le puits (0 pierre à l'âge 1, 1 à l'âge 2) ne soit pas jugé à un autre
+  // âge que celui de la partie.
+  if (state.resources.stone < buildingStoneCost(type, state.age)) return false;
   const material = buildingMaterialCost(type, state.age);
   if (material.wood > 0) {
     const floor =

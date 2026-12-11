@@ -6,7 +6,7 @@ import { stepTicks, type TickFlows } from "@/domain/simulation/tick.js";
 import type { IndustryAllocationPolicy } from "@/domain/jobs/jobs.js";
 import { allRoadCells } from "@/domain/road/road.js";
 import { BUILDING_DEFINITIONS, type BuildingType } from "@/content/buildings.js";
-import { buildingMaterialCost } from "@/content/prices.js";
+import { buildingMaterialCost, buildingStoneCost } from "@/content/prices.js";
 import { roadMoneyCostPerCell } from "@/content/roads.js";
 import {
   FOOD_PER_COLONIST_PER_TICK,
@@ -1096,6 +1096,10 @@ function stockAllowsPlacement(
     if (state.resources.money < def.moneyCost + roadMoney + reserve) return false;
   }
   if (state.resources.wood < material.wood) return false;
+  // La pierre lue à l'ÂGE (Step182) : le camp se paie 2 pierre à l'âge 1, le
+  // puits 1 pierre à l'âge 2, et une maison rien. Sans cette ligne le banc
+  // paierait la ROUTE d'un camp qu'il ne peut pas payer, à chaque tick.
+  if (state.resources.stone < buildingStoneCost(type, state.age)) return false;
   if (state.resources.planks < material.planks || state.resources.water < def.waterCost) return false;
   return true;
 }
@@ -1696,6 +1700,20 @@ function researchAction(state: GameState): boolean {
   // 2026-12-11 : un seul projet à la fois. Tant qu'il tourne, le gouverneur
   // ne relance rien — il attend la livraison au tick, comme un joueur.
   if (state.research !== null) return false;
+  // Step182 (propriétaire, 2026-12-11 : le camp coûte 2 pierre, la carrière du
+  // bois) : à l'âge 1, on n'achète pas une techno avant de pouvoir COUPER.
+  // Mesuré sur la ligne D2 : le joueur payait 10 de ses 12 bois en techno au
+  // tick 2, il ne lui restait jamais 8 pour la carrière, et la colonie se
+  // figeait à 40 bouches avec 0 bois, 0 pierre et 0 camp — un blocage définitif
+  // que le camp gratuit de Step169 cachait. Une techno n'est pas une survie :
+  // elle attend la chaîne.
+  if (
+    !moneyExists(state) &&
+    countType(state, "lumberCamp") === 0 &&
+    countType(state, "quarry") === 0
+  ) {
+    return false;
+  }
   for (const tech of TECH_ORDER) {
     const def = TECH_DEFINITIONS[tech];
     if (!def || state.researchedTechs.includes(tech)) continue;
@@ -1791,11 +1809,15 @@ function growthFront(
     // Steps032–166 gardent leur ordre daté.
     o.opening === "village" &&
       countType(state, "well") * nominalWaterPerWell(state) < state.population,
+    // Step182 : la chaîne du bois n'existe pas tant qu'aucun camp ne coupe ;
+    // carrière et camp passent donc devant les maisons et les puits.
+    state.age < 2 && countType(state, "lumberCamp") < 1,
   ).flatMap((entry) => {
     if (entry === "parkHoist") {
       return [[true, () => tryBuildPark(state, o.parkPlacement)] as [boolean, () => boolean]];
     }
     if (entry === "wellHoist") return group("well");
+    if (entry === "quarryHoist") return group("industry");
     return group(entry);
   });
 }
