@@ -234,6 +234,13 @@ export const BUILDING_DEFINITIONS: Record<BuildingType, BuildingDefinition> = {
     displayName: "Parc",
     displayNamePlural: "Parcs",
     constructionTicks: 2,
+    // Âge 2 (propriétaire, 2026-12-11 : « le parc ne devrait pas être
+    // disponible dès le début, ça n'a pas de sens »). L'air et le confort
+    // n'existent qu'aux âges 2 et 3 (`needs.ts`), et la seule chose que le parc
+    // fait à l'âge 1 est de repousser une pile de bois qu'aucun besoin ne
+    // réclame encore. Mesuré : l'âge 1 n'en posait aucun (porte à t41, mêmes
+    // chiffres), et les gardes de la ligne de référence passent 32/32.
+    requiredAge: 2,
     // Civic, and moneyless like the rest of Age 1: a tended grove of stakes.
     moneyCost: 0,
     woodCost: 4,
