@@ -156,11 +156,14 @@ describe("Step127 park before the second camp", () => {
     // 2026-12-11 (Step182) : l'ouverture passe par la CARRIÈRE (8 bois) puis
     // par la pierre, donc le premier camp se pose au tick 3 et non au tick 1 ;
     // le second suit au tick 4, et les parcs glissent d'un tick (51, 52).
+    // 2026-12-11 (Step183) : la cueillette nourrit la ligne au lieu de la
+    // laisser coucher ses huttes sans main manquante, donc les deux parcs
+    // glissent encore (53, 54). Les camps, eux, ne bougent pas.
     expect(camps(reference).map((c) => [c.tick, c.x, c.y, c.deposits])).toEqual([
       [3, 13, 4, ["12,4"]],
       [4, 4, 3, ["3,3"]],
     ]);
-    expect(parks(reference).map((p) => p.tick)).toEqual([51, 52]);
+    expect(parks(reference).map((p) => p.tick)).toEqual([53, 54]);
     expect(camps(reference)[1]!.tick).toBeLessThan(parks(reference)[0]!.tick);
   });
 
@@ -174,9 +177,11 @@ describe("Step127 park before the second camp", () => {
     // `12,4`, t51 sur `3,3`) : l'argent existe alors, et chaque pile reçoit sa
     // repousse. Le pin garde ce que la scène produit, et le placement lui-même
     // reste mesuré sur un état construit (`park-distinct.test.ts`).
+    // 2026-12-11 (Step183) : la cueillette nourrit la ligne, donc les parcs
+    // glissent encore de deux ticks (53 et 54). Cellules et piles identiques.
     expect(built.map((p) => [p.tick, p.x, p.y, p.deposits])).toEqual([
-      [51, 12, 5, ["12,4"]],
-      [52, 3, 4, ["3,3"]],
+      [53, 12, 5, ["12,4"]],
+      [54, 3, 4, ["3,3"]],
     ]);
     for (const park of built) expect(park.regrows).toEqual([false]);
     // Le parc borde bien `12,4`, et la pile a encore du bois au moment où il
@@ -223,6 +228,8 @@ describe("Step127 park before the second camp", () => {
     const [first] = parks(trace);
     // 2026-12-11 (Step182) : la carrière et la pierre du camp prennent deux
     // ticks de plus, donc la caisse du premier parc lit 612 au lieu de 577.
-    expect(first!.money).toBe(612);
+    // 2026-12-11 (Step183) : deux ticks de plus (le parc se pose à t53), donc
+    // la caisse lit 721.
+    expect(first!.money).toBe(721);
   });
 });

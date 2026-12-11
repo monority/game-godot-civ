@@ -202,9 +202,12 @@ describe("Step128 park placement", () => {
 
     // 2026-12-11 (Step182) : la chaîne de pierre décale les deux parcs d'un
     // tick (51 et 52) ; les cellules et les piles ne bougent pas.
+    // 2026-12-11 (Step183, cueillette qui repousse) : la bande du repos ne
+    // couche plus une hutte sans main manquante, donc la ligne tient ses six
+    // bouches de plus et les deux parcs glissent encore (53 et 54).
     expect(referenceParks.map((p) => [p.tick, p.x, p.y, p.deposits])).toEqual([
-      [51, 12, 5, ["12,4"]],
-      [52, 3, 4, ["3,3"]],
+      [53, 12, 5, ["12,4"]],
+      [54, 3, 4, ["3,3"]],
     ]);
     expect(candidateParks).toEqual(referenceParks);
     // The first camp is decided before any park and cannot move.

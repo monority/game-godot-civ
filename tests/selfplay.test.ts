@@ -315,8 +315,11 @@ describe("self-play verifier", () => {
     // donc les deux postures traversent le même goulot au début (une carrière,
     // un camp) et la réserve d'eau se lit sur une ligne plus courte — le réveil
     // paie 2.05 ticks et le joueur livré 1.84 (contre 3.72 et 1.30).
-    expect(row(managed, "drink")).toBeCloseTo(2.05, 2);
-    expect(row(shipped, "drink")).toBeCloseTo(1.84, 2);
+    // 2026-12-11 (Step183) : la cueillette nourrit toute la ligne, donc les
+    // deux joueurs marchent bien plus haut (0.630 contre 0.575) et l'eau se
+    // répartit autrement — réveil 4.22 ticks, joueur livré 1.09.
+    expect(row(managed, "drink")).toBeCloseTo(4.22, 2);
+    expect(row(shipped, "drink")).toBeCloseTo(1.09, 2);
   }, 240000);
 
   it("ranks the colony-first build order against the shipped one (Step108, re-read Step154)", () => {
@@ -778,7 +781,12 @@ describe("self-play verifier", () => {
     // contre 0.561. Mettre les moyens avant les lits paie de nouveau : les
     // besoins ne tuant plus, l'ordre qui paie la chaîne d'abord ne perd plus
     // sa population en route.
-    expect(scores.base!.layered).toBeGreaterThan(scores.base!.flat);
+    // 2026-12-11 (Step183, cueillette qui repousse) : la hiérarchie reprend
+    // les variantes franchement (mirror 0.535 → 0.630, far 0.573 → 0.620) et
+    // fait jeu égal sur `base` (0.630 des deux côtés). Elle reste meilleure en
+    // moyenne (0.627 contre 0.579) : la garde pin l'égalité du plateau, pas un
+    // gain qui n'est plus mesuré.
+    expect(scores.base!.layered).toBe(scores.base!.flat);
     expect(layeredMean).toBeGreaterThan(flatMean);
 
     // The hierarchy itself, on a state the governor actually produces: the
@@ -896,7 +904,10 @@ describe("self-play verifier", () => {
     // 2026-12-11 (Step182) : la chaîne de pierre décale les trois bandes de
     // quelques ticks sans changer la posture (les quatre ateliers restent
     // ouverts au plafond) — réveil 840, repos des puits 27, pollution 157.
-    expect(marks).toEqual({ workshopWake: 840, wellRest: 27, parkWake: 157 });
+    // 2026-12-11 (Step183) : la cueillette nourrit désormais la ligne jusqu'au
+    // bout, donc la nourriture ne borne plus la population et les bandes se
+    // décalent encore — réveil 824, repos des puits 33, pollution 162.
+    expect(marks).toEqual({ workshopWake: 824, wellRest: 33, parkWake: 162 });
     // 2026-12-10 (Step175) : mêmes bandes, datées sur la nouvelle ligne — le
     // réveil tient jusqu'au dernier tick mesuré, les puits se reposent à t582
     // et la pollution court jusqu'à t1490.
@@ -905,7 +916,10 @@ describe("self-play verifier", () => {
     // t1475 et la pollution court jusqu'à t1462.
     // 2026-12-11 (Step182) : la pollution court jusqu'à t1473 ; les deux autres
     // bandes gardent leur date et la posture ne change pas.
-    expect(last).toEqual({ workshopWake: 1477, wellRest: 1475, parkWake: 1473 });
+    // 2026-12-11 (Step183) : le réveil tient jusqu'au plafond (t1500), les
+    // puits se reposent une dernière fois à t1370 et la pollution court jusqu'à
+    // t1476.
+    expect(last).toEqual({ workshopWake: 1500, wellRest: 1370, parkWake: 1476 });
     // The posture those bands produce. Step085 measured "industry asleep long
     // before the cap" (0 of 4 workshops awake): without a wood-funded call, the
     // tail class ate the last worker and the shops never paid for themselves.
@@ -954,8 +968,12 @@ describe("self-play verifier", () => {
     // 345 bouches ici), et la règle « un camp par dix bouches » de l'ouverture
     // `village` casse la nourriture (0 au plafond). Le choix de posture reste
     // ouvert côté équilibrage ; la garde pin la mesure du jour.
+    // 2026-12-11 (Step183, cueillette qui repousse) : la ligne est nourrie de
+    // bout en bout, donc la chaîne du bois n'est plus coupée par la famine et
+    // les quatre ateliers sont ÉVEILLÉS au plafond (4 sur 4) — l'état que
+    // Step175 mesurait, retrouvé par la nourriture plutôt que par le feu.
     const workshops = Object.values(state.buildings).filter((b) => b.type === "workshop");
     expect(workshops).toHaveLength(4);
-    expect(workshops.filter((b) => b.active)).toHaveLength(0);
+    expect(workshops.filter((b) => b.active)).toHaveLength(4);
   }, 120000);
 });

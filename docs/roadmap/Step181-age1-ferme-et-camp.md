@@ -235,16 +235,27 @@ premier de l'âge ; la troisième est ce que la porte des 20 demande. C'est écr
 ici parce que le chiffre du propriétaire (20) et la loi (16) ne disent pas la
 même chose, et c'est la loi qui décide.
 
-**Tenir l'âge 1 est fini par la terre** : la même ligne,jouée 150 ticks en
-restant à l'âge 1, remplit ses 40 lits (t77) puis la cueillette s'épuise —
-nourriture 0 sur 90 ticks, bois 0 au t150, 2 huttes encore staffées sur 5. Ce
-n'est pas un défaut de la porte (elle s'ouvre à t53) : c'est la forme de l'âge
-de pierre, et la raison pour laquelle la ferme est ce que l'âge 2 apporte. Les
-chasseurs que le propriétaire annonce sont la réponse suivante, pas ce pas.
+**La terre repousse — et c'était la bande qui ne le lisait pas** (propriétaire,
+2026-12-11 : « les cueillettes se régénèrent au fil du temps. Logiquement. »).
+Le premier diagnostic de ce pas était faux : `regrowFoodGrounds` rend une unité
+par coin tous les deux ticks (quatre en hiver), et à t150 la carte portait
+encore **30 000 unités sur 16 coins**. La faute était dans le joueur de banc :
+`standDownHuts` couchait une hutte dès qu'un camp restait inactif — sans
+vérifier qu'une main manquait, et sans jamais la relever. Résultat mesuré :
+40 bouches, 2 huttes debout, nourriture 0, la moitié de la carte encore pleine.
+La bande ne couche plus, à l'âge 1, que pour un poste que l'affectation a
+vraiment refusé faute de bras (`rejected === "no-workers"`), et elle **relève**
+une hutte quand la récolte ne couvre plus les bouches et que son coin peut
+payer une vacation. Après la correction : âge 1 tenu 300 ticks → 8 huttes
+debout et staffées, nourriture 100 → 387, la terre qui descend de 31 805 à
+17 823 unités (la fin de la cueillette reste la vraie horloge de l'âge), et la
+ligne livrée à **120 bouches** au t200 au lieu de 63. Un réveil symétrique
+guidé par les seules mains libres a été essayé et écarté : il vole les bras des
+puits et refait tomber la ligne à 63 bouches.
 
 **Conséquence de posture à connaître** : la chaîne de pierre est la même pour
 toutes les postures, donc la première moitié de la partie ne les départage plus
 — `taught` = `shipped` (0.620), la lecture fait jeu égal sur `base` et cède ses
-deux variantes (0.583 contre 0.620), la moyenne passe à 0.595 contre 0.620. Ce
+deux variantes (0.573 contre 0.620), la moyenne passe à 0.595 contre 0.620. Ce
 sont des gardes re-datées avec leur cause, pas des gardes relâchées : si la
 chaîne cesse d'être le goulot commun, ces trois lignes le diront.

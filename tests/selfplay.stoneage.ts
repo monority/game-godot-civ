@@ -189,8 +189,12 @@ export function canPay(
  * pop 2, zéro étape, la colonie s'effondre. Une unité de cueillette ne paie pas
  * une main ; la ferme, elle, la paie.
  */
+export function farmsCover(state: GameState): boolean {
+  return countOf(state, "farm") >= farmsNeeded(state, state.population) + 1;
+}
+
 export function retireDeadHuts(state: GameState): void {
-  const covered = countOf(state, "farm") >= farmsNeeded(state, state.population) + 1;
+  const covered = farmsCover(state);
   for (const building of Object.values(state.buildings)) {
     if (building.type !== "gatheringHut" || !building.active) continue;
     if (!covered && groundInReach(state, building) > 0) continue;
