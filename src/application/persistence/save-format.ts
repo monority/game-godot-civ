@@ -18,7 +18,7 @@ import type { GameState } from "@/domain/simulation/state.js";
 
 /** v28 (Step176) : le coffre à bois de chaque maison (`building.wood`).
  *  Absent avant, lu comme zéro — une maison froide, pas une erreur. */
-export const SAVE_VERSION = 28;
+export const SAVE_VERSION = 29;
 /** Oldest save version this build can migrate forward. */
 export const MIGRATABLE_SAVE_VERSION = 13;
 /**
@@ -56,6 +56,12 @@ interface SaveDocument {
   waterReserveLatched: boolean;
   age: number;
   researchedTechs: string[];
+  /**
+   * v29 (2026-12-11) : le projet de recherche en cours. Absent des sauvegardes
+   * plus anciennes : une colonie sauvegardée avant les projets n'en avait pas,
+   * et en inventer un lui ferait payer un temps qu'elle n'a pas vécu.
+   */
+  research?: { techId: string; progress: number } | null;
   tick: number;
   resources: ResourceStock;
   /** Fractional remainder of the food conservation loss (Step067). */
@@ -137,6 +143,7 @@ export function serialize(state: GameState): SaveDocument {
     waterReserveLatched: state.waterReserveLatched,
     age: state.age,
     researchedTechs: [...state.researchedTechs],
+    research: state.research === null ? null : { ...state.research },
     tick: state.tick,
     resources: { ...state.resources },
     foodSpoilCarry: state.foodSpoilCarry,

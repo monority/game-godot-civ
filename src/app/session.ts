@@ -194,6 +194,22 @@ function techViews(state: GameSession["state"]): { now: TechView[]; past: TechVi
 }
 
 /**
+ * Le projet de recherche en cours (2026-12-11), arrondi vers le bas pour
+ * l'affichage : la progression réelle est un flottant (la satisfaction module
+ * la vitesse) et le panneau ne montre pas de ticks fractionnaires.
+ */
+function researchView(state: GameSession["state"]): {
+  techId: string;
+  progress: number;
+  ticks: number;
+} | null {
+  const project = state.research;
+  if (project === null) return null;
+  const ticks = TECH_DEFINITIONS[project.techId]?.researchTicks ?? 0;
+  return { techId: project.techId, progress: Math.min(Math.floor(project.progress), ticks), ticks };
+}
+
+/**
  * The age door and the tech list, read ONCE and handed to both surfaces: the
  * promise a player sees and the ledger the cockpit keeps can never disagree.
  */
@@ -224,6 +240,7 @@ function refreshDoors(ui: Ui, state: GameSession["state"]): void {
     techsNow: techs.now,
     techsPast: techs.past,
     researchedTechs: [...state.researchedTechs],
+    research: researchView(state),
   });
 }
 

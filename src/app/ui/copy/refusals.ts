@@ -48,6 +48,7 @@ const REFUSAL_LINES: Record<string, string> = {
   techRequiresLaterAge: "cette technologie demande un âge plus avancé",
   techRequiresTech: "une technologie préalable manque",
   alreadyResearched: "déjà recherchée",
+  researchInProgress: "une recherche est déjà en cours",
   milestonesIncomplete: "les jalons de cet âge ne sont pas encore tenus",
   maxAgeReached: "c'est le dernier âge du jeu",
 };

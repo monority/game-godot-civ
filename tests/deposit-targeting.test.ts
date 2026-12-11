@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { cellKey } from "@/domain/shared/cells.js";
 import { applyCommand } from "@/domain/simulation/commands.js";
 import type { GameState } from "@/domain/simulation/state.js";
-import { mustOk, stockedState, stripToAnchor } from "./helpers.js";
+import { mustOk, researchNow, stockedState, stripToAnchor } from "./helpers.js";
 import {
   depositBuildOrder,
   depositRegrows,
@@ -253,7 +253,7 @@ describe("Step126 regrowth-aware deposit targeting", () => {
     // Step179 : la carrière demande Maçonnerie. Le sujet de ce cas est le
     // ciblage du gisement, pas la recherche ; on paie donc la techno d'abord,
     // comme le ferait un joueur.
-    mustOk(applyCommand(state, { kind: "researchTech", techId: "masonry" }));
+    researchNow(state, "masonry");
     placePark(state, 1, 15); // orthogonal to the stone seed at (0,15)
     const stoneCamp = tryBuildNearDeposit(
       state,

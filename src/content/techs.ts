@@ -35,6 +35,14 @@ interface TechDefinition {
    * (son âge est un minimum, pas une fenêtre).
    */
   requires?: string;
+  /**
+   * Durée nominale du projet, en ticks (2026-12-11). La progression avance de
+   * `researchSpeed(satisfaction)` par tick : à 100 % de satisfaction, une
+   * techno coûte exactement ce nombre de ticks. L'âge 1 reste court pour ne pas
+   * déplacer la porte mesurée à t41 ; la durée s'allonge quand les âges
+   * deviennent exigeants.
+   */
+  researchTicks: number;
   effect: TechEffect;
   /**
    * false = prototype kept in the file but OUT of the shipped catalogue: the
@@ -55,6 +63,7 @@ export const TECH_DEFINITIONS: Record<string, TechDefinition> = {
     cost: 0,
     woodCost: 10,
     age: 1,
+    researchTicks: 2,
     effect: "farmFood",
   },
   /**
@@ -77,6 +86,7 @@ export const TECH_DEFINITIONS: Record<string, TechDefinition> = {
     cost: 0,
     woodCost: 10,
     age: 1,
+    researchTicks: 2,
     effect: "wellWater",
     shipped: false,
   },
@@ -86,6 +96,7 @@ export const TECH_DEFINITIONS: Record<string, TechDefinition> = {
     cost: 0,
     woodCost: 10,
     age: 1,
+    researchTicks: 2,
     effect: "quarryStone",
   },
   tradeRoutes: {
@@ -103,6 +114,7 @@ export const TECH_DEFINITIONS: Record<string, TechDefinition> = {
     cost: 150,
     woodCost: 0,
     age: 2,
+    researchTicks: 2,
     effect: "workshopCommerce",
   },
   irrigation: {
@@ -113,6 +125,7 @@ export const TECH_DEFINITIONS: Record<string, TechDefinition> = {
     age: 2,
     // On n'irrigue pas des cultures qu'on n'a pas appris à faire tourner.
     requires: "cropRotation",
+    researchTicks: 2,
     effect: "farmFood",
   },
   deepMining: {
@@ -122,6 +135,7 @@ export const TECH_DEFINITIONS: Record<string, TechDefinition> = {
     woodCost: 0,
     age: 2,
     requires: "masonry",
+    researchTicks: 2,
     effect: "quarryStone",
   },
   wheelbarrow: {
@@ -131,6 +145,7 @@ export const TECH_DEFINITIONS: Record<string, TechDefinition> = {
     woodCost: 0,
     age: 2,
     // Step050 L3b: transport technology — widens the logistics free radius.
+    researchTicks: 2,
     effect: "logisticsRadius",
   },
   // Step070 — what money is FOR in the late game. The colony that reaches Age 3
@@ -148,6 +163,7 @@ export const TECH_DEFINITIONS: Record<string, TechDefinition> = {
     woodCost: 0,
     age: 3,
     requires: "wheelbarrow",
+    researchTicks: 3,
     effect: "logisticsRadius",
   },
   winterWheat: {
@@ -157,6 +173,7 @@ export const TECH_DEFINITIONS: Record<string, TechDefinition> = {
     woodCost: 0,
     age: 3,
     requires: "irrigation",
+    researchTicks: 3,
     effect: "farmFood",
   },
 };

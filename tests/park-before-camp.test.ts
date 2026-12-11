@@ -202,14 +202,19 @@ describe("Step127 park before the second camp", () => {
     // `money` is the treasury read at the START of the tick the building
     // appears in, i.e. before any command of that tick was paid. The camps are
     // bought in the stone age, so they show 0; the parks stand after the door
-    // opened at t30 (Step167-bis), so they are paid in money — 579 and 722.
+    // opened at t30 (Step167-bis), so they are paid in money — 577 and 722.
     // The field still earns its place: it is what proves the trace is read on
     // the decision tick and not after the treasury moved.
+    //
+    // 2026-12-11 : 579 -> 577. La recherche est devenue un projet de deux ticks
+    // (`researchTicks`), donc la première techno de la ligne coûte son prix au
+    // démarrage deux ticks plus tôt et la caisse du premier parc lit deux
+    // pièces de moins. Le reste de la trace ne bouge pas.
     const trace = play("park-before-camp");
     const [camp1, camp2] = camps(trace);
     expect(camp1!.money).toBe(0);
     expect(camp2!.money).toBe(0);
     const [first] = parks(trace);
-    expect(first!.money).toBe(579);
+    expect(first!.money).toBe(577);
   });
 });

@@ -30,15 +30,16 @@ Save
 
 Exact schema is an implementation decision.
 
-> **Current implementation (2026-12-10, Step170):** `SAVE_VERSION = 27`,
+> **Current implementation (2026-12-11):** `SAVE_VERSION = 29`,
 > `MIGRATABLE_SAVE_VERSION = 13`, sequential migration chain v13 → v22 plus
 > optional fields whose absence means the old behaviour, so they need no step:
 > `wearEnabled` (v23, absent = the shipped law), `building.level` (v24, absent
 > = level 1, which is what every house was), the foraging grounds (v25, absent
 > = regenerated full from the world config), `ageStartPopulation` (v26, absent
-> = the saved population, the only baseline the file can support) and
+> = the saved population, the only baseline the file can support),
 > `difficulty` (v27, absent = `standard`, exactly the rules the colony was
-> played under). The difficulty is stored as an **id**, not as a copy of its
+> played under) and the research project (v29, absent = no project: a colony
+> saved before projects existed was not in the middle of one). The difficulty is stored as an **id**, not as a copy of its
 > numbers: rules are content, like building prices, and are re-resolved by
 > `resolveRules` on load. The chain:
 > mothball flag (v14), pollution (v15), age + techs (v16), deposit capacity
@@ -55,6 +56,9 @@ Exact schema is an implementation decision.
 > continuation) and the `save v22` block of `tests/water-crisis.test.ts`.
 > v25 and v26 are documented in `Step152` and `Step158`; v27 is the Step170
 > difficulty id (`tests/rules.test.ts` pins the round trip and the v26 default).
+> v28 is the per-house wood chest (Step176); v29 is the research project
+> (`research: { techId, progress }`, 2026-12-11), kept as an id plus the ticks
+> already spent, never a copy of the catalogue — duration and price are content.
 
 ## 3. Never serialize
 

@@ -1583,11 +1583,16 @@ function readFoodPressure(
  * technologies » gèlerait la colonie de pierre, qui paie tout en bois.
  */
 function readBanking(state: GameState, o: TurnOptions): boolean {
+  // 2026-12-11 : la recherche est un projet payé d'avance. Un joueur compte la
+  // techno qu'il a PAYÉE, pas celle qui est livrée — sinon la banque reste
+  // ouverte quelques ticks de plus et gèle la croissance (mesuré : les gardes
+  // de posture Step107/108/113/114/115 basculaient).
+  const held = state.researchedTechs.length + (state.research === null ? 0 : 1);
   return (
     o.bankingRule === "shipped" &&
     moneyExists(state) &&
     state.population >= 10 &&
-    state.researchedTechs.length < 3 &&
+    held < 3 &&
     state.resources.money < 400
   );
 }
@@ -1688,6 +1693,9 @@ function coreActions(
  * technology with the wood he felled, so the check reads woodCost.
  */
 function researchAction(state: GameState): boolean {
+  // 2026-12-11 : un seul projet à la fois. Tant qu'il tourne, le gouverneur
+  // ne relance rien — il attend la livraison au tick, comme un joueur.
+  if (state.research !== null) return false;
   for (const tech of TECH_ORDER) {
     const def = TECH_DEFINITIONS[tech];
     if (!def || state.researchedTechs.includes(tech)) continue;

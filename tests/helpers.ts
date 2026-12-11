@@ -2,6 +2,7 @@ import { cellKey } from "@/domain/shared/cells.js";
 import { createInitialState, type GameState } from "@/domain/simulation/state.js";
 import { allRoadCells } from "@/domain/road/road.js";
 import { applyCommand } from "@/domain/simulation/commands.js";
+import { stepTicks } from "@/domain/simulation/tick.js";
 
 /**
  * Step179 — a fixture that places a technology-gated building is usually
@@ -15,6 +16,21 @@ export function grantTech(state: { researchedTechs: string[] }, techId: string):
 
 export function mustOk(result: { ok: boolean; reason?: string }): void {
   if (!result.ok) throw new Error(`command failed: ${result.reason ?? "?"}`);
+}
+
+/**
+ * Acquiert une techno pour de bon (2026-12-11) : la commande paie et ouvre le
+ * projet, les ticks le livrent. Un test qui mesurait l'EFFET d'une techno n'a
+ * pas à recalculer la durée du catalogue — il demande l'état final.
+ */
+export function researchNow(state: GameState, techId: string, maxTicks = 400): void {
+  mustOk(applyCommand(state, { kind: "researchTech", techId }));
+  for (let i = 0; i < maxTicks && !state.researchedTechs.includes(techId); i++) {
+    stepTicks(state, 1);
+  }
+  if (!state.researchedTechs.includes(techId)) {
+    throw new Error(`research ${techId} never completed`);
+  }
 }
 
 

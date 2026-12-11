@@ -157,9 +157,14 @@ function applySetBuildingActive(state: GameState, id: string, active: boolean): 
 }
 
 /**
- * Research a technology: age-gated, one-shot, paid from the treasury — except
- * in Age 1, where money does not exist and the lever is bought with timber
- * (`woodCost` in the catalogue, owner 2026-12-04).
+ * Start research on a technology (2026-12-11): age-gated, prerequisite-gated,
+ * one-shot, paid from the treasury — except in Age 1, where money does not
+ * exist and the lever is bought with timber (`woodCost`, owner 2026-12-04).
+ *
+ * The command no longer delivers the technology: it PAYS it and opens the
+ * project. The tick's `advanceResearch` finishes it after `researchTicks`
+ * ticks, at a speed the satisfaction scales. One project at a time, so the
+ * order of study costs the others' delay.
  */
 function applyResearchTech(state: GameState, techId: string): CommandResult {
   const definition = TECH_DEFINITIONS[techId];
@@ -174,6 +179,8 @@ function applyResearchTech(state: GameState, techId: string): CommandResult {
     return { ok: false, reason: "techRequiresTech" };
   }
   if (hasTech(state, techId)) return { ok: false, reason: "alreadyResearched" };
+  // Un seul projet : le second attend que le premier soit livré.
+  if (state.research !== null) return { ok: false, reason: "researchInProgress" };
   if (state.resources.wood < definition.woodCost) {
     return { ok: false, reason: "insufficientWood" };
   }
@@ -182,7 +189,7 @@ function applyResearchTech(state: GameState, techId: string): CommandResult {
   }
   deductWood(state.resources, definition.woodCost);
   deductMoney(state.resources, definition.cost);
-  state.researchedTechs.push(techId);
+  state.research = { techId, progress: 0 };
   return { ok: true };
 }
 

@@ -23,6 +23,7 @@ export {
   readDifficulty,
   readEnvironment,
   readEvents,
+  readResearch,
   readSatisfaction,
   readTechs,
   readWear,

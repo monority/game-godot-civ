@@ -63,6 +63,10 @@ function runTicks(state: GameState, ticks: number): number {
 
 function research(state: GameState, techId: string): void {
   mustOk(applyCommand(state, { kind: "researchTech", techId }));
+  // 2026-12-11 : la recherche est un projet ; ce contrat mesure l'EFFET de la
+  // techno, donc il attend la livraison au lieu de la supposer instantanée.
+  for (let i = 0; i < 100 && !state.researchedTechs.includes(techId); i++) stepTicks(state, 1);
+  if (!state.researchedTechs.includes(techId)) throw new Error(`research ${techId} never completed`);
 }
 
 const TECHS = ["cropRotation", "masonry"] as const;

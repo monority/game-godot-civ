@@ -7,7 +7,7 @@ import { parseSave, serialize } from "@/application/persistence/save.js";
 import { waterServed } from "@/domain/water/water.js";
 import { waterProductionPerTick } from "@/domain/production/production.js";
 import { WATER_PRESSURE_GRAVE_THRESHOLD } from "@/domain/water/water.js";
-import { mustOk } from "./helpers.js";
+import { mustOk, researchNow } from "./helpers.js";
 import { housingOf } from "@/domain/building/residence.js";
 import {
   ADAPTIVE_TUNING,
@@ -163,7 +163,7 @@ describe("self-play verifier", () => {
     for (const techId of ["irrigation", "deepMining"]) {
       if (state.researchedTechs.includes(techId)) continue;
       for (let i = 0; i < 400 && state.resources.money < 160; i++) stepTicks(state, 1);
-      mustOk(applyCommand(state, { kind: "researchTech", techId }));
+      researchNow(state, techId);
     }
     const age2 = evaluateMilestones(state, 2);
     // `every` is vacuously true on an empty list: pin the Age-2 rows
@@ -444,7 +444,7 @@ describe("self-play verifier", () => {
     for (const techId of ["irrigation", "deepMining"]) {
       if (state.researchedTechs.includes(techId)) continue;
       for (let i = 0; i < 400 && state.resources.money < 160; i++) stepTicks(state, 1);
-      mustOk(applyCommand(state, { kind: "researchTech", techId }));
+      researchNow(state, techId);
     }
     mustOk(applyCommand(state, { kind: "advanceAge" }));
     expect(state.age).toBe(3);
@@ -456,8 +456,13 @@ describe("self-play verifier", () => {
 
     const moneyBefore = state.resources.money;
     const farmFoodBefore = techLevel(state, "farmFood");
+    // 2026-12-11 : le prix est payé au démarrage, l'effet arrive à la livraison.
     mustOk(applyCommand(state, { kind: "researchTech", techId: "winterWheat" }));
     expect(moneyBefore - state.resources.money).toBe(1200);
+    for (let i = 0; i < 100 && !state.researchedTechs.includes("winterWheat"); i++) {
+      stepTicks(state, 1);
+    }
+    expect(state.researchedTechs).toContain("winterWheat");
     expect(techLevel(state, "farmFood")).toBe(farmFoodBefore + 1);
 
     // Cobbled Roads is the same kind of purchase, one age gate closer in cost.

@@ -150,7 +150,7 @@ describe("tick integration + alerts + persistence", () => {
 
   it("round-trips an active event, migrates v17 and rejects corrupt ones", () => {
     // v28 (Step176, 2026-12-10): the wood chest of each house.
-    expect(SAVE_VERSION).toBe(28);
+    expect(SAVE_VERSION).toBe(29);
     expect(MIGRATABLE_SAVE_VERSION).toBe(13);
 
     const state = freshState();

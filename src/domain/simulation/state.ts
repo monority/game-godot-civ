@@ -13,6 +13,13 @@ import type { Road } from "@/domain/road/road.js";
 import type { ActiveEvent, EventFrequency } from "@/domain/events/events.js";
 import { composeOpening } from "./bootstrap.js";
 
+/** Une recherche en cours : l'identifiant payé et les ticks de progression. */
+interface ResearchProject {
+  techId: string;
+  /** Ticks de projet accumulés ; compare à `TECH_DEFINITIONS[techId].researchTicks`. */
+  progress: number;
+}
+
 /**
  * Canonical simulation state: facts only, no derived values, no
  * rendering/UI objects (ADR-001, docs/game/04-ARCHITECTURE.md §7).
@@ -111,6 +118,12 @@ export interface GameState {
   age: number;
   /** Researched technology ids (progression, Step016). */
   researchedTechs: string[];
+  /**
+   * Le projet de recherche en cours (2026-12-11), un seul à la fois. Le prix
+   * est déjà payé au démarrage ; `progress` avance de la vitesse du tick, qui
+   * lit la satisfaction. `null` : rien en cours. Persisté (v29).
+   */
+  research: ResearchProject | null;
   /** Next deterministic entity id counters ("building-N" / "road-N"). */
   buildingCounter: number;
   roadCounter: number;
@@ -182,6 +195,7 @@ export function createInitialState(
     mecontentementTicks: 0,
     age: STARTING_AGE,
     researchedTechs: [],
+    research: null,
     buildingCounter: 1,
     roadCounter: 1,
     events: [],

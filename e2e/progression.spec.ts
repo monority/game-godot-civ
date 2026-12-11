@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { pause } from "./helpers.js";
+import { pause, research, tickOnce } from "./helpers.js";
 
 /**
  * Age progression through the real UI, from the shipped village start.
@@ -41,7 +41,25 @@ test.describe("NOVA progression", () => {
     await expect(panel).toContainText("+1 nourriture par ferme");
     await expect(panel).toContainText("+1 pierre par carrière");
     await page.locator("button[data-action='research-cropRotation']").click();
+    // 2026-12-11 : la techno part en projet, elle ne tombe plus au clic.
+    await expect(panel).toContainText("Recherche en cours");
+    expect(await page.evaluate(() => window.__nova!.getState().researchedTechs.length)).toBe(0);
+    await research(page, "cropRotation");
     expect(await page.evaluate(() => window.__nova!.getState().researchedTechs.length)).toBe(1);
+    // La recherche a coûté ses ticks : sans nourriture ni eau la jauge a glissé
+    // et le compteur de palier est reparti (une barre qui tombe doit regagner
+    // la porte). Le fixture remet la barre au plein pour lire la porte, qui est
+    // ce que ce test mesure.
+    await page.evaluate(() => {
+      const s = window.__nova!.getState();
+      s.satisfaction = 100;
+      s.satisfactionPalierTicks = 30;
+      s.resources.food = 600;
+      s.resources.water = 600;
+    });
+    await tickOnce(page);
+    await page.locator("button[data-tab='age']").click();
+    await expect(panel).toContainText("✓");
 
     // back to the age tab: the milestones and the door live there
     await page.locator("button[data-tab='age']").click();
@@ -92,7 +110,17 @@ test.describe("NOVA progression", () => {
     // l'est pas, donc Mines profondes annonce ce qui lui manque.
     await expect(panel).toContainText("Requiert : Maçonnerie");
     await expect(panel).not.toContainText("Requiert : Rotation des cultures");
-    await page.locator("button[data-action='research-irrigation']").click();
+    await research(page, "irrigation");
+    // Même cause qu'à l'âge 1 : les ticks de la recherche ont fait glisser la
+    // jauge et repartir son compteur ; le fixture les remet, le tick les publie.
+    await page.evaluate(() => {
+      const s = window.__nova!.getState();
+      s.satisfaction = 100;
+      s.satisfactionPalierTicks = 60;
+      s.resources.food = 600;
+      s.resources.water = 600;
+    });
+    await tickOnce(page);
     await page.locator("button[data-tab='age']").click();
     await expect(panel).toContainText("50 habitants");
     await expect(panel).toContainText("Satisfaction 85 % tenue 60 ticks");

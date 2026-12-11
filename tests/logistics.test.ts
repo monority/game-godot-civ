@@ -15,7 +15,7 @@ import {
   logisticsEfficiencyPercent,
 } from "@/domain/logistics/logistics.js";
 import type { Building } from "@/domain/building/building.js";
-import { grantTech, mustOk, stripToAnchor } from "./helpers.js";
+import { grantTech, mustOk, researchNow, stripToAnchor } from "./helpers.js";
 
 /**
  * Logistics efficiency contracts (Step050, scope calibrated by the
@@ -180,7 +180,7 @@ describe("distance and efficiency", () => {
     expect(logisticsEfficiencyPercent(state, probe(20, 3))).toBe(68);
 
     state.age = 2;
-    mustOk(applyCommand(state, { kind: "researchTech", techId: "wheelbarrow" }));
+    researchNow(state, "wheelbarrow");
     expect(freeLogisticsRadius(state)).toBe(18);
     // radius 18: 20 hops = 2 past it → 92 %, where 12 hops' radius gave 68 %.
     expect(logisticsEfficiencyPercent(state, probe(20, 3))).toBe(92);

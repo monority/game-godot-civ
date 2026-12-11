@@ -13,6 +13,7 @@ import {
   readDifficulty,
   readEnvironment,
   readSatisfaction,
+  readResearch,
   readEvents,
   readResources,
   readRoads,
@@ -74,12 +75,17 @@ function readSaveRules(doc: Record<string, unknown>): {
   return { difficulty, rules: resolveRules(difficulty) };
 }
 
-export function parseSave(input: unknown): GameState {
+/** Le document ouvert : forme, version, puis la chaîne de migrations. */
+function openSave(input: unknown): Record<string, unknown> {
   if (!isRecord(input)) throw new SaveValidationError("save is not an object");
   checkSaveVersion(input);
   // sequential migration chain: v13 -> ... -> v21 -> v22; v23-v26 added
   // optional fields whose absence means the old behaviour, so they need no step
-  const doc = migrateToCurrent(input);
+  return migrateToCurrent(input);
+}
+
+export function parseSave(input: unknown): GameState {
+  const doc = openSave(input);
 
   // The order below is the loader's own: the world first (everything else is
   // judged against its bounds and cells), then the stock, then the grid, then
@@ -96,6 +102,7 @@ export function parseSave(input: unknown): GameState {
   const { satisfaction, satisfactionPalierTicks, mecontentementTicks } =
     readSatisfaction(doc, rules.satisfaction);
   const researchedTechs = readTechs(doc);
+  const research = readResearch(doc, researchedTechs);
   const { events, eventsEnabled, eventFrequency, eventsDrawn, nextEventTick } = readEvents(doc);
 
   return {
@@ -122,6 +129,7 @@ export function parseSave(input: unknown): GameState {
     mecontentementTicks,
     age,
     researchedTechs,
+    research,
     buildingCounter,
     roadCounter,
     events,

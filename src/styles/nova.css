@@ -449,6 +449,21 @@ body {
   line-height: 1.3;
 }
 
+/* Le projet en cours (2026-12-11) : la ligne qui remplace le prérequis. La
+   couleur dit que l'ouvrage avance, pas qu'il manque quelque chose. */
+.nova-tech-progress {
+  margin-top: 1px;
+  color: var(--nova-info);
+  font-size: 10px;
+  line-height: 1.3;
+}
+
+/* Tant qu'un projet tourne, les autres technos attendent leur tour : le prix
+   reste lisible, la ligne s'éteint. */
+.nova-research[data-researching="true"] .nova-costs {
+  color: var(--nova-info);
+}
+
 /* La techno préalable manquante : ambre, la couleur des choses à débloquer,
    et une ligne seulement — le nom du prérequis, pas un paragraphe. */
 .nova-tech-requires {
