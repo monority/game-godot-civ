@@ -100,6 +100,18 @@ app ───────────────► application ─────
 - `application` imports `domain` and `content`; never `app` or `renderer`.
 - `renderer` imports `domain` and `content`; never `application` or `app`.
 - `app` may import everything: it is the only place that composes.
+- **`domain` and `content` read each other, and this is the one cycle the
+  repository keeps.** Stated 2026-12-12, because the rule above used to leave it
+  implicit and a reader could believe the two were one-way. `domain` reads the
+  catalogues (`content/buildings.ts`, `prices.ts`, `techs.ts`, `world.ts`…:
+  35 value imports across 24 files) because the law must be written against the
+  shipped numbers, not against a copy of them. `content` reads back four law
+  modules (`content/difficulties.ts` takes `Rules` defaults from `storage`,
+  `satisfaction`, `needs` and `water`) because a difficulty IS a set of law
+  values, and re-typing them would be the second truth that file exists to
+  prevent. The cycle is safe only as long as it stays value-for-value: content
+  declares **no behaviour** and domain never asks content to decide anything.
+  A function with a branch in `content/` would turn this into a real cycle.
 
 **Why renderer may not read a query:** a scene builder that asks
 `application/queries` would make presentation depend on the shape of a panel's

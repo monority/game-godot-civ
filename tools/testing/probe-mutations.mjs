@@ -96,11 +96,15 @@ const MUTATIONS = [
     replace: "  const foodBeforeConsumption = state.resources.food;\n  const fedColonists = consumeFood(state);\n\n  const foodSpoiled = applyFoodSpoilage(state);",
   },
   {
+    // Re-anchored 2026-12-12: the function takes the rate as a parameter now
+    // (Step170 routes it through `Rules`), so the formula reads `rate`, not the
+    // content constant. Same law: the reserve's production must pay for the
+    // spoilage it causes, or it undershoots and the granary drains.
     id: "T3 reserve production drops the spoilage denominator",
     batch: 1,
     file: "src/domain/storage/reserve.ts",
-    find: "  return (population + FOOD_SPOILAGE_RATE_PER_TICK * target) / (1 - FOOD_SPOILAGE_RATE_PER_TICK);",
-    replace: "  return population + FOOD_SPOILAGE_RATE_PER_TICK * target;",
+    find: "  return (population + rate * target) / (1 - rate);",
+    replace: "  return population + rate * target;"
   },
   {
     id: "M4 commerce under embargo",
@@ -131,14 +135,16 @@ const MUTATIONS = [
     replace: "    capacity += housingOf(building);",
   },
   {
-    id: "M8 the granary drops back to two day-0 stocks",
+    // Re-anchored 2026-12-12: Step167-bis stopped deriving the granary from the
+    // day-0 stocks and fixed it at 600 (twenty mouths × thirty ticks), so the
+    // constant is a literal and the old `D2_FOOD * 3` pattern is gone. The law
+    // this guards is the same one: a granary that shrinks must be seen by the
+    // storage pins.
     batch: 2,
+    id: "M8 the granary shrinks from 600 to 400",
     file: "src/domain/storage/storage.ts",
-    // Step070 raised the base from two stocks to three; the old mutant pinned
-    // the two-stock value as "correct" and went STALE instead of flipping
-    // direction, so the doctrine had no observer until 2026-11-17.
-    find: "export const BASE_FOOD_CAPACITY = D2_FOOD * 3;",
-    replace: "export const BASE_FOOD_CAPACITY = D2_FOOD * 2;",
+    find: "export const BASE_FOOD_CAPACITY = 600;",
+    replace: "export const BASE_FOOD_CAPACITY = 400;"
   },
   {
     id: "M9 an unfed colonist counts as fed",
@@ -182,11 +188,14 @@ const MUTATIONS = [
     replace: "    const room = Math.min(deposit.capacity, amount - grown);",
   },
   {
+    // Re-anchored 2026-12-12: the milestone now also waits for a HOLD time
+    // (Step159), so the boolean is a two-line expression. The mutation keeps
+    // its meaning — the threshold must be reached AT its value, not above it.
     id: "M13 milestone met only strictly above threshold",
     batch: 3,
     file: "src/domain/progression/progression.ts",
-    find: "      done: value >= definition.threshold,",
-    replace: "      done: value > definition.threshold,",
+    find: "        value >= definition.threshold &&",
+    replace: "        value > definition.threshold &&",
   },
   {
     id: "M14 age gate locked at its own age",
@@ -196,10 +205,15 @@ const MUTATIONS = [
     replace: "  if ((definition.requiredAge ?? 1) >= state.age) {",
   },
   {
+    // Re-anchored 2026-12-12: Step170 moved the predicate out of `jobs.ts`
+    // into its own module, and the old pattern had been STALE since — the
+    // probe reported the law as having no observer while `jobs.ts` had simply
+    // stopped owning it. `isEligibleWorkplace` is the one function the
+    // assignment, the scene and the overlay all read.
     id: "M15 staffing ignores road access",
     batch: 3,
     fast: true,
-    file: "src/domain/jobs/jobs.ts",
+    file: "src/domain/jobs/jobs.access.ts",
     find: "    BUILDING_DEFINITIONS[building.type].jobCapacity > 0 &&\n    isAdjacentToCells(roadCells, building.x, building.y)",
     replace: "    BUILDING_DEFINITIONS[building.type].jobCapacity > 0",
   },
@@ -247,23 +261,33 @@ const MUTATIONS = [
     replace: "export const HARVEST_WINDFALL_FOOD = 50;",
   },
   {
-    id: "M20 starvation wipes two colonists per unfed tick",
+    // Re-targeted 2026-12-12. The old law (one colonist lost per unfed tick,
+    // `STARVATION_LOSS_PER_TICK`) was REMOVED by Step169: an unserved need now
+    // lowers the gauge, and only a `precaire` band held 90 ticks makes anyone
+    // leave. Its successor question is the same — does the loss run at the
+    // rate the law states? — so the mutation doubles the counter's step. The
+    // tick-by-tick countdown in `tests/satisfaction.test.ts` reads the counter
+    // itself, so it must see a step of two and fail.
+    id: "M20 the unhappy band counts two ticks per tick",
     batch: 4,
     fast: true,
-    file: "src/domain/population/population.ts",
-    find: "export const STARVATION_LOSS_PER_TICK = 1;",
-    replace: "export const STARVATION_LOSS_PER_TICK = 2;",
+    file: "src/domain/population/satisfaction.ts",
+    find: "  state.mecontentementTicks = Math.min(\n    rules.departureTicks,\n    state.mecontentementTicks + 1,\n  );",
+    replace: "  state.mecontentementTicks = Math.min(\n    rules.departureTicks,\n    state.mecontentementTicks + 2,\n  );",
   },
   {
-    // Step166: with the surplus at 0 the admission spends the granary again —
-    // the very defect the law closes. The E1 regression in `population.test`
-    // reads 12 colonists instead of 11, so it must kill this mutant.
-    id: "M24 admission spends the granary again (surplus 1 -> 0)",
+    // Re-targeted 2026-12-12. Step166 admitted on the harvest (`ADMISSION_SURPLUS`),
+    // Step169 replaced that judge with the satisfaction gauge, so the constant
+    // and its pattern are gone. The defect this guards is unchanged —
+    // "admitting into a colony that is not content" — and the mutant drops the
+    // gauge from `canAdmit`. `population.test` admits a colonist at 49 and
+    // expects a refusal, so it must kill this one.
+    id: "M24 admission ignores the satisfaction gauge",
     batch: 4,
     fast: true,
     file: "src/domain/population/population.ts",
-    find: "const ADMISSION_SURPLUS = 1;",
-    replace: "const ADMISSION_SURPLUS = 0;",
+    find: "    state.satisfaction >= state.rules.satisfaction.discontentThreshold &&\n",
+    replace: "",
   },
   {
     id: "M21 admission needs cleaner air (25 -> 30)",
@@ -273,66 +297,80 @@ const MUTATIONS = [
     replace: "export const MIN_QUALITY_FOR_ADMISSION = 30;",
   },
   {
+    // Re-anchored 2026-12-12: Step170 moved the road price into
+    // `content/roads.ts` when `buildings.ts` hit its 300-line ceiling.
     id: "M22 road costs 4 instead of 5",
     batch: 4,
-    file: "src/content/buildings.ts",
+    file: "src/content/roads.ts",
     find: "export const ROAD_MONEY_COST_PER_CELL = 5;",
     replace: "export const ROAD_MONEY_COST_PER_CELL = 4;",
   },
   {
-    id: "M23 spoilage 3 % -> 4 %",
+    // Re-targeted 2026-12-12: Step167-bis took the rate from 3 % to 0,2 % (the
+    // owner's « les ressources descendent beaucoup trop vite »). The mutation
+    // moves it one notch, not back to the abandoned value.
+    id: "M23 spoilage 0.2 % -> 0.3 %",
     batch: 4,
     file: "src/content/conservation.ts",
-    find: "FOOD_SPOILAGE_RATE_PER_TICK = 0.03",
-    replace: "FOOD_SPOILAGE_RATE_PER_TICK = 0.04",
+    find: "FOOD_SPOILAGE_RATE_PER_TICK = 0.002",
+    replace: "FOOD_SPOILAGE_RATE_PER_TICK = 0.003",
   },
   {
+    // Re-anchored 2026-12-12: Step168 split `save-sections.ts` by section; the
+    // spoilage carry is read with the world.
     id: "P1 a food carry >= 1 is accepted as plausible",
     batch: 5,
-    file: "src/application/persistence/save-sections.ts",
+    file: "src/application/persistence/sections/world.ts",
     find: "  if (foodSpoilCarry >= 1) {\n    throw new SaveValidationError(\"save.foodSpoilCarry must be < 1\");\n  }",
     replace: "",
   },
   {
+    // Re-anchored 2026-12-12: Step168 split `save-sections.ts` into
+    // `sections/{colony,world,society}.ts` and `collectBuildingCells` moved to
+    // the colony section. Same rule, same guard, new home.
     id: "P2 two buildings may share a cell",
     batch: 5,
     fast: true,
-    file: "src/application/persistence/save-sections.ts",
+    file: "src/application/persistence/sections/colony.ts",
     find: "    if (buildingCells.has(key)) {\n      throw new SaveValidationError(`two buildings occupy the same cell: ${key}`);\n    }",
     replace: "",
   },
   {
     id: "P3 operational building may carry construction time",
     batch: 5,
-    file: "src/application/persistence/save-sections.ts",
-    find: "    if (status === \"operational\" && constructionTicksLeft !== 0) {\n      throw new SaveValidationError(`operational building ${id} has construction time left`);\n    }",
+    file: "src/application/persistence/sections/colony.ts",
+    // Step168 also changed the INDENTATION: this guard is read by a top-level
+    // function now, not by a loop inside `parseSave`, so it sits two columns to
+    // the left. A pattern that keeps the old indentation is stale for that
+    // reason alone.
+    find: "  if (status === \"operational\" && constructionTicksLeft !== 0) {\n    throw new SaveValidationError(`operational building ${id} has construction time left`);\n  }",
     replace: "",
   },
   {
     id: "P4 a building may sit on a deposit",
     batch: 5,
-    file: "src/application/persistence/save-sections.ts",
+    file: "src/application/persistence/sections/colony.ts",
     find: "    if (deposits.woodDeposits[key] || deposits.stoneDeposits[key] || deposits.foodDeposits[key]) {\n      throw new SaveValidationError(`building ${building.id} sits on a deposit: ${key}`);\n    }",
     replace: "",
   },
   {
     id: "P5 two roads may claim the same cell",
     batch: 5,
-    file: "src/application/persistence/save-sections.ts",
+    file: "src/application/persistence/sections/colony.ts",
     find: "      if (roadCells.has(key)) throw new SaveValidationError(`duplicate road cell: ${key}`);",
     replace: "",
   },
   {
     id: "P6 pollution may exceed the documented 0-100 stock",
     batch: 5,
-    file: "src/application/persistence/save-sections.ts",
+    file: "src/application/persistence/sections/society.ts",
     find: "  if (pollution > POLLUTION_MAX) {",
     replace: "  if (pollution > POLLUTION_MAX * 2) {",
   },
   {
     id: "P7 the same tech may be researched twice",
     batch: 5,
-    file: "src/application/persistence/save-sections.ts",
+    file: "src/application/persistence/sections/society.ts",
     find: "    if (researchedTechs.includes(techId)) {\n      throw new SaveValidationError(`duplicate tech: ${techId}`);\n    }",
     replace: "",
   },
@@ -397,11 +435,13 @@ const MUTATIONS = [
     replace: "  const ceiling = capacity;",
   },
   {
+    // Re-anchored 2026-12-12: the comparison reads the candidate object now
+    // (the loop was split into `bestReserveCandidate`). Same tie-break.
     id: "F7 the plan prefers the nearest under-target reserve to the first one above",
     batch: 6,
     file: "src/domain/storage/reserve.ts",
-    find: "      if (!atOrAbove || equilibrium < atOrAbove.equilibrium) atOrAbove = candidate;",
-    replace: "      if (!atOrAbove || equilibrium > atOrAbove.equilibrium) atOrAbove = candidate;",
+    find: "      if (!atOrAbove || candidate.equilibrium < atOrAbove.equilibrium) atOrAbove = candidate;",
+    replace: "      if (!atOrAbove || candidate.equilibrium > atOrAbove.equilibrium) atOrAbove = candidate;"
   },
   {
     id: "F8 a draining granary is reported as a storage limit",
@@ -411,9 +451,11 @@ const MUTATIONS = [
     replace: "  if (input.target <= 0) return \"thin\";\n  if (input.capacityShort) return \"storage-limited\";\n  if (input.equilibrium <= 0) return \"deficit\";",
   },
   {
+    // Re-anchored 2026-12-12: the forecast left `reserve.ts` for
+    // `reserve.forecast.ts` (Step168 split the doctrine from its projections).
     id: "F9 the sustainable population stops one short of the exact balance",
     batch: 6,
-    file: "src/domain/storage/reserve.ts",
+    file: "src/domain/storage/reserve.forecast.ts",
     find: "    if (Math.min(steady, capacity) < next * ticks) break;",
     replace: "    if (Math.min(steady, capacity) <= next * ticks) break;",
   },
@@ -444,12 +486,14 @@ const MUTATIONS = [
     replace: '.filter((b) => BUILDING_DEFINITIONS[b.type].jobCapacity > 0 || b.type === "residence")',
   },
   {
+    // Re-anchored 2026-12-12: the day-0 composition moved to
+    // `simulation/opening.ts` (`state.ts` keeps the shape and an empty state).
     id: "S3 day-0 ships one building nobody counted",
     batch: 7,
-    file: "src/domain/simulation/state.ts",
-    find: "  state.population = D2_POPULATION;",
+    file: "src/domain/simulation/opening.ts",
+    find: "  state.population = D2_OPENING.population;",
     replace:
-      '  const stray = createBuilding("stray-park", "park", 1, state.world.height - 1);\n  stray.status = "operational";\n  stray.constructionTicksLeft = 0;\n  state.buildings["stray-park"] = stray;\n  state.population = D2_POPULATION;',
+      '  const stray = createBuilding("stray-park", "park", 1, state.world.height - 1);\n  stray.status = "operational";\n  stray.constructionTicksLeft = 0;\n  state.buildings["stray-park"] = stray;\n  state.population = D2_OPENING.population;',
   },
   // Batch 8 (2026-11-14): the two largest modules the table never touched -
   // the cockpit verdict engine and the player-command seam. A hole here is
@@ -462,11 +506,15 @@ const MUTATIONS = [
     replace: 'severity: quality < 25 ? "info" : "warning",',
   },
   {
+    // Re-anchored 2026-12-12: the player copy is French now (`Grenier plein`),
+    // Step170 moved every sentence into the copy house. The law is untouched:
+    // a full granary is INFORMATION, and a warning would make the verdict
+    // `critical` for a healthy colony.
     id: "A2 a full granary is reported as a warning",
     batch: 8,
     file: "src/application/queries/alerts/food.ts",
-    find: '      severity: "info",\n      message: `Food storage full (',
-    replace: '      severity: "warning",\n      message: `Food storage full (',
+    find: '      severity: "info",\n      message: `Grenier plein (',
+    replace: '      severity: "warning",\n      message: `Grenier plein (',
   },
   {
     id: "A3 the frozen treasury warns on a positive net",
@@ -546,9 +594,11 @@ const MUTATIONS = [
     replace: 'export const PREFS_STORAGE_KEY = "nova-save";',
   },
   {
+    // Re-anchored 2026-12-12: `stats.ts` was split into `stats/types.ts` and
+    // `stats/readers.ts` (Step168, one file four jobs).
     id: "C4 the stats view reports water waste as food waste",
     batch: 10,
-    file: "src/application/queries/stats.ts",
+    file: "src/application/queries/stats/readers.ts",
     find: "    foodLostPerTick: hasKeepers(state) ? (flows?.foodWasted ?? 0) : 0,",
     replace: "    foodLostPerTick: hasKeepers(state) ? (flows?.waterWasted ?? 0) : 0,",
   },
@@ -562,7 +612,7 @@ const MUTATIONS = [
   {
     id: "C5 the reserve reads infinity instead of null with no mouths",
     batch: 10,
-    file: "src/application/queries/stats.ts",
+    file: "src/application/queries/stats/readers.ts",
     find: "      reserve.consumptionPerTick > 0 ? reserve.equilibrium / reserve.consumptionPerTick : null,",
     replace: "      reserve.equilibrium / reserve.consumptionPerTick,",
   },
@@ -615,18 +665,22 @@ const MUTATIONS = [
     replace: "  return { spoiled: whole, carry: loss - whole };",
   },
   {
-    id: "E2 the plan accepts a reserve sitting exactly on the cap",
+    // Re-targeted 2026-12-12: at 0,2 %/tick the ladder is wider than the
+    // granary, so the plan CLAMPS the held stock at the cap instead of
+    // refusing every count above it (Step167-bis). The mutation drops the
+    // clamp: the plan then reports a reserve the granary cannot hold.
+    id: "E2 the plan reports a reserve above the granary cap",
     batch: 12,
     file: "src/domain/storage/reserve.ts",
-    find: "    if (equilibrium > ceiling) continue;",
-    replace: "    if (equilibrium > capacity) continue;",
+    find: "    const candidate = { farms, production, equilibrium: Math.min(steady, search.ceiling) };",
+    replace: "    const candidate = { farms, production, equilibrium: steady };",
   },
   {
     id: "E3 the plan takes the largest reserve above the target, not the first",
     batch: 12,
     file: "src/domain/storage/reserve.ts",
-    find: "      if (!atOrAbove || equilibrium < atOrAbove.equilibrium) atOrAbove = candidate;",
-    replace: "      if (!atOrAbove || equilibrium > atOrAbove.equilibrium) atOrAbove = candidate;",
+    find: "      if (!atOrAbove || candidate.equilibrium < atOrAbove.equilibrium) atOrAbove = candidate;",
+    replace: "      if (!atOrAbove || candidate.equilibrium > atOrAbove.equilibrium) atOrAbove = candidate;",
   },
   {
     id: "E4 migration invents a spoilage carry on load",
