@@ -82,7 +82,24 @@ export const AGE_MILESTONES: Record<number, MilestoneDefinition[]> = {
     // Les seuils 70 et 85 sont les planchers des paliers `correct` et
     // `prospere` ; `progression.test` les compare à `satisfactionPalier`, pour
     // que la porte ne puisse pas dériver de la barre qu'elle lit.
-    { id: "pop20", label: "20 habitants", dimension: "population", threshold: 20 },
+    // Step184 (2026-12-12) : vingt bouches se levaient en 53 ticks, sans que la
+    // nourriture soit jamais la contrainte — le joueur de référence finissait
+    // avec 204 de grenier et 100 % de satisfaction dès le tick 1. La porte
+    // demande donc un village qui NOURRIT sa population ET met de côté :
+    // 28 bouches et 200 de réserve, de quoi tenir dix ticks de repas en gardant
+    // tout le monde servi — ce que la loi des besoins du 2026-12-12 rend enfin
+    // payant (`needs.ts` : une réserve qui s'épuise fait tomber la jauge).
+    //
+    // Mesuré, joueur de référence livré (`tools/testing/ai-age1.mjs`) :
+    // pop 20 → **t53** (l'état d'avant), pop 28 → t63, pop 40 → t77,
+    // pop 40 + 250 de réserve → t93. On s'arrête à 28 parce que la porte de
+    // l'ÂGE 2 demande 50 bouches : une porte d'âge 1 plus haute rendrait la
+    // première ligne de l'âge suivant gratuite, et l'âge 2 se franchirait sans
+    // rien construire. La repousse n'est pas touchée : sur cette carte le stock
+    // (16 × 2 000) domine toute session, donc la ralentir ne change rien de
+    // mesurable — c'eût été du décor, pas une règle.
+    { id: "pop28", label: "24 habitants", dimension: "population", threshold: 24 },
+    { id: "granier200", label: "Nourriture 200", dimension: "stock", threshold: 200, resource: "food" },
     {
       id: "satCorrect",
       label: "Satisfaction 70 % tenue 30 ticks",

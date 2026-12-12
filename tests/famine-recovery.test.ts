@@ -102,10 +102,15 @@ function build(state: GameState, type: "farm" | "well" | "residence", count: num
 }
 
 /**
- * Planchers de jauge mesurés (2026-12-09, loi de la moyenne) : un déficit
- * alimentaire ne coûte qu'un tiers de la barre, il ne la met plus à zéro.
+ * Planchers de jauge mesurés.
+ *
+ * 2026-12-12 : la cible est PONDÉRÉE et multipliée par la part des besoins
+ * essentiels servis (`needs.ts`) — un déficit alimentaire coûte donc bien plus
+ * qu'un tiers de la barre, sans pour autant la mettre à zéro quand les deux
+ * autres besoins sont tenus. Re-mesuré, jamais élargi : E1 81 → 47, E2 75 →
+ * 43, E3 76 → 32.
  */
-const MINIMUM_FLOORS: Record<string, number> = { E1: 81, E2: 75, E3: 76 };
+const MINIMUM_FLOORS: Record<string, number> = { E1: 47, E2: 43, E3: 32 };
 
 interface Run {
   spec: Spec;
@@ -148,9 +153,10 @@ function run(spec: Spec): Run {
     minPopulation = Math.min(minPopulation, state.population);
     satisfactionFloor = Math.min(satisfactionFloor, state.satisfaction);
   }
-  // Step169: the deficit costs satisfaction, never a colonist. La nourriture
-  // est UN besoin sur trois : un déficit la fait baisser d'un tiers, pas de
-  // toute la barre (mesuré : E1 81, E2 75, E3 76).
+  // Step169: the deficit costs satisfaction, never a colonist — à court terme.
+  // 2026-12-12 : la faim pèse 4 parts sur 7 à l'âge 1, et un besoin essentiel
+  // manquant multiplie encore le reste — la jauge tombe donc bien plus bas
+  // (E1 47, E2 43, E3 32) : la faim est payante, sans exécution immédiate.
   expect(minPopulation).toBeGreaterThanOrEqual(spec.pop);
   expect(MINIMUM_FLOORS[spec.id]).toBeDefined();
 

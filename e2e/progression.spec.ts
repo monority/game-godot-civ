@@ -26,7 +26,8 @@ test.describe("NOVA progression", () => {
     // --- Age 1: the village gate, one milestone still open on a bare board ---
     await page.evaluate(() => {
       const s = window.__nova!.getState();
-      s.population = 20;
+      s.population = 24; // Step184 : la porte de l'âge 1 demande 24 bouches
+      s.resources.food = 200; // … et de quoi les nourrir
       s.satisfaction = 100;
       s.satisfactionPalierTicks = 30;
       s.resources.money = 1500;
@@ -60,19 +61,31 @@ test.describe("NOVA progression", () => {
       s.resources.food = 600;
       s.resources.water = 600;
     });
-    await tickOnce(page);
+    // UN tick, à 1× — jamais `tickOnce`, qui passe par 8× : mesuré le
+    // 2026-12-12, le clic de pause y arrive une dizaine de ticks trop tard, la
+    // jauge glisse alors de 100 à son palier d'arrivée, change de palier, et
+    // REMET À ZÉRO les trente ticks que le fixture vient de poser — la porte
+    // restait fermée sur la seule ligne de satisfaction. À 1×, un tick coûte
+    // 2 points, le palier ne bouge pas, et le compteur repart de 30 → 31.
+    const fresh = await page.evaluate(() => window.__nova!.getState().tick);
+    await page.locator("button[data-action='speed-1x']").click();
+    await expect
+      .poll(async () => page.evaluate(() => window.__nova!.getState().tick))
+      .toBeGreaterThan(fresh);
+    await pause(page);
     await page.locator("button[data-tab='age']").click();
     await expect(panel).toContainText("✓");
 
     // back to the age tab: the milestones and the door live there
     await page.locator("button[data-tab='age']").click();
     await expect(panel).toContainText("Âge de la Fondation (âge 1)");
-    await expect(panel).toContainText("20 habitants");
+    await expect(panel).toContainText("24 habitants");
     await expect(panel).toContainText("Satisfaction 70 % tenue 30 ticks");
     // Step179 L5: the door counts one technology, and the click above paid it.
     await expect(panel).toContainText("1 technologie");
-    // every row reads as met, which is what opens the door
-    await expect(panel.getByText("✓", { exact: true })).toHaveCount(3);
+    // every row reads as met, which is what opens the door — four rows since
+    // Step184 (24 mouths, 200 food, the held band, the technology)
+    await expect(panel.getByText("✓", { exact: true })).toHaveCount(4);
     // the old four doors are gone: no building count, no granary
     await expect(panel).not.toContainText("24 bâtiments opérationnels");
     await expect(panel).not.toContainText("Nourriture 100");

@@ -1,7 +1,8 @@
 # NOVA — Session Contract (first playable)
 
 Status: **PROPOSED — retained for execution, not owner-validated.** Date: 2026-12-04;
-re-measured 2026-12-05 (Step154: two-technology door, reference line at tick 37).
+re-measured 2026-12-05 (Step154), then 2026-12-12 (Step184: the Age-1 door asks 24
+colonists and 200 food, and the reference line opens it at tick 57).
 
 This page is the answer to one measured finding: the simulation is sound and the
 product has no goal. `docs/roadmap/Step145-playable-base-plan.md` §1.2 measured
@@ -34,12 +35,16 @@ One session is **50 to 120 ticks — 25 to 60 seconds of simulation at 1×**, an
 longer only because a player reads and thinks (wall-clock time is not measured;
 no human playtest has happened). The measured minimum is executable:
 `tests/session-contract.test.ts` plays the shipped board with the repository's
-player, and the gate is open at **tick 37** — in the first season — with **17
-colonists, 38 buildings, two technologies and 100 food** (the door asks 14
-colonists; the reference line grows to 17 by the tick it opens, and the
-"14 colonists, 34 buildings" this page cited until 2026-12-07 is the **t30**
-state). The session is no longer a research race: it is the age's own economy
-(`Step154`, 2026-12-05).
+player, and the gate is open at **tick 57** — inside the first season (60
+ticks) — with **24 colonists, 32 beds, 200 food, one technology and 100 % of
+satisfaction**. Since Step184 (2026-12-12) the Age-1 door asks a colony that
+FEEDS itself: 24 mouths and 200 of larder, next to the held satisfaction band and
+one technology. The numbers this page carried until 2026-12-12 (tick 37, 14
+colonists, 2 technologies, 100 food) belonged to the Step154 door and are
+withdrawn rather than reworded; the door was re-measured at **t53** before the
+change, so the age is now four seconds longer and, more importantly, it can no
+longer be left with an empty granary. The session is the age's own economy
+(`Step154` → `Step184`).
 
 Since Step152 (2026-12-04) the door to the wood chain is **agriculture**: ten
 mouths fill ten posts exactly, so the hand that works the camp has to be freed by
@@ -61,8 +66,8 @@ the session degrades instead of ending.
 Since Step158 (2026-12-07) that clause is **read, not only written**: the colony
 keeps the population each age began with (`GameState.ageStartPopulation`, saved
 as v26) and the objective banner shows an end-of-age bilan the moment the door
-opens — `Bilan de l'âge 1 — tick 37 · 10/10 colons gardés · 2 technologies ·
-100 nourritures`. The line disappears when the player advances; the domain
+opens — `Bilan de l'âge 1 — tick 57 · 24/24 colons gardés · 1 technologie ·
+200 nourritures`. The line disappears when the player advances; the domain
 fact is asserted by `tests/session-contract.test.ts` (all ten starting
 colonists still there at the Age-1 gate).
 
@@ -104,8 +109,8 @@ session that lasts one minute.
 | Decision | In the first session | Measured evidence |
 | --- | --- | --- |
 | **Open the wood** (1 camp + 1 road + 1 freed hand) | **REQUIRED** — it is the only timber the gate can be paid with | the opening ships 12 wood and cuts none: research alone buys **one** technology and stalls for ever (executable, 120 ticks) |
-| **Research** (20 wood, 2 techs) | **REQUIRED** — it is half the gate | the reference player opens the door at **tick 37**: 2 techs, 17 colonists, 100 food |
-| **Houses and farms** | **REQUIRED** — the other half of the gate | 4 more houses and the farms that feed them; the gate asks 14 colonists and 100 food, so the colony must actually grow into it |
+| **Research** (1 tech) | **REQUIRED** — it is one of the gate's rows | the reference player opens the door at **tick 57**: 1 tech, 24 colonists, 200 food |
+| **Houses and farms** | **REQUIRED** — the other half of the gate | 4 more houses and the farms that feed them; the gate asks 24 colonists and 200 food, so the colony must grow AND keep a larder |
 | **Water and air** | available, **never binds** | over 120 ticks, on both the passive and the active line: coverage 100 % (10 produced / 10 consumed), pollution 0, hydric pressure 0 |
 
 Age 1's gate is the session's spine, and it is **not** met at boot: 14 colonists,
@@ -117,9 +122,9 @@ the farms that fill the granary.
 
 Step154 replaced the audit's reading: `Step147` F2 said one farm was enough to
 meet `food 30`, and the old door could indeed be opened without a building. It
-cannot any more — the door asks 14 colonists and 100 food, so houses and farms
+cannot any more — the door asks 24 colonists and 200 food, so houses and farms
 are not optional. Consequence for P2/P3, stated rather than hidden: the session
-is now the colony game the promise implies (gate at tick 37 of the first
+is now the colony game the promise implies (gate at tick 57 of the first
 season), and the reference line is measured, not hand-written.
 
 ## 4. What the player must be able to say after the session

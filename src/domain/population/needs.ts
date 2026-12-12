@@ -81,17 +81,60 @@ function share(provided: number, population: number): number {
  * tout. La jauge descend, le joueur a le temps de voir et de corriger — c'est
  * le modèle city builder demandé, et c'est ce qui rend le départ à 0/0/0 franc.
  */
-function needShares(inputs: NeedInputs): number[] {
+/**
+ * Poids d'un besoin ordinaire (2026-12-12) : l'eau, le lit, l'air, le confort.
+ *
+ * Ils n'ont plus le même poids que la faim, et c'est tout l'objet du lot : la
+ * cible était une MOYENNE non pondérée, donc rater un besoin coûtait « 1 divisé
+ * par le nombre de besoins ». À l'âge 1, une colonie qui ne mange pas du tout
+ * couvrait encore deux besoins sur trois, visait 66,7 % — et le seuil de
+ * mécontentement étant à 50 %, elle restait `fragile`. Mesuré sur la bande de
+ * l'âge 1 qui ne passe jamais d'âge : 132 habitants, nourriture à zéro dès le
+ * tick 154, satisfaction bloquée à 67 %, **et pas un départ en 1 800 ticks**. La
+ * faim était gratuite, donc la pression alimentaire n'existait pas.
+ */
+/** Les besoins qui font partir les gens : mangés, bus, logés. Toujours les
+ * trois premiers de la table, à tous les âges. */
+const ESSENTIAL_NEED_COUNT = 3;
+
+const WATER_WEIGHT = 2;
+const BED_WEIGHT = 1;
+const AIR_WEIGHT = 2;
+const COMFORT_WEIGHT = 1;
+
+/**
+ * Les parts des besoins, avec leur POIDS.
+ *
+ * La règle du poids de la faim est volontairement une RÈGLE et pas une table :
+ * **la faim pèse plus que tous les autres besoins réunis**. Elle s'ajuste donc
+ * seule quand un âge ouvre un besoin de plus, et elle garantit ce qu'on veut
+ * garantir à tous les âges : un village qui ne mange pas ne peut pas être
+ * au-dessus du seuil de mécontentement.
+ *
+ * En clair, un besoin non servi coûte sa part — l'âge 1 pèse 4 parts de faim
+ * contre 3 parts de reste (eau 2, lit 1) : sans un seul repas la cible est à
+ * 42,9 %. À l'âge 2 : 6 contre 5, soit 45,5 %. À l'âge 3 : 7 contre 6, soit
+ * 46,2 %. Toujours sous les 50 % du seuil, et jamais à zéro : la jauge descend,
+ * le joueur voit venir, les colons partent après 90 ticks de bande `precaire` —
+ * c'est la loi de Step169, la faim redevient seulement PAYANTE.
+ */
+function needShares(inputs: NeedInputs): { share: number; weight: number }[] {
   const { population, fed, served, beds, parks, airOk, age, comfortPopulationPerPark } = inputs;
   const shares = [
-    share(fed, population),
-    share(served, population),
-    share(beds, population),
+    // La faim d'abord : son poids est calculé juste après, il dépend des autres.
+    { share: share(fed, population), weight: 0 },
+    { share: share(served, population), weight: WATER_WEIGHT },
+    { share: share(beds, population), weight: BED_WEIGHT },
   ];
-  if (age >= AIR_NEED_AGE) shares.push(airOk ? 1 : 0);
+  if (age >= AIR_NEED_AGE) shares.push({ share: airOk ? 1 : 0, weight: AIR_WEIGHT });
   if (age >= COMFORT_NEED_AGE) {
-    shares.push(share(comfortPopulationPerPark * parks, population));
+    shares.push({
+      share: share(comfortPopulationPerPark * parks, population),
+      weight: COMFORT_WEIGHT,
+    });
   }
+  const others = shares.slice(1).reduce((sum, need) => sum + need.weight, 0);
+  shares[0]!.weight = others + 1;
   return shares;
 }
 
@@ -102,11 +145,38 @@ function needShares(inputs: NeedInputs): number[] {
  * porte de population — pas cette barre — qui empêche un village vide de
  * paraître prospère.
  */
+/**
+ * Le facteur des besoins ESSENTIELS : mangé, bu, logé.
+ *
+ * Une moyenne pondérée ne peut pas répondre à la fois à « ne pas manger doit
+ * coûter cher » et « manquer d'eau ET de toit doit être pire que manquer d'un
+ * seul » : dans une somme, deux besoins manquants pèsent exactement la somme de
+ * leurs parts, jamais plus. Or la fiction — et la mesure — disent le contraire :
+ * un village qui ne mange pas s'en va, un village sans eau ni toit s'en va
+ * AUSSI, même s'il a du grain.
+ *
+ * D'où ce second facteur, multiplicatif : la part moyenne des trois besoins
+ * essentiels. Manquer un besoin coûte sa part (dans la moyenne pondérée) ET
+ * abaisse tout le reste (ici). C'est le modèle d'un camp qui se délite : les
+ * manques se cumulent, ils ne s'additionnent pas.
+ *
+ * Effet mesuré sur les deux cas que la loi doit trancher : nourri mais sans eau
+ * ni toit → **19 %** (au lieu de 57 % avec la seule moyenne pondérée), et sans
+ * nourriture mais avec eau et toit → **29 %**. Les deux sont `precaire`, donc
+ * les deux coûtent des colons après 90 ticks — la faim n'est plus gratuite et
+ * le dénuement non plus.
+ */
+function essentialFactor(shares: { share: number }[]): number {
+  const essentials = shares.slice(0, ESSENTIAL_NEED_COUNT);
+  return essentials.reduce((sum, need) => sum + need.share, 0) / essentials.length;
+}
+
 export function satisfactionTarget(inputs: NeedInputs): number {
   if (inputs.population === 0) return 100;
   const shares = needShares(inputs);
-  const total = shares.reduce((sum, value) => sum + value, 0);
-  const base = (100 * total) / shares.length;
+  const weight = shares.reduce((sum, need) => sum + need.weight, 0);
+  const served = shares.reduce((sum, need) => sum + need.share * need.weight, 0);
+  const base = ((100 * served) / weight) * essentialFactor(shares);
   // Step176 : la chaleur est un BONUS additif et borné, pas un cinquième
   // besoin. Un besoin de plus aurait DILUÉ la moyenne (une maison froide
   // aurait fait baisser la cible de 20 points), c'est-à-dire une punition

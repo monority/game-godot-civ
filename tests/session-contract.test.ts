@@ -43,7 +43,10 @@ const SESSION_TICKS = 120;
 /** The gate must open within the first season (measured: tick 35). */
 const FIRST_SEASON = 60;
 /** The Age-1 door (content/progression.ts): floors of the two milestones. */
-const GATE_POPULATION = 20;
+// Step184 (2026-12-12) : la porte de l'âge 1 demande 24 bouches et 200 de
+// réserve — mesures de `src/content/progression.ts`, pas une seconde source.
+const GATE_POPULATION = 24;
+const GATE_FOOD = 200;
 const GATE_SATISFACTION = 70;
 const GATE_HELD_TICKS = 30;
 
@@ -101,9 +104,9 @@ describe("session contract (docs/game/12-SESSION-CONTRACT.md)", () => {
       stopEarly: true,
       config: SHIPPED_WORLD_CONFIG,
       tickBudget: SESSION_TICKS,
-      // The Age-1 door asks 20 people; the governor's default cap (14 beds) is
+      // The Age-1 door asks 24 people; the governor's default cap (14 beds) is
       // the old D2 size and would measure a door that cannot open.
-      housingCap: 24,
+      housingCap: 32,
       tuning: SHIPPED_TUNING,
       onTick: (tickState) => {
         if (!gate.state && canAdvanceAge(tickState)) gate.state = structuredClone(tickState);
@@ -119,6 +122,7 @@ describe("session contract (docs/game/12-SESSION-CONTRACT.md)", () => {
     if (!opened) throw new Error("the gate state was never captured");
     expect(opened.age).toBe(1);
     expect(opened.population).toBeGreaterThanOrEqual(GATE_POPULATION);
+    expect(opened.resources.food).toBeGreaterThanOrEqual(GATE_FOOD);
     expect(opened.satisfaction).toBeGreaterThanOrEqual(GATE_SATISFACTION);
     expect(opened.satisfactionPalierTicks).toBeGreaterThanOrEqual(GATE_HELD_TICKS);
     // §1's win condition: the player reaches Age 2 "with every colonist they

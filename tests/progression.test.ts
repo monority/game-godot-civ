@@ -171,11 +171,16 @@ describe("technology research", () => {
 const milestonesOf = (age: number) => AGE_MILESTONES[age] ?? [];
 
 describe("age doors (Step167 P4)", () => {
-  it("asks 20 mouths and a held band to leave Age 1, then 50 and a better band", () => {
+  it("asks a self-feeding village and a held band to leave Age 1, then 50 and a better band", () => {
     // Step179 L5: the doors also count technologies — one at Age 1 (of the two
     // it offers at 10 wood), two at Age 2 (of the four it offers at 150 $).
+    // Step184 (2026-12-12) : l'âge 1 demande aussi de quoi se nourrir — 24
+    // bouches ET 200 de réserve, mesuré **t57** avec le joueur livré. Le
+    // plafond de 60 ticks est celui du contrat de session (`first season`), pas
+    // une préférence : la porte a été mesurée sous lui, pas au-delà.
     expect(milestonesOf(1).map((m) => [m.id, m.dimension, m.threshold, m.ticks])).toEqual([
-      ["pop20", "population", 20, undefined],
+      ["pop28", "population", 24, undefined],
+      ["granier200", "stock", 200, undefined],
       ["satCorrect", "satisfaction", 70, 30],
       ["tech1", "techs", 1, undefined],
     ]);
@@ -190,11 +195,12 @@ describe("age doors (Step167 P4)", () => {
     // The door's threshold must BE the band's floor: 70 is exactly `correct`,
     // 85 exactly `prospere`, and one point under each is the band below. If the
     // paliers ever move, this fails instead of silently asking another bar.
-    for (const [age, index] of [
-      [1, 1],
-      [2, 1],
-    ] as const) {
-      const threshold = milestonesOf(age)[index]?.threshold ?? 0;
+    // Step184 : les lignes se lisent par DIMENSION, pas par position — la porte
+    // de l'âge 1 porte désormais quatre lignes et la satisfaction n'y est plus
+    // la deuxième (`granier200` s'est glissée devant elle).
+    for (const age of [1, 2] as const) {
+      const threshold =
+        milestonesOf(age).find((m) => m.dimension === "satisfaction")?.threshold ?? 0;
       expect(threshold).toBeGreaterThan(0);
       expect(satisfactionPalier(threshold, DISCONTENT_THRESHOLD)).toBe(
         age === 1 ? "correct" : "prospere",
@@ -208,7 +214,8 @@ describe("age doors (Step167 P4)", () => {
   it("stays shut while the band has not been held, and opens when it has", () => {
     const state = freshState();
     state.age = 1;
-    state.population = 20;
+    state.population = 24; // Step184 : 24 mouths and a full pair of hands
+    state.resources.food = 200; // Step184 : the door also asks for a larder
     state.satisfaction = 100;
     state.satisfactionPalierTicks = 29;
     grantTech(state, "cropRotation"); // Step179 L5: the door asks one technology
@@ -224,12 +231,19 @@ describe("age doors (Step167 P4)", () => {
     expect(canAdvanceAge(state)).toBe(true);
     state.researchedTechs = ["cropRotation"];
 
-    // 19 mouths, 100 %: the bar is perfect and the village is still a hamlet.
-    state.population = 19;
+    // 23 mouths, 100 %: the bar is perfect and the village is still a hamlet.
+    state.population = 23;
     expect(canAdvanceAge(state)).toBe(false);
 
-    // 20 mouths at 60 %: people are there, the band is not.
-    state.population = 20;
+    // 24 mouths, a full band, but an empty larder: the village is not feeding
+    // itself yet, so the age does not end (Step184).
+    state.population = 24;
+    state.resources.food = 199;
+    expect(canAdvanceAge(state)).toBe(false);
+    state.resources.food = 200;
+    expect(canAdvanceAge(state)).toBe(true);
+
+    // 24 mouths at 60 %: people are there, the band is not.
     state.satisfaction = 60;
     expect(canAdvanceAge(state)).toBe(false);
   });

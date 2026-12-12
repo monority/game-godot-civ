@@ -92,7 +92,7 @@ describe("population", () => {
     expect(housingCapacity(state)).toBe(4);
   });
 
-  it("an unfed tick costs no colonist: the gauge falls, and only 90 ticks below 50 remove one (Step169)", () => {
+  it("an unfed tick costs no colonist at once, but total hunger now drops the gauge under the threshold", () => {
     const state = freshState();
     twoHomes(state);
     stepTicks(state, 2); // the two residences finish building
@@ -104,15 +104,19 @@ describe("population", () => {
     stepTicks(state, 1);
     expect(state.population).toBe(10); // Step169: nobody dies of hunger
     expect(state.satisfaction).toBe(98); // the gauge glides down by two points
-    // Le grenier est vide (un besoin sur trois) : la cible est 53 %, et la
-    // jauge s'y arrête — elle ne tombe pas à zéro, elle glisse jusqu'à sa part.
+    // Le grenier est vide et la citerne aussi : la cible est 18 % depuis le
+    // 2026-12-12 — la faim pèse 4 parts sur 7, la soif 2, et un seul besoin
+    // essentiel servi sur trois (le toit) multiplie le reste par 1/3. La jauge
+    // s'y arrête : elle ne tombe pas à zéro, mais elle est SOUS le seuil.
     stepTicks(state, 40);
-    expect(state.satisfaction).toBe(53);
-    // Deux cents ticks de grenier vide : la jauge reste à sa part, et pas une
-    // bouche ne s'en va. Le seuil de départ (90 ticks sous 50) est mesuré au
-    // tick près dans `satisfaction.test.ts` ; ici c'est la faim qui est jugée.
+    expect(state.satisfaction).toBe(18);
+    expect(state.satisfaction).toBeLessThan(50);
+    // Deux cents ticks de grenier vide : la faim coûte enfin des bouches, par
+    // la porte que la loi prévoit (90 ticks de bande `precaire`), et non par
+    // une exécution immédiate. Le tick exact du départ est pinné dans
+    // `satisfaction.test.ts` ; ici c'est la conséquence qui est jugée.
     stepTicks(state, 200);
-    expect(state.population).toBe(10);
+    expect(state.population).toBeLessThan(10);
   });
 
   it("admits on the satisfaction gauge, not on the water served (Step169)", () => {

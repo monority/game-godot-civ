@@ -115,7 +115,10 @@ describe("rules — la simulation les lit", () => {
       warmthBonus: 10,
     };
     expect(satisfactionTarget(inputs)).toBe(100);
-    expect(satisfactionTarget({ ...inputs, comfortPopulationPerPark: 10 })).toBe(90);
+    // 2026-12-12 : les besoins sont PONDÉRÉS (la faim pèse plus que tous les
+    // autres réunis), donc le confort ne vaut plus un cinquième mais une part
+    // sur treize : dix bouches confortables sur vingt laissent 96 %, pas 90.
+    expect(satisfactionTarget({ ...inputs, comfortPopulationPerPark: 10 })).toBe(96);
   });
 });
 

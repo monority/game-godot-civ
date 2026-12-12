@@ -214,17 +214,22 @@ describe("hydric crisis is a measure, never a departure (Step169)", () => {
     expect(state.population).toBe(10);
   });
 
-  it("removes nobody, however long the crisis lasts", () => {
+  it("kills nobody at once, and costs a colonist only through the 90-tick band", () => {
     const state = crisisState(10, 0);
     state.waterPressure = 100;
     stepWater(state, 40);
-    // Step169: thirst no longer takes a colonist. La jauge de satisfaction est
-    // le seul juge : ici elle tombe à 50 — le seuil lui-même, l'eau n'étant
-    // qu'un besoin sur trois — et le compteur de départ ne court donc jamais.
+    // Step169: thirst no longer takes a colonist directly. La jauge de
+    // satisfaction est le seul juge.
+    // 2026-12-12 : l'eau pèse 2 parts sur 7 et un besoin essentiel manquant
+    // multiplie le reste par 2/3 — la jauge tombe à 24, donc SOUS le seuil. La
+    // soif coûte donc des bouches, mais par la porte prévue par la loi : 90
+    // ticks de bande `precaire`, jamais une exécution immédiate. C'était
+    // l'assertion qui encodait le défaut (un besoin valait un tiers et ne
+    // pouvait jamais franchir le seuil).
     expect(state.population).toBe(10);
-    expect(state.satisfaction).toBe(50);
+    expect(state.satisfaction).toBe(24);
     stepWater(state, 200);
-    expect(state.population).toBe(10);
+    expect(state.population).toBeLessThan(10);
   });
 
   it("stops immediately when the gauge drops below its maximum", () => {

@@ -12,6 +12,7 @@ import {
   updateSatisfaction,
   type SatisfactionPalier,
 } from "@/domain/population/satisfaction.js";
+import { satisfactionTarget, type NeedInputs } from "@/domain/population/needs.js";
 import { parseSaveString, saveToString } from "@/application/persistence/save.js";
 import { freeCell, mustOk, stockedState, stripToAnchor } from "./helpers.js";
 
@@ -72,38 +73,46 @@ describe("satisfaction — the percentage", () => {
     expect(satisfactionPercent(state, 1, 1)).toBe(100);
   });
 
-  it("loses the water's third when the wells only serve half the mouths", () => {
-    // Step169 : la cible est la MOYENNE des parts de besoin, pas leur minimum —
-    // un besoin manquant coûte sa part (un tiers à l'âge 1) au lieu de tout.
+  // 2026-12-12 : la cible n'est plus la moyenne des parts, elle est PONDÉRÉE —
+  // la faim pèse plus que tous les autres besoins réunis (`needs.ts`). Les
+  // valeurs de ce bloc ont donc toutes bougé, sans qu'aucune règle de jeu ne
+  // change ailleurs : une part d'eau ratée coûte 2/7 de la cible (et non un
+  // tiers), une part de faim ratée en coûte 4/7. Le nom des tests dit
+  // maintenant ce qu'ils mesurent.
+  it("counts water as two parts of seven, the bed as one, hunger as four", () => {
     const state = settlement(2);
     state.population = 2;
-    expect(satisfactionPercent(state, 2, 1)).toBe(83);
-    expect(satisfactionPercent(state, 2, 0)).toBe(67);
+    expect(satisfactionPercent(state, 2, 1)).toBe(71);
+    // Sans une goutte : deux besoins essentiels sur trois servis, donc la
+    // moyenne pondérée (71 %) est encore multipliée par 2/3.
+    expect(satisfactionPercent(state, 2, 0)).toBe(48);
   });
 
-  it("loses the granary's third when it only feeds half the mouths", () => {
+  it("charges hunger four parts of seven when the granary only feeds half the mouths", () => {
     const state = settlement(2);
     state.population = 2;
-    expect(satisfactionPercent(state, 1, 2)).toBe(83);
-    expect(satisfactionPercent(state, 0, 2)).toBe(67);
+    expect(satisfactionPercent(state, 1, 2)).toBe(60);
+    // Moitié nourrie puis plus rien : la cible tombe sous le seuil, c'est le
+    // fait qui rend la faim payante.
+    expect(satisfactionPercent(state, 0, 2)).toBe(29);
   });
 
-  it("makes the roof a need from the first age: five colonists, no house, 67 %", () => {
+  it("makes the roof a need from the first age: five colonists, no house, 57 %", () => {
     const state = village();
     expect(state.population).toBe(5);
     expect(state.age).toBe(1);
-    // Nourris et abreuvés par le kit, mais sans toit : le toit coûte son tiers.
-    // C'est la règle du propriétaire ("il peut rester, mais…") — pas une
-    // pénalité cachée, et pas non plus la barre entière.
-    expect(satisfactionPercent(state, 5, 5)).toBe(67);
+    // Nourris et abreuvés par le kit, mais sans toit : le toit vaut une part
+    // sur sept. C'est la règle du propriétaire ("il peut rester, mais…") — pas
+    // une pénalité cachée, et pas non plus la barre entière.
+    expect(satisfactionPercent(state, 5, 5)).toBe(57);
   });
 
-  it("rises with the houses: one house sleeps four out of five mouths, 93 %", () => {
+  it("rises with the houses: one house sleeps four out of five mouths, 91 %", () => {
     // Step167 P2: a house gives FOUR beds, so one house covers four colonists
-    // and the fifth is the one without a roof — a quarter of the roof's third.
+    // and the fifth is the one without a roof — a fifth of the roof's one part.
     const state = settlement(1);
     state.population = 5;
-    expect(satisfactionPercent(state, 5, 5)).toBe(93);
+    expect(satisfactionPercent(state, 5, 5)).toBe(91);
   });
 
   it("reads the air from the second age only", () => {
@@ -113,8 +122,8 @@ describe("satisfaction — the percentage", () => {
     state.age = 1;
     expect(satisfactionPercent(state, 2, 2)).toBe(100);
     state.age = 2;
-    // L'air est le quatrième besoin : un air irrespirable coûte un quart.
-    expect(satisfactionPercent(state, 2, 2)).toBe(75);
+    // L'air est le quatrième besoin et pèse 2 parts sur 11 à cet âge.
+    expect(satisfactionPercent(state, 2, 2)).toBe(82);
   });
 
   it("reads comfort from the third age: one active park per ten inhabitants", () => {
@@ -124,9 +133,9 @@ describe("satisfaction — the percentage", () => {
     expect(satisfactionPercent(state, 12, 12)).toBe(100);
     state.age = 3;
     // One park covers ten of the twelve: the two surplus mouths are not
-    // comfortable, and the bar says so — one fifth of the target, since the
-    // comfort is the fifth need.
-    expect(satisfactionPercent(state, 12, 12)).toBe(97);
+    // comfortable, and the bar says so — the comfort weighs one part out of
+    // thirteen at this age.
+    expect(satisfactionPercent(state, 12, 12)).toBe(99);
   });
 });
 
@@ -171,12 +180,16 @@ describe("satisfaction — the departure", () => {
     // Un toit et rien d'autre : la cible est le tiers du toit (33 %), la jauge
     // monte d'un point par tick sans sortir de `precaire`.
     for (let tick = 0; tick < 30; tick++) updateSatisfaction(state, 0, 0);
-    expect(state.satisfaction).toBe(30);
+    // 2026-12-12 : la seule part du toit vaut 1/7 de la cible, puis elle est
+    // encore abaissée par le facteur essentiel (1 besoin servi sur 3) — une
+    // colonie qui ne mange ni ne boit vise 5 %.
+    expect(state.satisfaction).toBe(5);
     expect(state.mecontentementTicks).toBe(30);
     // Le village se met à servir les deux bouches : la cible passe à 100 %, et
-    // la crise se termine quand la jauge franchit le seuil, pas d'un coup.
-    for (let tick = 0; tick < 20; tick++) updateSatisfaction(state, 2, 2);
-    expect(state.satisfaction).toBe(50);
+    // la crise se termine quand la jauge franchit le seuil, pas d'un coup. Il
+    // lui faut 45 ticks pour aller de 5 à 50, d'où la fenêtre de 50.
+    for (let tick = 0; tick < 50; tick++) updateSatisfaction(state, 2, 2);
+    expect(state.satisfaction).toBe(55);
     expect(state.mecontentementTicks).toBe(0);
     expect(ticksUntilDiscontentDeparture(state)).toBeNull();
   });
@@ -186,9 +199,10 @@ describe("satisfaction — the departure", () => {
     state.population = 2; // one satisfied mouth out of two: 50 %, fragile
     state.satisfaction = 70; // `correct`; the target is 50, so the band changes
     for (let tick = 0; tick < 3; tick++) updateSatisfaction(state, 1, 1);
-    // La cible est 67 % (deux parts sur trois) : la jauge descend de 70 à 67 et
-    // s'y arrête, elle ne passe pas dessous.
-    expect(state.satisfaction).toBe(67);
+    // 2026-12-12 : la cible est 57 % (une demi-part de faim, une demi-part
+    // d'eau, un toit plein : 4 parts sur 7), donc la jauge descend de 70 à 64 en
+    // trois ticks de deux points et continue vers sa cible.
+    expect(state.satisfaction).toBe(64);
     expect(state.satisfactionPalierTicks).toBe(3);
     state.satisfaction = 69; // one point under `correct`
     updateSatisfaction(state, 2, 2); // 70 %, correct: a new band
@@ -246,5 +260,56 @@ describe("satisfaction — the tick and the save", () => {
     expect(loaded.satisfaction).toBe(100);
     expect(loaded.satisfactionPalierTicks).toBe(0);
     expect(loaded.mecontentementTicks).toBe(0);
+  });
+});
+
+/**
+ * Le poids de la faim (2026-12-12).
+ *
+ * Ce que ce bloc protège n'est pas un nombre, c'est une INVARIANTE : à chaque
+ * âge, un village qui ne mange pas doit tomber sous le seuil de mécontentement,
+ * sinon la faim est gratuite. C'était le cas jusqu'ici — la cible était la
+ * moyenne non pondérée des besoins, donc 66,7 % à l'âge 1 pour une colonie qui
+ * ne mange rien — et c'est ce que la mesure de la bande a montré : 132
+ * habitants, nourriture à zéro dès le tick 154, 67 % de satisfaction, **aucun
+ * départ en 1 800 ticks**.
+ *
+ * La règle est unique et se lit ici : la faim pèse plus que tous les autres
+ * besoins réunis. Les trois valeurs (43, 45, 46) sont la conséquence
+ * arithmétique de cette règle, pas un réglage : elles disent qu'un besoin non
+ * servi coûte sa part, et que cette part suffit toujours à passer sous 50.
+ */
+describe("satisfaction — le poids de la faim", () => {
+  const hungry = (age: number, parks = 0): NeedInputs => ({
+    population: 10,
+    fed: 0, // personne n'a mangé
+    served: 10, // l'eau est servie
+    beds: 10, // tout le monde est logé
+    parks,
+    airOk: true,
+    age,
+    comfortPopulationPerPark: 10,
+    warmth: null,
+    warmthBonus: 10,
+  });
+
+  it("fait tomber la cible sous le seuil à chaque âge, même avec tout le reste servi", () => {
+    const ages = [
+      { age: 1, target: 29 },
+      { age: 2, target: 30 },
+      { age: 3, target: 31 },
+    ];
+    for (const { age, target } of ages) {
+      const inputs = hungry(age, 1);
+      expect(satisfactionTarget(inputs), `âge ${age}`).toBe(target);
+      expect(satisfactionTarget(inputs)).toBeLessThan(DISCONTENT_THRESHOLD);
+      expect(satisfactionPalier(satisfactionTarget(inputs), DISCONTENT_THRESHOLD)).toBe("precaire");
+    }
+  });
+
+  it("ne retire rien à un village qui mange : tout servi vaut 100 à chaque âge", () => {
+    for (const age of [1, 2, 3]) {
+      expect(satisfactionTarget({ ...hungry(age, 1), fed: 10 })).toBe(100);
+    }
   });
 });
