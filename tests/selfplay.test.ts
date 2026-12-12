@@ -14,12 +14,13 @@ import {
   BENCH_MAPS,
   BEST_MEASURED_TUNING,
   BUILD_ORDERS,
+  CONTENTION_CONFIG,
   LAYERED_TUNING,
+  SELFPLAY_MAP,
   layeredOrder,
   playGame,
   SELFPLAY_CONFIG,
   SELFPLAY_TICK_BUDGET,
-  SHIPPED_BENCH_CONFIG,
   SHIPPED_TUNING,
   urgencyOrder,
   type GovernorTuning,
@@ -150,7 +151,14 @@ describe("self-play verifier", () => {
     // des cultures est passée à l'âge 2 (propriétaire), donc le +1 nourriture
     // par ferme arrive plus tard et la ligne avance un cran de moins dans la
     // même fenêtre. Le fait mesuré ne change pas : chaque bouche est servie.
-    expect(state.population).toBe(335);
+    // 2026-12-12 : le banc joue enfin la CARTE LIVRÉE (24×24, gisements et
+    // terrains de nourriture importés de `content/world.ts`, gibier compris)
+    // au lieu d'une carte 16×16 qui recopiait des gisements hors plateau et ne
+    // portait aucun `kind: "game"`. Cette ligne, nourrie par la cueillette,
+    // monte donc bien plus haut dans la même fenêtre : 630 bouches au lieu de
+    // 335. Le fait mesuré ne change pas — chaque bouche est servie, aucune ne
+    // meurt de soif.
+    expect(state.population).toBe(630);
     expect(waterServed(state.resources.water, production, state.population)).toBe(state.population);
     expect(state.waterPressure).toBeLessThan(WATER_PRESSURE_GRAVE_THRESHOLD);
   }, 240000);
@@ -237,12 +245,20 @@ describe("self-play verifier", () => {
     // once a growing colony's cistern drops back to `water < pop` (measured: at
     // 1 200-1 800 ticks both players still mark 0.804, the shipped band waking
     // the workshops because the stock is comfortable). Tools need Age 3.
+    // 2026-12-12 : cette comparaison de postures se joue sur la carte de
+    // CONTENTION, pas sur le plateau livré. Mesuré le jour du basculement : sur
+    // la carte du jeu, la porte de l'âge 2 s'ouvre au tick 30 et 2 400 ticks
+    // mènent à 120 habitants toutes lignes au plafond — les deux postures
+    // marquent alors 0.630 EXACTEMENT, donc ce garde ne mesurerait plus rien.
+    // Le banc joue désormais le vrai jeu par défaut ; une comparaison de
+    // postures a besoin d'un plateau où quelque chose manque.
     const mark = (tuning: typeof SHIPPED_TUNING) =>
       scoreGame(
         playGame({
           stopEarly: false,
           housingCap: 24,
           growthCap: 24,
+          config: SELFPLAY_MAP,
           tickBudget: 2400,
           tuning,
         }).markState,
@@ -344,11 +360,15 @@ describe("self-play verifier", () => {
     // industry. The other two orders are permutations of the same five groups,
     // which is the invariant the second assertion pins — an "order" that
     // quietly dropped a group would be a different player.
+    // 2026-12-12 : même raison que le garde Step107 — un ordre de construction
+    // ne se compare que là où la construction coûte quelque chose. Sur le
+    // plateau livré, les deux ordres marquent 0.630 et la garde serait vide.
     const play = (ordering: GovernorTuning["ordering"]) =>
       playGame({
         stopEarly: false,
         housingCap: 24,
         growthCap: 24,
+        config: SELFPLAY_MAP,
         tickBudget: 2400,
         tuning: { ...SHIPPED_TUNING, advance: "opportunist", ordering },
       }).markState;
@@ -516,7 +536,7 @@ describe("self-play verifier", () => {
         stopEarly: false,
         housingCap: 24,
         growthCap: 24,
-        config: SHIPPED_BENCH_CONFIG,
+        config: CONTENTION_CONFIG,
         tickBudget: 2400,
         tuning,
       }).markState;
@@ -932,7 +952,11 @@ describe("self-play verifier", () => {
     // 2026-12-11 (même jour) : la rotation des cultures passe à l'âge 2, la
     // ferme rapporte 1 de moins jusqu'à l'âge 2, et les trois bandes se
     // décalent d'un cran — réveil 834, repos des puits 32, pollution 148.
-    expect(marks).toEqual({ workshopWake: 834, wellRest: 32, parkWake: 148 });
+    // 2026-12-12 (carte livrée) : mêmes règles, autre plateau — la cueillette
+    // et le gibier de la vraie carte nourrissent la ligne jusqu'à 630 bouches,
+    // donc les puits se reposent beaucoup plus souvent (70 au lieu de 32) et
+    // la bande de pollution court plus longtemps (211 ticks au lieu de 148).
+    expect(marks).toEqual({ workshopWake: 827, wellRest: 70, parkWake: 211 });
     // 2026-12-10 (Step175) : mêmes bandes, datées sur la nouvelle ligne — le
     // réveil tient jusqu'au dernier tick mesuré, les puits se reposent à t582
     // et la pollution court jusqu'à t1490.
@@ -946,7 +970,10 @@ describe("self-play verifier", () => {
     // t1476.
     // 2026-12-11 (rotation des cultures à l'âge 2) : les puits se reposent une
     // dernière fois à t1432 et la pollution court jusqu'à t1482.
-    expect(last).toEqual({ workshopWake: 1500, wellRest: 1432, parkWake: 1482 });
+    // 2026-12-12 (carte livrée) : les trois bandes vivent jusqu'au bout de la
+    // fenêtre sur ce plateau — réveil et pollution tiennent jusqu'au t1500, le
+    // repos des puits se déclenche une dernière fois à t1480.
+    expect(last).toEqual({ workshopWake: 1500, wellRest: 1480, parkWake: 1500 });
     // The posture those bands produce. Step085 measured "industry asleep long
     // before the cap" (0 of 4 workshops awake): without a wood-funded call, the
     // tail class ate the last worker and the shops never paid for themselves.

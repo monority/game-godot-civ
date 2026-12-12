@@ -39,7 +39,9 @@ import type { WorldConfig } from "@/domain/world/world.js";
 // être le mur du premier quart d'heure : un village qui paie maisons, huttes,
 // puits et fermes ne doit pas se figer à 27 bouches parce qu'il n'y a plus un
 // arbre.
-export const SHIPPED_WOOD_DEPOSITS = [
+// 2026-12-12 : plus exporté, même raison que la pierre ci-dessous — le banc
+// importe la carte livrée entière au lieu de recopier ses tables.
+const SHIPPED_WOOD_DEPOSITS = [
   { x: 4, y: 4, amount: 400 },
   { x: 18, y: 6, amount: 400 },
   { x: 12, y: 2, amount: 400 },
@@ -67,7 +69,12 @@ export const SHIPPED_WOOD_DEPOSITS = [
 // Step167 (owner, 2026-12-08) : la pierre suit le bois — quatre piles de 240.
 // La pierre ne repousse jamais : c'est donc la ressource qui borne une partie
 // longue, et l'âge 1 n'en consomme presque rien (une maison est en bois).
-export const SHIPPED_STONE_DEPOSITS = [
+//
+// 2026-12-12 : plus exporté. Le banc recopiait cette table sous le même nom
+// dans `tests/selfplay.governor.ts` ; il importe désormais la carte livrée
+// (`SHIPPED_WORLD_CONFIG`) au lieu de la dupliquer, donc l'export n'a plus de
+// consommateur et le cliquet R2 le voit. La table reste la même, la carte aussi.
+const SHIPPED_STONE_DEPOSITS = [
   { x: 7, y: 18, amount: 300 },
   { x: 17, y: 17, amount: 300 },
   { x: 4, y: 15, amount: 300 },

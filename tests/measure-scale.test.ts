@@ -127,14 +127,25 @@ function authorScaleColony(): GameState {
     for (const key of row) roadCells.add(key);
   }
 
-  const buildable = freeCells(state).filter(({ x, y }) =>
-    [
-      { x: x + 1, y },
-      { x: x - 1, y },
-      { x, y: y + 1 },
-      { x, y: y - 1 },
-    ].some((c) => roadCells.has(cellKey(c.x, c.y))),
-  );
+  // 2026-12-12 : le banc auteurise une colonie sur la CARTE LIVRÉE, qui porte
+  // désormais ses terrains de nourriture (cueillette et gibier) en plus du bois
+  // et de la pierre. Une parcelle de gisement est routière et libre, mais pas
+  // bâtissable : sans ce filtre, la première ferme tombait sur un bosquet et le
+  // banc échouait en `depositBlocked` sans rien mesurer.
+  const onDeposit = ({ x, y }: { x: number; y: number }): boolean => {
+    const key = cellKey(x, y);
+    return Boolean(state.woodDeposits[key] || state.stoneDeposits[key] || state.foodDeposits[key]);
+  };
+  const buildable = freeCells(state)
+    .filter((cell) => !onDeposit(cell))
+    .filter(({ x, y }) =>
+      [
+        { x: x + 1, y },
+        { x: x - 1, y },
+        { x, y: y + 1 },
+        { x, y: y - 1 },
+      ].some((c) => roadCells.has(cellKey(c.x, c.y))),
+    );
   let cursor = 0;
   const nextCell = (): { x: number; y: number } => {
     const cell = buildable[cursor++];
