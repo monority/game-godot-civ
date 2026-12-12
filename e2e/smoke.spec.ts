@@ -105,6 +105,7 @@ test.describe("NOVA smoke", () => {
       "colonyCenter",
       "residence",
       "gatheringHut",
+      "huntingCamp",
       "farm",
       "well",
       "park",

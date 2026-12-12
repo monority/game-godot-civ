@@ -9,7 +9,7 @@ import {
 } from "@/domain/production/extraction.js";
 import { staffingDecision, type StaffingDecision } from "@/domain/jobs/jobs.js";
 import { villageAccessCells } from "@/domain/jobs/jobs.access.js";
-import { groundInReach } from "@/domain/production/gathering.js";
+import { foodPostProfile, groundInReach } from "@/domain/production/foodGrounds.js";
 import { isRestingForTools } from "@/domain/building/tools.js";
 
 /**
@@ -75,10 +75,13 @@ export function buildingActivity(
   // Staffed extraction is only "operational" if there is something left to
   // take: a camp or a quarry drawing on an exhausted gisement holds a worker
   // and produces nothing — the first case a player must be able to SEE.
-  // A hut on an emptied ground holds a worker and brings nothing back — the
+  // A post on an emptied ground holds a worker and brings nothing back — the
   // same visible cause the camps have, and the one a stone-age player must see
-  // before the band starves (Step152).
-  if (building.type === "gatheringHut" && groundInReach(state, building) <= 0) {
+  // before the band starves (Step152). Step183: the question is the POST's own
+  // ground — a hut never reads a herd, a hunter never reads the berries — so a
+  // hunting camp whose herds are gone says "insufficient input" instead of
+  // counting berries it cannot eat.
+  if (foodPostProfile(building.type) !== null && groundInReach(state, building) <= 0) {
     return "insufficient_input";
   }
   if (building.type === "lumberCamp" || building.type === "quarry") {

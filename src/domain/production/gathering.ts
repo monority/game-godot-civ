@@ -9,6 +9,12 @@ import {
   FOOD_GROUND_REGROWTH_TICKS,
   FOOD_GROUND_WINTER_REGROWTH_TICKS,
 } from "@/content/gathering.js";
+import {
+  foodPostProfile,
+  foodPostReachCells,
+  groundKind,
+  type FoodPostProfile,
+} from "./foodGrounds.js";
 
 /**
  * Gathering (Step152, owner 2026-12-04). The Stone Age's food, on the law the
@@ -29,105 +35,114 @@ import {
  *
  *  La ferme reste l'amélioration (12/tick pour une main, contre 8, et un sol
  *  qui ne s'épuise pas), et la cueillette reste bornée par son terrain. */
-export const FOOD_PER_GATHERING_HUT_PER_TICK = 8;
+/**
+ * Les lectures de portée et de rendement ont une maison depuis Step183
+ * (`foodGrounds.ts`) : le chasseur partage la géométrie de la hutte sans en
+ * partager le sol. On les ré-exporte ici parce que c'est ce module que lisent
+ * les écrans et les bancs — aucune surface n'a besoin de savoir qu'il y a deux
+ * fichiers.
+ */
+export {
+  FOOD_HUT_FAR_EFFICIENCY,
+  FOOD_HUT_REACH,
+  FOOD_PER_GATHERING_HUT_PER_TICK,
+  foodHutReachCells,
+  foodPostReachCells,
+  groundInReach,
+  foodGroundsOfKind,
+} from "./foodGrounds.js";
 
 /**
- * The huts that really bring something back this tick: operational, awake,
+ * The posts that really bring something back this tick: operational, awake,
  * staffed, and not resting for a tool. One predicate for the phase, the
  * forecast and the panel, so no surface can name a different set of workers.
- * Huts never rest in the lean season (only the fields do) — the ground is what
+ * Posts never rest in the lean season (only the fields do) — the ground is what
  * gives out, and that is the depletion countdown, not a calendar.
- */
-function workingHuts(state: GameState): Building[] {
-  const huts: Building[] = [];
-  for (const building of Object.values(state.buildings)) {
-    if (building.type !== "gatheringHut" || !isActive(building) || !building.staffed) continue;
-    if (isRestingForTools(state, building)) continue;
-    huts.push(building);
-  }
-  return huts;
-}
-
-/** How many huts are feeding the colony this tick (the stats panel's reading). */
-export function workingGatheringHuts(state: GameState): number {
-  return workingHuts(state).length;
-}
-
-/**
- * Walking reach of a gathering hut (Step167-quater, owner: « byzarrement »).
  *
- * It used to be the four ORTHOGONAL neighbours — the wood camp's law, where the
- * post stands on the tree line. On a board whose berry patches are isolated
- * cells that read as one rule with a hidden cost: a hut one cell or one
- * diagonal away produced nothing, and the player found the valid cell by trial
- * and error (~11 % of free cells touched a patch, measured on the shipped
- * board). The hut now sends gatherers: every ground within two cells
- * (Manhattan, 12 cells) is hers, and the ones she can simply reach out to
- * (distance 1) still feed her best.
+ * Step183: a post is "the hut" or "the hunting camp", and the difference lives
+ * in its PROFILE (`foodPostProfile`), never in a type test here — a third post
+ * would otherwise have to be added to four phases and forgotten in the fifth.
  */
-export const FOOD_HUT_REACH = 2;
-
-/** Share of the yield a ground at distance 2 pays, versus an adjacent one. */
-export const FOOD_HUT_FAR_EFFICIENCY = 0.75;
-
-interface ReachCell {
-  x: number;
-  y: number;
-  distance: number;
+function workingPosts(state: GameState): Array<{ post: Building; profile: FoodPostProfile }> {
+  const posts: Array<{ post: Building; profile: FoodPostProfile }> = [];
+  for (const building of Object.values(state.buildings)) {
+    const profile = foodPostProfile(building.type);
+    if (!profile || !isActive(building) || !building.staffed) continue;
+    if (isRestingForTools(state, building)) continue;
+    posts.push({ post: building, profile });
+  }
+  return posts;
 }
 
-/** Every cell a hut can walk to, nearest first, canonical order inside a ring. */
-export function foodHutReachCells(x: number, y: number): ReachCell[] {
-  const cells: ReachCell[] = [];
-  for (let dy = -FOOD_HUT_REACH; dy <= FOOD_HUT_REACH; dy += 1) {
-    for (let dx = -FOOD_HUT_REACH; dx <= FOOD_HUT_REACH; dx += 1) {
-      const distance = Math.abs(dx) + Math.abs(dy);
-      if (distance === 0 || distance > FOOD_HUT_REACH) continue;
-      cells.push({ x: x + dx, y: y + dy, distance });
-    }
-  }
-  return cells.sort((a, b) => a.distance - b.distance || compareCellCoords(a, b));
+/** How many gathering huts are feeding the colony (the stats panel's reading). */
+export function workingGatheringHuts(state: GameState): number {
+  return workingPosts(state).filter(({ profile }) => profile.kind === "forage").length;
 }
 
-/** Units still lying on the cells around a hut, reach included. */
-export function groundInReach(state: GameState, building: Building): number {
-  let total = 0;
-  for (const cell of foodHutReachCells(building.x, building.y)) {
-    total += state.foodDeposits[cellKey(cell.x, cell.y)]?.remaining ?? 0;
-  }
-  return total;
+/** How many hunting camps are feeding the colony this tick (Step183). */
+export function workingHuntingCamps(state: GameState): number {
+  return workingPosts(state).filter(({ profile }) => profile.kind === "game").length;
 }
 
 /**
- * How one hut's 8 units are spread over the grounds she can walk to this tick
+ * How one post's yield is spread over the grounds it can walk to this tick
  * (PURE): the yield is shared by weight — adjacent grounds weigh 1, grounds two
  * cells away weigh 0.75 — with the remainder going to the nearest, then to the
- * canonical order. A saturated ground is skipped on the next pass, so a hut
+ * canonical order. A saturated ground is skipped on the next pass, so a post
  * standing between a rich patch and an empty one still fills its basket.
  *
- * `reserved` is what the huts applied before this one already take from the
+ * `reserved` is what the posts applied before this one already take from the
  * same grounds: a ground is only as deep as what nobody has claimed yet, which
- * is what keeps the forecast from promising one patch to two huts (Step167-
+ * is what keeps the forecast from promising one patch to two posts (Step167-
  * quinquies, measured: ground 5, two huts, forecast 10, harvest 5).
  *
  * Sharing matters: before, a hut drank one neighbour dry while four others
  * stood untouched, which is what made a patch last about a minute of real time.
+ *
+ * Step183: the ground must be of the post's NATURE — a hunter never plans a
+ * berry patch, and a hut never plans a herd.
  */
-function hutTakePlan(
+/**
+ * Le partage d'un budget sur des poids (PURE) : le plancher partout, puis le
+ * reste aux plus fortes fractions, à égalité par ordre canonique. Extrait du
+ * plan de récolte en Step183 pour garder la fonction sous ses 60 lignes — le
+ * calcul n'a pas bougé d'un chiffre.
+ */
+function weightedGrants(budget: number, weights: readonly number[]): number[] {
+  const weightSum = weights.reduce((sum, weight) => sum + weight, 0);
+  const quotas = weights.map((weight) => (budget * weight) / weightSum);
+  const grants = quotas.map((quota) => Math.floor(quota));
+  let left = budget - grants.reduce((sum, grant) => sum + grant, 0);
+  const byRemainder = quotas
+    .map((quota, index) => ({ index, fraction: quota - Math.floor(quota) }))
+    .sort((a, b) => b.fraction - a.fraction || a.index - b.index);
+  for (const { index } of byRemainder) {
+    if (left <= 0) break;
+    grants[index] = (grants[index] ?? 0) + 1;
+    left -= 1;
+  }
+  return grants;
+}
+
+function postTakePlan(
   state: GameState,
-  building: Building,
+  post: Building,
+  profile: FoodPostProfile,
   reserved: ReadonlyMap<string, number>,
 ): Array<{ x: number; y: number; amount: number }> {
-  const cells = foodHutReachCells(building.x, building.y)
-    .map((cell) => ({
-      ...cell,
-      remaining:
-        (state.foodDeposits[cellKey(cell.x, cell.y)]?.remaining ?? 0) -
-        (reserved.get(cellKey(cell.x, cell.y)) ?? 0),
-    }))
+  const cells = foodPostReachCells(post.x, post.y, profile.reach)
+    .map((cell) => {
+      const deposit = state.foodDeposits[cellKey(cell.x, cell.y)];
+      const remaining =
+        deposit && groundKind(deposit) === profile.kind ? deposit.remaining : 0;
+      return {
+        ...cell,
+        remaining: remaining - (reserved.get(cellKey(cell.x, cell.y)) ?? 0),
+      };
+    })
     .filter((cell) => cell.remaining > 0);
   const taken = new Map<string, number>();
-  let budget = FOOD_PER_GATHERING_HUT_PER_TICK;
+  let budget = profile.yieldPerTick;
 
   while (budget > 0) {
     const open = cells.filter(
@@ -135,21 +150,8 @@ function hutTakePlan(
     );
     if (open.length === 0) break;
 
-    const weights = open.map((cell) =>
-      cell.distance === 1 ? 1 : FOOD_HUT_FAR_EFFICIENCY,
-    );
-    const weightSum = weights.reduce((sum, weight) => sum + weight, 0);
-    const quotas = weights.map((weight) => (budget * weight) / weightSum);
-    const grants = quotas.map((quota) => Math.floor(quota));
-    let left = budget - grants.reduce((sum, grant) => sum + grant, 0);
-    const byRemainder = quotas
-      .map((quota, index) => ({ index, fraction: quota - Math.floor(quota) }))
-      .sort((a, b) => b.fraction - a.fraction || a.index - b.index);
-    for (const { index } of byRemainder) {
-      if (left <= 0) break;
-      grants[index] = (grants[index] ?? 0) + 1;
-      left -= 1;
-    }
+    const weights = open.map((cell) => (cell.distance === 1 ? 1 : profile.farEfficiency));
+    const grants = weightedGrants(budget, weights);
 
     let progressed = false;
     for (const [index, cell] of open.entries()) {
@@ -175,53 +177,53 @@ function hutTakePlan(
 }
 
 /**
- * The tick's full gathering plan (PURE): every working hut, in the order the
- * phase applies them — canonical cell order, so two huts sharing a patch always
+ * The tick's full plan (PURE): every working post, in the order the phase
+ * applies them — canonical cell order, so two posts sharing a ground always
  * resolve the same way whatever the insertion order of the buildings map — and
- * with each hut's quote already net of what the preceding ones take.
+ * with each post's quote already net of what the preceding ones take.
  *
  * ONE function for the forecast and the harvest (Step167-quinquies). They used
- * to plan each hut alone, and the sum of the parts could exceed the whole: two
+ * to plan each post alone, and the sum of the parts could exceed the whole: two
  * huts over a ground of 5 announced 10 and delivered 5.
  */
-function hutTakePlans(
+function postTakePlans(
   state: GameState,
 ): Array<{ hut: Building; cells: Array<{ x: number; y: number; amount: number }> }> {
-  const huts = workingHuts(state).sort(compareCellCoords);
+  const posts = workingPosts(state).sort((a, b) => compareCellCoords(a.post, b.post));
   const reserved = new Map<string, number>();
-  return huts.map((hut) => {
-    const cells = hutTakePlan(state, hut, reserved);
+  return posts.map(({ post, profile }) => {
+    const cells = postTakePlan(state, post, profile, reserved);
     for (const cell of cells) {
       const key = cellKey(cell.x, cell.y);
       reserved.set(key, (reserved.get(key) ?? 0) + cell.amount);
     }
-    return { hut, cells };
+    return { hut: post, cells };
   });
 }
 
 /**
- * What the huts will bring in on the coming tick (PURE): the nominal yield,
- * capped by the ground each one reaches and by what the huts before it took.
+ * What the posts will bring in on the coming tick (PURE): the nominal yield,
+ * capped by the ground each one reaches and by what the posts before it took.
  * This is the number every forecast reads — the food panel, the granary
- * countdown, the reserve doctrine — so a projection can never promise berries
- * the ground no longer holds, nor the same berry to two huts.
+ * countdown, the reserve doctrine — so a projection can never promise food the
+ * ground no longer holds, nor the same unit to two posts.
  */
 export function gatheringYieldForTick(state: GameState): number {
   let produced = 0;
-  for (const { cells } of hutTakePlans(state)) {
+  for (const { cells } of postTakePlans(state)) {
     produced += cells.reduce((sum, cell) => sum + cell.amount, 0);
   }
   return produced;
 }
 
 /**
- * Tick phase: the staffed huts take from their grounds and the food lands in
+ * Tick phase: the staffed posts take from their grounds and the food lands in
  * the granary. Returns what was actually gathered (never more than the grounds
  * hold) — the same "no ex-nihilo" contract as wood extraction.
  */
 export function produceGatheredFood(state: GameState): number {
   let taken = 0;
-  for (const plan of hutTakePlans(state)) {
+  for (const plan of postTakePlans(state)) {
     for (const cell of plan.cells) {
       const deposit = state.foodDeposits[cellKey(cell.x, cell.y)];
       if (!deposit) continue;
@@ -236,7 +238,7 @@ export function produceGatheredFood(state: GameState): number {
 }
 
 /**
- * The land's own clock. Every ground cell below its ceiling gains one unit on
+ * The land's own clock. Every FORAGE ground below its ceiling gains one unit on
  * the regrowth beat — slow enough that no band can grow on it, fast enough that
  * an abandoned ground feeds a smaller band later instead of staying sterile
  * forever (owner: « les coins épuisés se renouvellent au fil du temps »).
@@ -246,6 +248,10 @@ export function produceGatheredFood(state: GameState): number {
  * (`FOOD_GROUND_WINTER_REGROWTH_TICKS`), which is what "le sol devient moins
  * fertile" costs in the model. Nothing is ever removed from a patch by the
  * weather — the harvest's winter loss is the granary surcharge, not the bush.
+ *
+ * Step183: the GAME never returns. A herd that has been hunted out is gone —
+ * that is the price of 12 food per hand against a hut's 8, and it is why the
+ * hunting camp is a push toward the door and not a way of life.
  */
 export function regrowFoodGrounds(state: GameState): number {
   const interval = isLeanSeason(state.tick)
@@ -254,9 +260,11 @@ export function regrowFoodGrounds(state: GameState): number {
   if (state.tick % interval !== 0) return 0;
   let grown = 0;
   for (const deposit of Object.values(state.foodDeposits)) {
+    if (groundKind(deposit) === "game") continue;
     if (deposit.remaining >= deposit.capacity) continue;
     deposit.remaining += 1;
     grown += 1;
   }
   return grown;
 }
+

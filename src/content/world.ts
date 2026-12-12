@@ -106,6 +106,17 @@ export const SHIPPED_FOOD_DEPOSITS = [
   { x: 22, y: 8, amount: 2000 },
   { x: 2, y: 2, amount: 2000 },
   { x: 22, y: 22, amount: 2000 },
+  // Le GIBIER de l'âge 1 (Step183, propriétaire 2026-12-11 : « ok chasseurs »).
+  // Six cellules de 800, posées à l'écart des baies et des piles, et SANS
+  // repousse : un camp de chasseurs y trouve de quoi tenir une centaine de
+  // ticks à 12/tick, puis le troupeau est parti. Assez pour franchir la porte
+  // de l'âge 1 avec un coup de collier, jamais assez pour remplacer une ferme.
+  { x: 16, y: 4, amount: 800, kind: "game" },
+  { x: 3, y: 6, amount: 800, kind: "game" },
+  { x: 13, y: 6, amount: 800, kind: "game" },
+  { x: 19, y: 15, amount: 800, kind: "game" },
+  { x: 6, y: 17, amount: 800, kind: "game" },
+  { x: 21, y: 17, amount: 800, kind: "game" },
 ] as const;
 
 /** The opening the game hands the player, deposits included. */

@@ -18,7 +18,17 @@ export interface PaletteGroup {
 export const PALETTE_GROUPS: PaletteGroup[] = [
   {
     id: "living",
-    types: ["colonyCenter", "residence", "gatheringHut", "farm", "well", "park"],
+    // Step183 : le camp de chasseurs suit la hutte — même rangée, même besoin
+    // (manger), deux sols différents.
+    types: [
+      "colonyCenter",
+      "residence",
+      "gatheringHut",
+      "huntingCamp",
+      "farm",
+      "well",
+      "park",
+    ],
   },
   {
     id: "industry",

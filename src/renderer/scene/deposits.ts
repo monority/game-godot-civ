@@ -15,10 +15,14 @@ export function buildDeposits(state: GameState): THREE.Group {
   const woodMaterial = new THREE.MeshLambertMaterial({ color: 0x2e7d32 });
   const stoneMaterial = new THREE.MeshLambertMaterial({ color: 0x616161 });
   // Foraging grounds (Step152): berries, so the player can SEE where a hut is
-  // worth placing and watch the patch thin out as the band eats it.
+  // worth placing and watch the patch thin out as the band eats it. The GAME
+  // (Step183) is a different food on a different law, so it gets a different
+  // marker: same sphere, amber, and a hunting camp never reads a red patch.
   const foodMaterial = new THREE.MeshLambertMaterial({ color: 0xc23b4a });
+  const gameMaterial = new THREE.MeshLambertMaterial({ color: 0xd9a441 });
   const wood: THREE.BufferGeometry[] = [];
   const food: THREE.BufferGeometry[] = [];
+  const game: THREE.BufferGeometry[] = [];
   const stone: THREE.BufferGeometry[] = [];
   for (const [key, deposit] of Object.entries(state.woodDeposits)) {
     if (deposit.remaining <= 0) continue;
@@ -32,7 +36,8 @@ export function buildDeposits(state: GameState): THREE.Group {
     const { x, y } = parseCellKey(key);
     const marker = new THREE.SphereGeometry(0.18 + Math.min(deposit.remaining, 20) * 0.008, 8, 6);
     marker.translate((x + 0.5) * TILE, 0.28, (y + 0.5) * TILE);
-    food.push(marker);
+    if (deposit.kind === "game") game.push(marker);
+    else food.push(marker);
   }
   for (const [key, deposit] of Object.entries(state.stoneDeposits)) {
     if (deposit.remaining <= 0) continue;
@@ -43,6 +48,7 @@ export function buildDeposits(state: GameState): THREE.Group {
   }
   addMerged(group, wood, woodMaterial);
   addMerged(group, food, foodMaterial);
+  addMerged(group, game, gameMaterial);
   addMerged(group, stone, stoneMaterial);
   return group;
 }

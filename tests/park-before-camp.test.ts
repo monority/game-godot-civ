@@ -163,7 +163,9 @@ describe("Step127 park before the second camp", () => {
       [3, 13, 4, ["12,4"]],
       [4, 4, 3, ["3,3"]],
     ]);
-    expect(parks(reference).map((p) => p.tick)).toEqual([53, 54]);
+    // 2026-12-11 (Step183, rotation des cultures à l'âge 2) : le premier parc
+    // se pose un tick plus tard — 54 et 55. Les camps ne bougent pas.
+    expect(parks(reference).map((p) => p.tick)).toEqual([54, 55]);
     expect(camps(reference)[1]!.tick).toBeLessThan(parks(reference)[0]!.tick);
   });
 
@@ -180,8 +182,8 @@ describe("Step127 park before the second camp", () => {
     // 2026-12-11 (Step183) : la cueillette nourrit la ligne, donc les parcs
     // glissent encore de deux ticks (53 et 54). Cellules et piles identiques.
     expect(built.map((p) => [p.tick, p.x, p.y, p.deposits])).toEqual([
-      [53, 12, 5, ["12,4"]],
-      [54, 3, 4, ["3,3"]],
+      [54, 12, 5, ["12,4"]],
+      [55, 3, 4, ["3,3"]],
     ]);
     for (const park of built) expect(park.regrows).toEqual([false]);
     // Le parc borde bien `12,4`, et la pile a encore du bois au moment où il
@@ -230,6 +232,8 @@ describe("Step127 park before the second camp", () => {
     // ticks de plus, donc la caisse du premier parc lit 612 au lieu de 577.
     // 2026-12-11 (Step183) : deux ticks de plus (le parc se pose à t53), donc
     // la caisse lit 721.
-    expect(first!.money).toBe(721);
+    // 2026-12-11 (rotation des cultures à l'âge 2) : le parc se pose à t54 et
+    // la caisse lit 768.
+    expect(first!.money).toBe(768);
   });
 });

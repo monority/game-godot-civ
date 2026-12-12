@@ -21,7 +21,7 @@
 {"cmd":"tick","n":4}
 {"cmd":"build","type":"lumberCamp","x":3,"y":4,"road":true}
 {"cmd":"tick","n":6}
-{"cmd":"do","command":{"kind":"researchTech","techId":"cropRotation"}}
+{"cmd":"do","command":{"kind":"researchTech","techId":"masonry"}}
 {"cmd":"tick","n":35}
 {"cmd":"do","command":{"kind":"advanceAge"}}
 {"cmd":"build","type":"workshop","x":12,"y":4,"road":true}

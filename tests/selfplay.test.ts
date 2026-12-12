@@ -146,7 +146,11 @@ describe("self-play verifier", () => {
     // 2026-12-11 (Step182) : cinq bouches de moins (340) — la carrière prend
     // une main ET la pierre du camp, donc la chaîne du bois démarre un cran
     // plus bas. Le fait mesuré ne change pas : chaque bouche est servie.
-    expect(state.population).toBe(340);
+    // 2026-12-11 (Step183) : cinq bouches de moins encore (335) — la rotation
+    // des cultures est passée à l'âge 2 (propriétaire), donc le +1 nourriture
+    // par ferme arrive plus tard et la ligne avance un cran de moins dans la
+    // même fenêtre. Le fait mesuré ne change pas : chaque bouche est servie.
+    expect(state.population).toBe(335);
     expect(waterServed(state.resources.water, production, state.population)).toBe(state.population);
     expect(state.waterPressure).toBeLessThan(WATER_PRESSURE_GRAVE_THRESHOLD);
   }, 240000);
@@ -318,8 +322,12 @@ describe("self-play verifier", () => {
     // 2026-12-11 (Step183) : la cueillette nourrit toute la ligne, donc les
     // deux joueurs marchent bien plus haut (0.630 contre 0.575) et l'eau se
     // répartit autrement — réveil 4.22 ticks, joueur livré 1.09.
-    expect(row(managed, "drink")).toBeCloseTo(4.22, 2);
-    expect(row(shipped, "drink")).toBeCloseTo(1.09, 2);
+    // 2026-12-11 (Step183) : 4.125 au lieu de 4.22 — même cause que Step084,
+    // la rotation des cultures arrive à l'âge 2.
+    expect(row(managed, "drink")).toBeCloseTo(4.125, 2);
+    // 2026-12-11 (rotation des cultures à l'âge 2) : le joueur livré paie
+    // désormais 1.633 tick au lieu de 1.09 sur cette ligne plus longue.
+    expect(row(shipped, "drink")).toBeCloseTo(1.633, 2);
   }, 240000);
 
   it("ranks the colony-first build order against the shipped one (Step108, re-read Step154)", () => {
@@ -533,7 +541,13 @@ describe("self-play verifier", () => {
     // est désormais la même pour tous — une carrière, un camp, puis les autres
     // chantiers — donc l'ordre des cinq groupes ne départage plus la première
     // moitié de la partie. La garde dit la mesure, comme Step167-ter.
-    expect(taught.total).toBe(shipped.total);
+    // 2026-12-11 (Step183) : l'égalité retombe au profit du joueur livré
+    // (0.63 contre 0.62) — la rotation des cultures passée à l'âge 2 prive les
+    // deux postures du +1 par ferme plus longtemps, et l'enseignement, qui paie
+    // ses fermes plus tôt, en perd un peu plus. La garde pin la comparaison
+    // mesurée, pas un gain qui n'existe plus.
+    expect(shipped.total).toBe(0.63);
+    expect(taught.total).toBeLessThan(shipped.total);
     // 2026-12-05 : plus personne n'atteint le dernier étage dans cette fenêtre.
     // Le joueur enseigné gagne toujours (0.547 contre 0.493) et prend l'âge 3,
     // mais le mark ne lit aucun étage 3 pour l'un comme pour l'autre : le palier
@@ -641,9 +655,17 @@ describe("self-play verifier", () => {
     // la chaîne (carrière puis camp) passe devant les cinq groupes tant qu'aucun
     // camp ne coupe, donc la lecture n'a plus de trou à combler avant lui ;
     // ensuite la chaîne de pierre est la même pour tous.
-    expect(scores.base!.adaptive).toBe(scores.base!.written);
+    // 2026-12-11 (Step183) : l'égalité de `base` se rompt du même côté que les
+    // deux variantes (0.593 contre 0.62) — la rotation des cultures à l'âge 2
+    // retire à la lecture le gain qu'elle tirait du +1 par ferme plus tôt. Les
+    // trois plateaux disent maintenant la même chose : l'ordre écrit garde
+    // l'avance, et la garde le pin.
+    expect(scores.base!.adaptive).toBeLessThan(scores.base!.written);
     expect(scores.mirror!.adaptive).toBeLessThan(scores.mirror!.written);
-    expect(scores.far!.adaptive).toBeLessThan(scores.far!.written);
+    // 2026-12-11 (rotation des cultures à l'âge 2) : `far` revient à l'égalité
+    // exacte (0.620 des deux côtés) — le plateau n'a plus de trou que la
+    // lecture puisse combler avant la chaîne de pierre. La garde pin l'égalité.
+    expect(scores.far!.adaptive).toBe(scores.far!.written);
     // Mesuré le 2026-12-05 : la moyenne bascule avec `base` (écrit 0.719,
     // lecture 0.622), parce que la lecture paie les fermes de la porte avant le
     // reste et perd la chaîne sur le plateau où tout tient. La garde pin ce que
@@ -907,7 +929,10 @@ describe("self-play verifier", () => {
     // 2026-12-11 (Step183) : la cueillette nourrit désormais la ligne jusqu'au
     // bout, donc la nourriture ne borne plus la population et les bandes se
     // décalent encore — réveil 824, repos des puits 33, pollution 162.
-    expect(marks).toEqual({ workshopWake: 824, wellRest: 33, parkWake: 162 });
+    // 2026-12-11 (même jour) : la rotation des cultures passe à l'âge 2, la
+    // ferme rapporte 1 de moins jusqu'à l'âge 2, et les trois bandes se
+    // décalent d'un cran — réveil 834, repos des puits 32, pollution 148.
+    expect(marks).toEqual({ workshopWake: 834, wellRest: 32, parkWake: 148 });
     // 2026-12-10 (Step175) : mêmes bandes, datées sur la nouvelle ligne — le
     // réveil tient jusqu'au dernier tick mesuré, les puits se reposent à t582
     // et la pollution court jusqu'à t1490.
@@ -919,7 +944,9 @@ describe("self-play verifier", () => {
     // 2026-12-11 (Step183) : le réveil tient jusqu'au plafond (t1500), les
     // puits se reposent une dernière fois à t1370 et la pollution court jusqu'à
     // t1476.
-    expect(last).toEqual({ workshopWake: 1500, wellRest: 1370, parkWake: 1476 });
+    // 2026-12-11 (rotation des cultures à l'âge 2) : les puits se reposent une
+    // dernière fois à t1432 et la pollution court jusqu'à t1482.
+    expect(last).toEqual({ workshopWake: 1500, wellRest: 1432, parkWake: 1482 });
     // The posture those bands produce. Step085 measured "industry asleep long
     // before the cap" (0 of 4 workshops awake): without a wood-funded call, the
     // tail class ate the last worker and the shops never paid for themselves.

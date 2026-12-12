@@ -23,7 +23,7 @@
 {"cmd":"tick","n":4}
 {"cmd":"build","type":"lumberCamp","x":3,"y":4,"road":true}
 {"cmd":"tick","n":6}
-{"cmd":"do","command":{"kind":"researchTech","techId":"cropRotation"}}
+{"cmd":"do","command":{"kind":"researchTech","techId":"masonry"}}
 {"cmd":"tick","n":35}
 {"cmd":"assess"}
 # --- The Age-1 door is open; Age 2 buys planks, farms and technologies ---

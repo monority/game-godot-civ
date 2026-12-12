@@ -59,10 +59,20 @@ export const TECH_DEFINITIONS: Record<string, TechDefinition> = {
   cropRotation: {
     id: "cropRotation",
     displayName: "Rotation des cultures",
-    // Age 1 is moneyless: 10 wood is five ticks of one camp.
+    // ÂGE 2 (propriétaire, 2026-12-11 : « Crop rotation est pour moi age 2 »).
+    // L'effet de cette techno est +1 nourriture PAR FERME, et la ferme est
+    // elle-même une découverte de l'âge 2 depuis Step182 : la vendre à l'âge 1
+    // était vendre une amélioration d'un bâtiment que le joueur ne pouvait pas
+    // encore poser. L'irrigation, qui l'exige, est donc elle aussi entièrement
+    // d'âge 2 — aucune techno d'âge 1 n'a plus de prérequis.
+    //
+    // Conséquence à dire tout haut : l'âge 1 ne propose plus qu'UNE techno
+    // (Maçonnerie) alors que sa porte en demande une. Le jalon reste vrai (il
+    // se paie), mais il n'est plus un choix — c'est le prix de la cohérence, et
+    // il se re-mesure au banc `ai-age1`.
     cost: 0,
     woodCost: 10,
-    age: 1,
+    age: 2,
     researchTicks: 2,
     effect: "farmFood",
   },

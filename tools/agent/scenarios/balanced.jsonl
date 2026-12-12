@@ -28,7 +28,7 @@
 {"cmd":"build","type":"lumberCamp","x":3,"y":4,"road":true}
 {"cmd":"tick","n":6}
 # 2 wood/tick from the camp: the one Age-1 technology the door asks for.
-{"cmd":"do","command":{"kind":"researchTech","techId":"cropRotation"}}
+{"cmd":"do","command":{"kind":"researchTech","techId":"masonry"}}
 {"cmd":"tick","n":40}
 {"cmd":"assess"}
 {"cmd":"report"}

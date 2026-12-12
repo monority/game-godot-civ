@@ -28,6 +28,9 @@ export function leanSeasonCopy(stats: ColonyStats): string {
   const posts = [
     stats.workingFarms > 0 ? `${stats.workingFarms} fermes` : "",
     stats.workingGatheringHuts > 0 ? `${stats.workingGatheringHuts} huttes` : "",
+    // Step183 : un camp de chasseurs nourrit aussi, et une ligne qui l'omettrait
+    // afficherait une récolte morte au-dessus d'un camp qui rapporte.
+    stats.workingHuntingCamps > 0 ? `${stats.workingHuntingCamps} chasseurs` : "",
   ].filter((part) => part !== "");
   const fire =
     stats.heatingWoodPerTick > 0 ? `feu ${stats.heatingWoodPerTick} bois/tick` : "";

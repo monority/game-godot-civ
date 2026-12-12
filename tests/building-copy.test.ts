@@ -8,6 +8,7 @@ import {
   WATER_PER_WELL_PER_TICK,
 } from "@/domain/production/production.js";
 import { FOOD_PER_GATHERING_HUT_PER_TICK } from "@/domain/production/gathering.js";
+import { FOOD_PER_HUNTING_CAMP_PER_TICK } from "@/content/gathering.js";
 import {
   STONE_PER_QUARRY_PER_TICK,
   WOOD_PER_COLONY_CENTER_PER_TICK,
@@ -52,6 +53,12 @@ describe("the building copy reads the law, it does not copy it", () => {
     expect(BUILDING_DETAIL.gatheringHut).toContain(
       String(FOOD_PER_GATHERING_HUT_PER_TICK),
     );
+    // Step183 : le camp de chasseurs annonce son rendement, et le prix qui va
+    // avec — le gibier ne revient pas.
+    expect(BUILDING_DETAIL.huntingCamp).toContain(
+      String(FOOD_PER_HUNTING_CAMP_PER_TICK),
+    );
+    expect(BUILDING_DETAIL.huntingCamp).toContain("ne revient pas");
     expect(BUILDING_DETAIL.farm).toContain(String(FOOD_PER_FARM_PER_TICK));
     expect(BUILDING_DETAIL.well).toContain(String(WATER_PER_WELL_PER_TICK));
   });

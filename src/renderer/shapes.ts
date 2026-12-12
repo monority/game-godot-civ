@@ -36,6 +36,7 @@ export function isCachedMaterial(material: THREE.Material): boolean {
 export const BUILDING_PALETTE: Record<BuildingType, BuildingPalette> = {
   residence: { body: 0x3f6fa8, accent: 0x6fb3e0 },
   gatheringHut: { body: 0x7a5c3a, accent: 0xc8a165 },
+  huntingCamp: { body: 0x5f4a3c, accent: 0xd9a441 },
   farm: { body: 0x5c8a4e, accent: 0x9fce7a },
   well: { body: 0x4d8a99, accent: 0x9fd8e8 },
   workshop: { body: 0xa06a38, accent: 0xd98e4a },
@@ -113,6 +114,17 @@ const BUILDERS: Record<BuildingType, (parts: Parts, level: number) => void> = {
     parts.add(new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.34, 5), parts.body), 0, 0.17, 0);
     const basket = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.1, 0.16, 8), parts.accent);
     parts.add(basket, 0.24, 0.36, 0.12);
+  },
+  huntingCamp: (parts) => {
+    // A hide tent and a pair of antlers (Step183): the silhouette says "meat
+    // from the wild", where the hut's cone-plus-basket says "food from the
+    // ground" — the two posts must not read as the same building.
+    parts.add(new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.46, 4), parts.body), 0, 0.23, 0);
+    for (const side of [-1, 1]) {
+      const antler = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.26, 0.04), parts.accent);
+      antler.rotation.z = side * 0.45;
+      parts.add(antler, side * 0.11, 0.62, 0);
+    }
   },
   well: (parts) => {
     parts.add(new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 0.3, 10), parts.body), 0, 0.15, 0);

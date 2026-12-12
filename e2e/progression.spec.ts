@@ -38,13 +38,16 @@ test.describe("NOVA progression", () => {
     // apporte. Acheter reste un repaint qui ne tick pas.
     await page.locator("button[data-tab='techs']").click();
     await expect(panel).toContainText("Technologies de cet âge");
-    await expect(panel).toContainText("+1 nourriture par ferme");
+    // Step183 (propriétaire : « Crop rotation est pour moi age 2 ») : l'âge 1
+    // n'offre plus qu'une découverte, la maçonnerie — la rotation des cultures
+    // améliore des fermes qui n'existent qu'à l'âge 2.
     await expect(panel).toContainText("+1 pierre par carrière");
-    await page.locator("button[data-action='research-cropRotation']").click();
+    await expect(panel).not.toContainText("+1 nourriture par ferme");
+    await page.locator("button[data-action='research-masonry']").click();
     // 2026-12-11 : la techno part en projet, elle ne tombe plus au clic.
     await expect(panel).toContainText("Recherche en cours");
     expect(await page.evaluate(() => window.__nova!.getState().researchedTechs.length)).toBe(0);
-    await research(page, "cropRotation");
+    await research(page, "masonry");
     expect(await page.evaluate(() => window.__nova!.getState().researchedTechs.length)).toBe(1);
     // La recherche a coûté ses ticks : sans nourriture ni eau la jauge a glissé
     // et le compteur de palier est reparti (une barre qui tombe doit regagner
@@ -102,14 +105,20 @@ test.describe("NOVA progression", () => {
       s.resources.money = 1500;
     });
     await page.locator("button[data-tab='techs']").click();
-    // Age 2's own discoveries are offered; Age 1's unread one is folded away.
-    await expect(panel).toContainText("Âges précédents (1)");
+    // Age 2's own discoveries are offered. Step183 : l'âge 1 n'a plus qu'une
+    // techno et la porte l'exige, donc il ne reste À L'ÂGE 2 aucune découverte
+    // d'âge précédent à lire — la maçonnerie est dans « Acquises ».
+    await expect(panel).toContainText("Acquises (1)");
+    await expect(panel).toContainText("Maçonnerie");
+    await expect(panel).not.toContainText("Âges précédents");
     await expect(panel).toContainText("Routes commerciales");
-    // 2026-12-11 : les prérequis se lisent sous l'effet. Rotation des cultures
-    // a été achetée à l'âge 1, donc Irrigation est ouverte ; Maçonnerie ne
-    // l'est pas, donc Mines profondes annonce ce qui lui manque.
-    await expect(panel).toContainText("Requiert : Maçonnerie");
-    await expect(panel).not.toContainText("Requiert : Rotation des cultures");
+    // 2026-12-11 : les prérequis se lisent sous l'effet. Depuis Step183 c'est
+    // la maçonnerie qui a été achetée à l'âge 1 : Mines profondes est donc
+    // ouverte, et l'Irrigation annonce la rotation des cultures, devenue elle
+    // aussi une découverte de l'âge 2.
+    await expect(panel).toContainText("Requiert : Rotation des cultures");
+    await expect(panel).not.toContainText("Requiert : Maçonnerie");
+    await research(page, "cropRotation");
     await research(page, "irrigation");
     // Même cause qu'à l'âge 1 : les ticks de la recherche ont fait glisser la
     // jauge et repartir son compteur ; le fixture les remet, le tick les publie.

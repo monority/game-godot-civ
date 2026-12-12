@@ -38,7 +38,11 @@ test.describe("NOVA onboarding", () => {
       return {
         population: state.population,
         buildings: Object.keys(state.buildings).length,
-        grounds: Object.keys(state.foodDeposits).length,
+        // Step183 : la table porte deux natures de terrain — la cueillette et
+        // le gibier —, donc le fixture les compte séparément.
+        grounds: Object.values(state.foodDeposits).filter((d) => d.kind !== "game")
+          .length,
+        game: Object.values(state.foodDeposits).filter((d) => d.kind === "game").length,
         money: state.resources.money,
         wood: state.resources.wood,
         food: state.resources.food,
@@ -51,6 +55,7 @@ test.describe("NOVA onboarding", () => {
     // Step167-bis: the grounds are on the map from tick 0 — the Center does not
     // create them, it decides which ones a hut can reach.
     expect(start.grounds).toBe(16);
+    expect(start.game).toBe(6);
     // Step169 : on part de rien. Les 600 de grenier et de citerne sont des
     // PLAFONDS (une saison à la population de la porte), pas un stock : la
     // nourriture et l'eau se ramassent, et la jauge de satisfaction est le seul
