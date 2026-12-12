@@ -58,6 +58,8 @@ export interface ColonyStats {
    * five working food posts.
    */
   workingGatheringHuts: number;
+  /** Camps de chasseurs qui rapportent ce tick (Step183). */
+  workingHuntingCamps: number;
   /** Ticks until the lean season starts (0 while it runs). */
   leanSeasonTicksAway: number;
   /** Food the lean season will take from the granary, conservation included. */

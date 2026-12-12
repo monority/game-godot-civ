@@ -4,7 +4,7 @@ import { panel } from "./kit.js";
 import { TECH_TAB } from "./copy/techs.js";
 import { createAgeTab, paintMilestones, type AgeTab } from "./shared/progression/ageTab.js";
 import { createTechTab, type TechTab } from "./shared/progression/techTab.js";
-import type { TechView } from "./shared/progression/types.js";
+import type { ResearchView, TechView } from "./shared/progression/types.js";
 
 /**
  * Progression panel: two tabs in ONE box (Step179).
@@ -18,7 +18,7 @@ import type { TechView } from "./shared/progression/types.js";
  * price's affordability update in place every tick.
  */
 
-export type { TechView } from "./shared/progression/types.js";
+export type { ResearchView, TechView } from "./shared/progression/types.js";
 
 export interface ProgressionInfo {
   age: number;
@@ -32,6 +32,8 @@ export interface ProgressionInfo {
   /** Shipped technologies of earlier ages, not researched yet. */
   techsPast: TechView[];
   researchedTechs: string[];
+  /** Le projet en cours (2026-12-11), null si rien ne se cherche. */
+  research: ResearchView | null;
 }
 
 interface ProgressionPanel {
@@ -93,6 +95,13 @@ function createTabs(onSelect: (tab: TabId) => void): Tabs {
 }
 
 /** Ce que le DOM dépend de : jamais le stock (l'abordabilité se peint sur place). */
+/** Le compteur d'onglet : combien de recherches sont payables maintenant. */
+function paintBadge(badge: HTMLSpanElement, info: ProgressionInfo): void {
+  const count = info.techsNow.filter((tech) => tech.affordable).length;
+  badge.textContent = String(count);
+  badge.hidden = count === 0;
+}
+
 function structureKey(info: ProgressionInfo): string {
   return JSON.stringify({
     age: info.age,
@@ -101,6 +110,7 @@ function structureKey(info: ProgressionInfo): string {
     techsNow: info.techsNow.map((tech) => tech.id),
     techsPast: info.techsPast.map((tech) => tech.id),
     researched: info.researchedTechs,
+    research: info.research?.techId ?? null,
     canAdvance: info.canAdvance,
     finalAge: info.finalAge,
   });
@@ -125,12 +135,6 @@ export function createProgressionPanel(callbacks: {
     shell.techTab.element.hidden = tab !== "techs";
   }
 
-  function paintBadge(info: ProgressionInfo): void {
-    const count = info.techsNow.filter((tech) => tech.affordable).length;
-    tabs.badge.textContent = String(count);
-    tabs.badge.hidden = count === 0;
-  }
-
   function build(info: ProgressionInfo): Shell {
     element.replaceChildren(tabs.element);
     // Le panneau défile quand l'âge ajoute des jalons ; sans ça, le clic sur
@@ -139,7 +143,13 @@ export function createProgressionPanel(callbacks: {
     const names = info.researchedTechs.map((id) => TECH_DEFINITIONS[id]?.displayName ?? id);
     const next: Shell = {
       ageTab: createAgeTab(info, callbacks.onAdvanceAge),
-      techTab: createTechTab(info.techsNow, info.techsPast, names, callbacks.onResearchTech),
+      techTab: createTechTab(
+        info.techsNow,
+        info.techsPast,
+        names,
+        info.research,
+        callbacks.onResearchTech,
+      ),
     };
     element.append(next.ageTab.element, next.techTab.element);
     // `showTab` returns early while `shell` is still null (it is assigned by
@@ -158,7 +168,8 @@ export function createProgressionPanel(callbacks: {
     }
     paintMilestones(shell.ageTab.milestoneRows, info.milestones);
     shell.techTab.setAffordable([...info.techsNow, ...info.techsPast]);
-    paintBadge(info);
+    shell.techTab.setResearch(info.research);
+    paintBadge(tabs.badge, info);
   }
 
   return { element, update };

@@ -30,7 +30,10 @@ import { hasKeepers, projectFoodTick } from "@/domain/storage/spoilage.js";
 import { currentSeason, ticksLeftInSeason } from "@/domain/season/season.js";
 import { heatingDemand } from "@/domain/building/heating.js";
 import { waterProductionPerTick, workingFarms } from "@/domain/production/production.js";
-import { workingGatheringHuts } from "@/domain/production/gathering.js";
+import {
+  workingGatheringHuts,
+  workingHuntingCamps,
+} from "@/domain/production/gathering.js";
 import { ticksUntilToolBill, toolReserveTarget } from "@/domain/building/tools.js";
 import { waterPressureLevel, waterServed } from "@/domain/water/water.js";
 import { forecastFoodReserve, forecastLeanSeason } from "@/domain/storage/reserve.forecast.js";
@@ -133,6 +136,7 @@ type SurvivalStats = Pick<
   | "heatingWoodPerTick"
   | "workingFarms"
   | "workingGatheringHuts"
+  | "workingHuntingCamps"
   | "leanSeasonTicksAway"
   | "leanSeasonShortfall"
   | "leanSeasonCovered"
@@ -162,6 +166,7 @@ export function readSurvival(state: GameState, flows: TickFlows | undefined, inp
     heatingWoodPerTick: heatingDemand(state),
     workingFarms: workingFarms(state),
     workingGatheringHuts: workingGatheringHuts(state),
+    workingHuntingCamps: workingHuntingCamps(state),
     leanSeasonTicksAway: lean.ticksAway,
     leanSeasonShortfall: lean.shortfall,
     leanSeasonCovered: lean.covered,

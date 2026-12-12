@@ -22,6 +22,8 @@ import { planFoodReserve, type FoodReservePlan } from "@/domain/storage/reserve.
 import { waterCapacity } from "@/domain/storage/storage.js";
 import { TOOLS_PER_WORKSHOP_BATCH } from "@/domain/building/tools.js";
 import { WOOD_PER_PLANK_BATCH } from "@/domain/production/transformation.js";
+import { farmsCover } from "./selfplay.stoneage.js";
+import { FOOD_PER_GATHERING_HUT_PER_TICK, groundInReach } from "@/domain/production/gathering.js";
 import { buildLogisticsMap } from "@/domain/logistics/logistics.js";
 import {
   projectedExtraction,
@@ -310,17 +312,34 @@ function farmsBand(state: GameState, reserve: FoodReservePlan): void {
 function standDownHuts(state: GameState): void {
   if (moneyExists(state) || state.population === 0) return;
   const huts = Object.values(state.buildings)
-    .filter((b) => b.type === "gatheringHut" && b.active)
+    .filter((b) => b.type === "gatheringHut")
     .sort(byPosition);
-  const idleWood = Object.values(state.buildings).some(
-    (b) => b.type === "lumberCamp" && b.active && !b.staffed,
+  const active = huts.filter((b) => b.active);
+  const sleepingBefore = huts.filter((b) => !b.active);
+  const idle = Object.values(state.buildings).filter(
+    (b) => b.active && !b.staffed && (b.type === "lumberCamp" || b.type === "farm"),
   );
-  const idleFarm = Object.values(state.buildings).some(
-    (b) => b.type === "farm" && b.active && !b.staffed,
+  const needed = (idle.some((b) => b.type === "lumberCamp") ? 1 : 0) +
+    (idle.some((b) => b.type === "farm") ? 1 : 0);
+  const standDown = Math.min(needed, Math.max(0, active.length - 1));
+  for (const hut of active.slice(0, standDown)) rest(state, hut);
+
+  // La terre repousse (`regrowFoodGrounds`) : une hutte couchée dont le coin
+  // s'est refait doit revenir quand la colonie a FAIM. Sans ce retour, une
+  // hutte couchée l'était pour toujours — mesuré le 2026-12-11 : trois huttes
+  // au repos avec 1 500 à 1 900 unités encore dans leur coin, 40 bouches, la
+  // nourriture à 0 et 30 000 unités sur la carte. Le réveil est borné par le
+  // manque (`production < bouches`), donc il ne vole jamais une main dont les
+  // puits ont besoin, et il ne défait pas la retraite des fermes
+  // (`retireDeadHuts` couche ce que les fermes couvrent déjà).
+  if (farmsCover(state)) return;
+  const short = Math.ceil(
+    (state.population - foodProductionPerTick(state)) / FOOD_PER_GATHERING_HUT_PER_TICK,
   );
-  const needed = (idleWood ? 1 : 0) + (idleFarm ? 1 : 0);
-  const standDown = Math.min(needed, Math.max(0, huts.length - 1));
-  for (const hut of huts.slice(0, standDown)) rest(state, hut);
+  const worth = sleepingBefore.filter(
+    (b) => groundInReach(state, b) >= FOOD_PER_GATHERING_HUT_PER_TICK,
+  );
+  for (const hut of worth.slice(0, Math.max(0, short))) wake(state, hut);
 }
 
 /**

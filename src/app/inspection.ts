@@ -26,8 +26,19 @@ import {
 import { getStaffingOverview } from "@/application/queries/staffing.js";
 import { depositLine, woodLine } from "@/application/queries/forest.js";
 import { residenceLevelLine } from "./details.js";
-import { BUILDING_DETAIL, detailWithGroundLine, gatheringReachLine, woodReachLine } from "./ui/copy/buildings.js";
-import { FOOD_HUT_REACH, foodHutReachCells } from "@/domain/production/gathering.js";
+import {
+  BUILDING_DETAIL,
+  detailWithGroundLine,
+  gatheringReachLine,
+  huntingReachLine,
+  woodReachLine,
+} from "./ui/copy/buildings.js";
+import {
+  foodGroundsOfKind,
+  foodPostProfile,
+  foodPostReachCells,
+  groundKind,
+} from "@/domain/production/foodGrounds.js";
 import { LUMBER_CAMP_REACH, lumberCampReachCells } from "@/domain/production/extraction.js";
 import { reachSummary } from "@/application/queries/reach.js";
 import { BUILDING_DEFINITIONS } from "@/content/buildings.js";
@@ -35,6 +46,7 @@ import { houseChestCapacity } from "@/domain/building/heating.js";
 import {
   buildingLabel,
   buildingStatusLine,
+  foodGroundHoverLine,
   houseChestLine,
   hoverBuildingLine,
   loadBearingClause,
@@ -61,13 +73,21 @@ const buildingAt = (state: GameState, x: number, y: number): Building | undefine
   Object.values(state.buildings).find((b) => b.x === x && b.y === y);
 
 /** Logistics state line for extraction worksites (states only, Step050). */
-/** The grounds a hut walks to, in the player's words (Step167-quater). */
-function hutGroundLine(state: GameState, building: Building): string {
+/**
+ * The ground a food post walks to, in the player's words (Step167-quater,
+ * generalised in Step183): a hut counts foraging grounds, a hunting camp counts
+ * herds, and the line says which — a hunter standing on berries has no ground.
+ */
+function foodGroundLine(state: GameState, building: Building): string {
+  const profile = foodPostProfile(building.type);
+  if (!profile) return "";
   const { grounds, units } = reachSummary(
-    state.foodDeposits,
-    foodHutReachCells(building.x, building.y),
+    foodGroundsOfKind(state.foodDeposits, profile.kind),
+    foodPostReachCells(building.x, building.y, profile.reach),
   );
-  return gatheringReachLine(grounds, units, FOOD_HUT_REACH);
+  return profile.kind === "game"
+    ? huntingReachLine(grounds, units, profile.reach)
+    : gatheringReachLine(grounds, units, profile.reach);
 }
 
 /** The timber a camp can still cut from where it stands (Step167-sexies). */
@@ -134,6 +154,12 @@ export function describeCell(state: GameState, x: number, y: number): string | n
   // One home for the deposit reading: stock, ceiling and who tends it.
   const wood = depositLine(state, x, y);
   if (wood) return wood;
+  // Step183 : le gibier et la cueillette portent le même genre de marqueur, pas
+  // la même loi — le survol nomme la nature du terrain.
+  const food = state.foodDeposits[key];
+  if (food) {
+    return foodGroundHoverLine(food.remaining, food.capacity, groundKind(food));
+  }
   const stone = state.stoneDeposits[key];
   if (stone && stone.remaining > 0) return stoneDepositLine(stone.remaining);
   if (allRoadCells(state.roads).has(key)) return roadHoverLine();
@@ -156,8 +182,8 @@ export function inspectionFor(state: GameState, x: number, y: number): Inspectio
     // Step167-quater: the inspector states the hut's reach, not just its idea
     // of a yield — the player could not tell a good spot from a blind one.
     const detail =
-      building.type === "gatheringHut"
-        ? detailWithGroundLine(BUILDING_DETAIL.gatheringHut, hutGroundLine(state, building))
+      foodPostProfile(building.type) !== null
+        ? detailWithGroundLine(BUILDING_DETAIL[building.type], foodGroundLine(state, building))
         : building.type === "lumberCamp"
           ? detailWithGroundLine(BUILDING_DETAIL.lumberCamp, campGroundLine(state, building))
           : BUILDING_DETAIL[building.type];

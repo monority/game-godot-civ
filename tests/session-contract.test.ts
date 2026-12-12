@@ -63,9 +63,16 @@ function runTicks(state: GameState, ticks: number): number {
 
 function research(state: GameState, techId: string): void {
   mustOk(applyCommand(state, { kind: "researchTech", techId }));
+  // 2026-12-11 : la recherche est un projet ; ce contrat mesure l'EFFET de la
+  // techno, donc il attend la livraison au lieu de la supposer instantanée.
+  for (let i = 0; i < 100 && !state.researchedTechs.includes(techId); i++) stepTicks(state, 1);
+  if (!state.researchedTechs.includes(techId)) throw new Error(`research ${techId} never completed`);
 }
 
-const TECHS = ["cropRotation", "masonry"] as const;
+// Step183 : la rotation des cultures est passée à l'âge 2 (propriétaire), donc
+// l'âge 1 n'a plus qu'une techno. La liste reste ordonnée par âge et la boucle
+// saute ce que l'âge courant ne vend pas.
+const TECHS = ["masonry", "cropRotation"] as const;
 
 describe("session contract (docs/game/12-SESSION-CONTRACT.md)", () => {
   it("passive line: 120 ticks cost exactly one colonist, announced by the gauge (Step169)", () => {
@@ -144,7 +151,11 @@ describe("session contract (docs/game/12-SESSION-CONTRACT.md)", () => {
     state.resources.wood = 60;
     const bought: string[] = [];
     for (let i = 0; i < SESSION_TICKS; i++) {
-      const next = TECHS.find((tech) => !state.researchedTechs.includes(tech));
+      const next = TECHS.find(
+        (tech) =>
+          !state.researchedTechs.includes(tech) &&
+          (TECH_DEFINITIONS[tech]?.age ?? 99) <= state.age,
+      );
       const price = next ? TECH_DEFINITIONS[next] : undefined;
       if (next && price && state.resources.wood >= price.woodCost) {
         research(state, next);

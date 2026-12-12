@@ -25,7 +25,10 @@ test.describe("NOVA village start", () => {
       const state = window.__nova!.getState();
       return {
         buildings: Object.keys(state.buildings).length,
-        grounds: Object.keys(state.foodDeposits).length,
+        // Step183 : deux natures de terrain sur la carte — cueillette et gibier.
+        grounds: Object.values(state.foodDeposits).filter((d) => d.kind !== "game")
+          .length,
+        game: Object.values(state.foodDeposits).filter((d) => d.kind === "game").length,
         population: state.population,
         wood: state.resources.wood,
         food: state.resources.food,
@@ -37,6 +40,7 @@ test.describe("NOVA village start", () => {
     // not seeded by the Center — the Center only decides which ones a hut can
     // reach. The board is rich and empty; nothing is placed.
     expect(start.grounds).toBe(16);
+    expect(start.game).toBe(6);
     expect(start.population).toBe(5);
     // Step169 : on part de RIEN. Pas un bois, pas une nourriture, pas une
     // goutte : le camp de bûcherons est gratuit, et les 600 de grenier et de
@@ -77,7 +81,8 @@ test.describe("NOVA village start", () => {
       const center = state.buildings["colony-center"]!;
       return {
         status: center.status,
-        grounds: Object.keys(state.foodDeposits).length,
+        grounds: Object.values(state.foodDeposits).filter((d) => d.kind !== "game")
+          .length,
         wood: state.resources.wood,
         noteHidden: document.querySelector<HTMLElement>("#stats .nova-note")?.hidden ?? true,
         centerOffered:

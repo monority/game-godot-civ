@@ -127,7 +127,13 @@ describe("empty opening (?empty=1)", () => {
     build({ kind: "placeBuilding", type: "residence", x: 0, y: 0 });
     build({ kind: "placeBuilding", type: "residence", x: 1, y: 0 });
     build({ kind: "placeRoads", cells: ["3,0"] });
+    // La ferme est un bâtiment de l'âge 2 (Step182) et s'y paie en planches :
+    // le fixture la pose dans l'âge qui l'autorise, puis rend l'âge du cas.
+    const age = state.age;
+    state.age = 2;
+    state.resources.planks = Math.max(state.resources.planks, 4);
     build({ kind: "placeBuilding", type: "farm", x: 2, y: 0 });
+    state.age = age;
     build({ kind: "placeRoads", cells: ["5,0"] });
     build({ kind: "placeBuilding", type: "well", x: 4, y: 0 });
 

@@ -55,6 +55,40 @@ export const FOOD_GROUND_AMOUNT_PER_CELL = 1000;
 export const D2_FOOD_GROUNDS = 5;
 
 /**
+ * LA NATURE D'UN TERRAIN (Step183, propriétaire 2026-12-11 : « ok chasseurs »).
+ *
+ * La même table `foodDeposits` porte deux nourritures que le tick ne confond
+ * pas : la terre qu'on cueille (`forage`) et le gibier qu'on chasse (`game`).
+ * Une hutte ne mange pas le gibier, un chasseur ne cueille pas les baies —
+ * c'était la seule façon de donner aux chasseurs un sol À EUX sans ouvrir une
+ * deuxième table de gisements, une migration de sauvegarde et un second
+ * dessin de carte. Absent = `forage` : une sauvegarde antérieure (et tout
+ * terrain posé par un test ou par la composition d'ouverture) reste
+ * exactement ce qu'il était.
+ */
+export type FoodGroundKind = "forage" | "game";
+
+/**
+ * Le gibier d'une cellule de la carte livrée (Step183).
+ *
+ * Plus petit qu'un terrain de cueillette (800 contre 2 000) et — c'est tout le
+ * dessin — SANS REPOUSSE : on ne fait pas revenir un troupeau en deux ticks.
+ * Un chasseur rapporte plus par main qu'une hutte (12 contre 8, le rendement
+ * d'une ferme) et vide sa réserve en une centaine de ticks, ce qui fait du
+ * gibier le coup de collier de l'âge 1 et non son régime : la porte se passe
+ * sans lui, et l'âge 2 apporte la ferme qui, elle, ne s'épuise jamais.
+ */
+export const GAME_GROUND_AMOUNT_PER_CELL = 800;
+
+/**
+ * Le rendement d'un camp de chasseurs (Step183) : 12 nourriture/tick pour une
+ * main, exactement ce qu'une ferme donne — la chasse est le seul poste de
+ * l'âge 1 qui ne se paie pas en patience. Ce qu'elle coûte est ailleurs : le
+ * gibier ne revient pas, et le camp se paie en pierre (une pointe taillée).
+ */
+export const FOOD_PER_HUNTING_CAMP_PER_TICK = 12;
+
+/**
  * Regrowth rhythm: every ground cell under its ceiling gains ONE unit every
  * `FOOD_GROUND_REGROWTH_TICKS` ticks. Slower than a hut drinks (2/tick), by
  * design: a band can subsist on a ground it barely works, never grow on one.

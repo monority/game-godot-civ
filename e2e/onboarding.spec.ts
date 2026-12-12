@@ -20,6 +20,7 @@ test.describe("NOVA onboarding", () => {
   test("the shipped opening accepts a Center, a first home and a first well, and keeps its five colonists", async ({
     page,
   }) => {
+
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(String(error)));
     page.on("console", (message) => {
@@ -37,7 +38,11 @@ test.describe("NOVA onboarding", () => {
       return {
         population: state.population,
         buildings: Object.keys(state.buildings).length,
-        grounds: Object.keys(state.foodDeposits).length,
+        // Step183 : la table porte deux natures de terrain — la cueillette et
+        // le gibier —, donc le fixture les compte séparément.
+        grounds: Object.values(state.foodDeposits).filter((d) => d.kind !== "game")
+          .length,
+        game: Object.values(state.foodDeposits).filter((d) => d.kind === "game").length,
         money: state.resources.money,
         wood: state.resources.wood,
         food: state.resources.food,
@@ -50,6 +55,7 @@ test.describe("NOVA onboarding", () => {
     // Step167-bis: the grounds are on the map from tick 0 — the Center does not
     // create them, it decides which ones a hut can reach.
     expect(start.grounds).toBe(16);
+    expect(start.game).toBe(6);
     // Step169 : on part de rien. Les 600 de grenier et de citerne sont des
     // PLAFONDS (une saison à la population de la porte), pas un stock : la
     // nourriture et l'eau se ramassent, et la jauge de satisfaction est le seul
@@ -74,6 +80,53 @@ test.describe("NOVA onboarding", () => {
       throw new Error(`${label} could not be placed on any tried spot`);
     };
 
+    /**
+     * La chaîne de l'âge 1 (Step182), posée près d'un gisement : la carrière
+     * dans la pierre, le camp dans le bois. Le vrai joueur clique ; le test
+     * cherche une cellule libre voisine d'un gisement, parce qu'une position
+     * de pixel ne garantit pas d'être à côté de la bonne ressource.
+     */
+    const placeBesideDeposit = async (
+      type: "quarry" | "lumberCamp",
+      kind: "stone" | "wood",
+    ): Promise<void> => {
+      const result = await page.evaluate(
+        ({ type, kind }) => {
+          const state = window.__nova!.getState();
+          const deposits = kind === "stone" ? state.stoneDeposits : state.woodDeposits;
+          const free = (x: number, y: number): boolean => {
+            const cell = `${String(x)},${String(y)}`;
+            if (x < 0 || y < 0 || x >= state.world.width || y >= state.world.height) return false;
+            if (state.world.blockedCells[cell]) return false;
+            if (state.woodDeposits[cell] || state.stoneDeposits[cell] || state.foodDeposits[cell]) return false;
+            return !Object.values(state.buildings).some((b) => b.x === x && b.y === y);
+          };
+          const around = (x: number, y: number): Array<[number, number]> => [
+            [x + 1, y],
+            [x - 1, y],
+            [x, y + 1],
+            [x, y - 1],
+          ];
+          for (const cell of Object.keys(deposits)) {
+            const [dx, dy] = cell.split(",").map(Number) as [number, number];
+            for (const [ax, ay] of around(dx, dy)) {
+              if (!free(ax, ay)) continue;
+              const road = around(ax, ay).find(([rx, ry]) => free(rx, ry));
+              if (!road) continue;
+              const roadCell = `${String(road[0])},${String(road[1])}`;
+              if (!window.__nova!.command({ kind: "placeRoads", cells: [roadCell] }).ok) continue;
+              if (window.__nova!.command({ kind: "placeBuilding", type, x: ax, y: ay }).ok) {
+                return true;
+              }
+            }
+          }
+          return false;
+        },
+        { type, kind },
+      );
+      expect(result, `${type} could not be placed beside a ${kind} deposit`).toBe(true);
+    };
+
     // step zero — the Center, the only move the palette offers on an empty board
     await expect(page.locator("#player .nova-note")).toContainText("Place ton Centre");
     const centerButton = page.locator("button[data-build-type='colonyCenter']");
@@ -89,19 +142,30 @@ test.describe("NOVA onboarding", () => {
       { x: 720, y: 300 },
     ]);
 
-    // step one — the free camp. Step169: the age of stone starts with nothing,
-    // so the only way to the first home is to fell the first tree.
-    await page.locator("button[data-build-type='lumberCamp']").click();
-    await expect(page.locator(".nova-status")).toHaveText(
-      "Placement : Camp de bûcherons — clique une case libre",
+    // step one — the stone chain. Step169: the age of stone starts with
+    // nothing. Step182: the camp costs 2 STONE, and the quarry is paid in wood,
+    // so the first gesture is the QUARRY — the Colony Center gathers 1 wood/tick
+    // from its clearing, which is the only wood the colony owns until the camp
+    // cuts.
+    await page.getByRole("button", { name: "1x", exact: true }).click();
+    await page.waitForFunction(
+      () => window.__nova!.getState().resources.wood >= 8,
+      undefined,
+      { timeout: 30_000 },
     );
-    await placeAt("Camp de bûcherons", [
-      { x: 560, y: 180 },
-      { x: 640, y: 220 },
-      { x: 700, y: 260 },
-      { x: 600, y: 300 },
-    ]);
-    // Le camp ne coupe que si le temps avance : la pause a été posée au départ.
+    await pause(page);
+    await placeBesideDeposit("quarry", "stone");
+    // Two stone: two ticks of a staffed quarry.
+    await page.getByRole("button", { name: "1x", exact: true }).click();
+    await page.waitForFunction(
+      () => window.__nova!.getState().resources.stone >= 2,
+      undefined,
+      { timeout: 30_000 },
+    );
+    await pause(page);
+    // step one bis — the camp the stone pays for: the only timber source of the
+    // age, so the first home is two ticks of cutting away.
+    await placeBesideDeposit("lumberCamp", "wood");
     await page.getByRole("button", { name: "1x", exact: true }).click();
     await page.waitForFunction(
       () => window.__nova!.getState().resources.wood >= 8,
@@ -175,8 +239,10 @@ test.describe("NOVA onboarding", () => {
     // the first arrival the game offers: the home opens four beds, and the
     // harvest (the grounds are there, the Center's trickle pays the first mouth)
     // admits the sixth colonist. Construction is two ticks, then admission, so
-    // the clock has to run.
-    await page.getByRole("button", { name: "1x", exact: true }).click();
+    // the clock has to run. Step182 : la chaîne de pierre a déjà pris une
+    // trentaine de ticks de la première minute, donc la fin du voyage tourne à
+    // 8× — les assertions portent sur l'ÉTAT du tick, jamais sur le temps réel.
+    await page.getByRole("button", { name: "8x", exact: true }).click();
     await page.waitForFunction(
       () => window.__nova!.stats().housingCapacity === 4,
       undefined,
@@ -189,7 +255,7 @@ test.describe("NOVA onboarding", () => {
     // make a village: the Center, a roof, and water.
     const admittedAt = await page.evaluate(() => window.__nova!.getState().tick);
     await expect
-      .poll(async () => page.evaluate(() => window.__nova!.getState().tick), { timeout: 25_000 })
+      .poll(async () => page.evaluate(() => window.__nova!.getState().tick), { timeout: 20_000 })
       .toBeGreaterThanOrEqual(admittedAt + 20);
     // Step169 : la colonie a bu zéro pendant la première minute (le puits
     // n'était pas encore staffé), donc la pression est montée à 100. Ce que le
@@ -197,7 +263,7 @@ test.describe("NOVA onboarding", () => {
     // arrive — pas qu'elle n'a jamais bougé.
     await expect
       .poll(async () => page.evaluate(() => window.__nova!.getState().waterPressure), {
-        timeout: 40_000,
+        timeout: 20_000,
       })
       .toBe(0);
     await pause(page);
@@ -214,7 +280,12 @@ test.describe("NOVA onboarding", () => {
 
     expect(settled.population).toBe(5);
     expect(settled.waterPressure).toBe(0);
-    expect(settled.pollution).toBe(0);
+    // Step182 : la carrière est le seul émetteur de l'âge de pierre, donc la
+    // pollution n'est plus nulle. Sa valeur dépend du nombre de ticks joués
+    // (72 à 1×, 78 en run complet), donc la garde pin le FAIT et non le chiffre :
+    // l'air se dégrade, et la colonie garde quand même ses cinq bouches — c'est
+    // la loi de Step169 (la jauge décide, pas une falaise).
+    expect(settled.pollution).toBeGreaterThan(0);
     // Step169 : le voyage n'a pas encore de poste de nourriture, donc le
     // grenier reste à zéro — et personne ne meurt de faim pour autant. Ce que
     // le voyage tient, c'est que la colonie garde ses cinq bouches.

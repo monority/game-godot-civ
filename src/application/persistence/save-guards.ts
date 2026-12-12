@@ -1,5 +1,6 @@
 import { parseCellKey } from "@/domain/shared/cells.js";
 import type { Deposits } from "@/domain/world/deposits.js";
+import type { FoodGroundKind } from "@/content/gathering.js";
 import { SaveValidationError } from "./save-format.js";
 
 /**
@@ -49,17 +50,35 @@ export function expectNonNegativeNumber(value: unknown, field: string): number {
   return value;
 }
 
+/**
+ * La nature d'un terrain de nourriture (Step183) : `forage` ou `game`, jamais
+ * autre chose. Absente = cueillette — c'est ce qu'était tout terrain avant les
+ * chasseurs, donc une sauvegarde antérieure se recharge sans migration.
+ */
+function expectOptionalGroundKind(
+  value: unknown,
+  field: string,
+): FoodGroundKind | undefined {
+  if (value === undefined) return undefined;
+  if (value !== "forage" && value !== "game") {
+    throw new SaveValidationError(`${field} must be "forage" or "game"`);
+  }
+  return value;
+}
+
 export function expectDepositSeeds(
   value: unknown,
   field: string,
-): Array<{ x: number; y: number; amount: number }> {
+): Array<{ x: number; y: number; amount: number; kind?: FoodGroundKind }> {
   if (!Array.isArray(value)) throw new SaveValidationError(`${field} must be an array`);
   return value.map((entry, i) => {
     if (!isRecord(entry)) throw new SaveValidationError(`${field}[${i}] must be an object`);
+    const kind = expectOptionalGroundKind(entry.kind, `${field}[${i}].kind`);
     return {
       x: expectInt(entry.x, `${field}[${i}].x`),
       y: expectInt(entry.y, `${field}[${i}].y`),
       amount: expectNonNegativeNumber(entry.amount, `${field}[${i}].amount`),
+      ...(kind === undefined ? {} : { kind }),
     };
   });
 }
@@ -94,7 +113,8 @@ export function expectDeposits(value: unknown, field: string): Deposits {
     if (remaining > capacity) {
       throw new SaveValidationError(`${field}.${key}.remaining exceeds capacity`);
     }
-    deposits[key] = { remaining, capacity };
+    const kind = expectOptionalGroundKind(raw.kind, `${field}.${key}.kind`);
+    deposits[key] = kind === undefined ? { remaining, capacity } : { remaining, capacity, kind };
   }
   return deposits;
 }

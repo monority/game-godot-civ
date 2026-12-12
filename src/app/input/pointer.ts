@@ -8,10 +8,15 @@ import { cannotPlaceHereLine } from "../ui/copy/commands.js";
 import {
   buildingPriceLabel,
   gatheringReachLine,
+  huntingReachLine,
   placementPreviewLine,
   woodReachLine,
 } from "../ui/copy/buildings.js";
-import { FOOD_HUT_REACH, foodHutReachCells } from "@/domain/production/gathering.js";
+import {
+  foodGroundsOfKind,
+  foodPostProfile,
+  foodPostReachCells,
+} from "@/domain/production/foodGrounds.js";
 import { LUMBER_CAMP_REACH, lumberCampReachCells } from "@/domain/production/extraction.js";
 import { reachSummary } from "@/application/queries/reach.js";
 import { inspectAt } from "./inspect.js";
@@ -29,14 +34,28 @@ function canvasOf(ctx: InputContext): HTMLCanvasElement | null {
 }
 
 /**
- * The grounds a hut would work from this cell (Step167-quater). Shown on the
- * board as reach markers and in the tooltip, so the player never has to place a
- * building to find out what it can reach.
+ * The ground a food post would work from this cell (Step167-quater, Step183).
+ * Shown on the board as reach markers and in the tooltip, so the player never
+ * has to place a building to find out what it can reach — and a hunter sees its
+ * HERDS, not the berry patches it cannot eat.
  */
-function hutReach(state: ReturnType<InputContext["getState"]>, cell: { x: number; y: number }) {
-  const cells = foodHutReachCells(cell.x, cell.y);
-  const { grounds, units } = reachSummary(state.foodDeposits, cells);
-  return { cells, line: gatheringReachLine(grounds, units, FOOD_HUT_REACH) };
+function foodPostReach(
+  state: ReturnType<InputContext["getState"]>,
+  cell: { x: number; y: number },
+  type: BuildingType,
+) {
+  const profile = foodPostProfile(type);
+  if (!profile) return null;
+  const cells = foodPostReachCells(cell.x, cell.y, profile.reach);
+  const { grounds, units } = reachSummary(
+    foodGroundsOfKind(state.foodDeposits, profile.kind),
+    cells,
+  );
+  const line =
+    profile.kind === "game"
+      ? huntingReachLine(grounds, units, profile.reach)
+      : gatheringReachLine(grounds, units, profile.reach);
+  return { cells, line };
 }
 
 /**
@@ -105,8 +124,8 @@ function showBuildHover(
   const validation = validatePlacement(gameState, type, cell.x, cell.y);
   renderer.setHover(cell, validation.ok);
   const reach =
-    type === "gatheringHut"
-      ? hutReach(gameState, cell)
+    foodPostProfile(type) !== null
+      ? foodPostReach(gameState, cell, type)
       : type === "lumberCamp"
         ? campReach(gameState, cell)
         : null;

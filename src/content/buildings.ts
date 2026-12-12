@@ -19,60 +19,15 @@
  * workshop still pays for itself on the day it unlocks.
  */
 
-export type BuildingType =
-  | "residence"
-  | "gatheringHut"
-  | "farm"
-  | "well"
-  | "workshop"
-  | "lumberCamp"
-  | "quarry"
-  | "park"
-  | "warehouse"
-  | "colonyCenter";
+import type { BuildingDefinition, BuildingType } from "./buildingTypes.js";
 
-interface BuildingDefinition {
-  type: BuildingType;
-  displayName: string;
-  /**
-   * The name when a count says it is more than one (Step157). Prose that puts
-   * a number in front of a name cannot use the singular: "2 Workshop" reads
-   * as a typo, and an English plural is not always `+s` (Quarry, Colony
-   * Center). The catalog owns both forms so a new building cannot ship with a
-   * name that only works at count 1.
-   */
-  displayNamePlural: string;
-  constructionTicks: number;
-  moneyCost: number;
-  /**
-   * One-off WOOD cost (Age 1, 2026-12-04). The primitive age pays in felled
-   * timber: a staffed camp yields 2/tick, so a house is two ticks of one camp.
-   */
-  woodCost: number;
-  /** One-off plank cost (physical materials, Step006; Age 2 and up). */
-  plankCost: number;
-  /**
-   * One-off stone cost (heavy buildings, D3 2026-11-20). The quarry is never
-   * charged stone: it is the only producer, so charging it would be a loop.
-   */
-  stoneCost: number;
-  /** One-off water consumed on placement. */
-  waterCost: number;
-  /** Workplace job slots (staffing requires a road connection). */
-  jobCapacity: number;
-  /** Housing slots (admission gating lives in the population slice). */
-  housingCapacity: number;
-  /** Minimum age required to place this building (default 1). */
-  requiredAge?: number;
-  /**
-   * Technology that must be researched before this building can be placed
-   * (Step179). A plain id, never an import: the catalog has no business
-   * knowing the tech file, and the placement law reads both. The palette keeps
-   * the card visible and prints the technology's name as the lock, because a
-   * card that disappears teaches nothing.
-   */
-  requiresTech?: string;
-}
+/**
+ * Le TYPE et la FORME des bâtiments vivent dans `buildingTypes.ts` (Step183) ;
+ * ce fichier reste le CATALOGUE — ce que chaque bâtiment coûte, ouvre et
+ * produit. Les deux noms sont ré-exportés ici pour que les lecteurs gardent
+ * leur import.
+ */
+export type { BuildingDefinition, BuildingType } from "./buildingTypes.js";
 
 /**
  * Les bâtiments qu'une technologie ouvre (Step179). Index inverse de
@@ -106,6 +61,14 @@ export const BUILDING_DEFINITIONS: Record<BuildingType, BuildingDefinition> = {
     displayName: "Ferme",
     displayNamePlural: "Fermes",
     constructionTicks: 2,
+    // Âge 2 (propriétaire, 2026-12-11 : « les fermes arrivent tard. Dans l'âge
+    // 1, on est littéralement des hommes des grottes… ils découvrent le feu »).
+    // L'agriculture est une DÉCOUVERTE de l'âge 2, pas un achat de début de
+    // partie : à l'âge de pierre on mange ce que la terre donne (la hutte de
+    // cueillette, 8/tick), on ne laboure pas. La ferme reste le gain par main
+    // (12/tick et un sol qui ne s'épuise pas), donc elle est la première chose
+    // que l'âge 2 rend possible.
+    requiredAge: 2,
     moneyCost: 0,
     woodCost: 3,
     plankCost: 0,
@@ -132,6 +95,33 @@ export const BUILDING_DEFINITIONS: Record<BuildingType, BuildingDefinition> = {
     woodCost: 2,
     plankCost: 0,
     stoneCost: 0,
+    waterCost: 0,
+    jobCapacity: 1,
+    housingCapacity: 0,
+  },
+  /**
+   * Le gibier de l'âge 1 (Step183, propriétaire 2026-12-11 : « ok chasseurs »).
+   *
+   * Un deuxième poste de nourriture, et pas un meilleur : il rend 12 par main
+   * (le rendement d'une ferme) mais son sol ne revient jamais — le troupeau est
+   * fini, comme la pile d'un camp. C'est donc le coup de collier qui fait
+   * passer d'une hutte à la porte des 20 bouches, pas le régime de croisière :
+   * la ferme (âge 2) reste le seul poste qui ne s'épuise pas.
+   *
+   * Il se paie en bois ET en pierre (2 + 1) : une pointe taillée est de la
+   * pierre, comme la hache du bûcheron (Step182). La carrière donne ainsi un
+   * deuxième client à l'âge 1, et le camp de chasseurs n'est pas gratuit à côté
+   * d'une hutte qui coûte 2 bois.
+   */
+  huntingCamp: {
+    type: "huntingCamp",
+    displayName: "Camp de chasseurs",
+    displayNamePlural: "Camps de chasseurs",
+    constructionTicks: 2,
+    moneyCost: 0,
+    woodCost: 2,
+    plankCost: 0,
+    stoneCost: 1,
     waterCost: 0,
     jobCapacity: 1,
     housingCapacity: 0,
@@ -186,15 +176,19 @@ export const BUILDING_DEFINITIONS: Record<BuildingType, BuildingDefinition> = {
     displayNamePlural: "Camps de bûcherons",
     constructionTicks: 2,
     moneyCost: 0,
-    // Step169 (propriétaire, 2026-12-09) : GRATUIT. C'est la seule construction
-    // à prix nul du catalogue, et c'est le sens de l'âge 1 : couper est le
-    // premier geste, donc il ne peut jamais être refusé. Un camp payé laissait
-    // une colonie sans bois dépendre du seul filet du Centre (1/tick),
-    // c'est-à-dire attendre ; l'âge doit commencer par un geste, pas par une
-    // attente.
+    // Step169 (propriétaire, 2026-12-09) : le camp était GRATUIT, parce que
+    // couper est le premier geste de l'âge de pierre. Step182 (propriétaire,
+    // 2026-12-11) le paie en PIERRE : « le camp de bûcherons, il coûte, on va
+    // dire, 2 de pierre. La carrière de pierre coûte du bois. » Une hache est
+    // une pierre taillée — on ne coupe pas un arbre à mains nues. Le premier
+    // geste de l'âge devient donc la CARRIÈRE (8 bois), puis la pierre paie le
+    // camp, et le camp paie le reste : le Centre ramasse 1 bois/tick sans
+    // route, donc la carrière reste toujours atteignable et l'âge ne se bloque
+    // pas. La carrière ne se paie jamais en pierre (ce serait le verrou de son
+    // seul producteur).
     woodCost: 0,
     plankCost: 0,
-    stoneCost: 0,
+    stoneCost: 2,
     waterCost: 0,
     jobCapacity: 1,
     housingCapacity: 0,
@@ -234,6 +228,13 @@ export const BUILDING_DEFINITIONS: Record<BuildingType, BuildingDefinition> = {
     displayName: "Parc",
     displayNamePlural: "Parcs",
     constructionTicks: 2,
+    // Âge 2 (propriétaire, 2026-12-11 : « le parc ne devrait pas être
+    // disponible dès le début, ça n'a pas de sens »). L'air et le confort
+    // n'existent qu'aux âges 2 et 3 (`needs.ts`), et la seule chose que le parc
+    // fait à l'âge 1 est de repousser une pile de bois qu'aucun besoin ne
+    // réclame encore. Mesuré : l'âge 1 n'en posait aucun (porte à t41, mêmes
+    // chiffres), et les gardes de la ligne de référence passent 32/32.
+    requiredAge: 2,
     // Civic, and moneyless like the rest of Age 1: a tended grove of stakes.
     moneyCost: 0,
     woodCost: 4,

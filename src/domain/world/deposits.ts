@@ -1,4 +1,5 @@
 import { cellKey, orthogonalNeighbors, sortedCellKeys } from "@/domain/shared/cells.js";
+import type { FoodGroundKind } from "@/content/gathering.js";
 
 /**
  * Shape-generic finite deposit bookkeeping (Step005 generalization).
@@ -13,6 +14,14 @@ interface Deposit {
   remaining: number;
   /** Ceiling for regrowth: the cell's initial seeded amount. */
   capacity: number;
+  /**
+   * La NATURE d'un terrain de nourriture (Step183) : cueillette ou gibier.
+   * Chaque poste ne travaille que la sienne (`foodPostProfile`). Optionnel et
+   * absent par défaut — « cueillette » est ce qu'étaient tous les terrains
+   * avant les chasseurs, donc une vieille sauvegarde se recharge à l'identique
+   * au lieu d'être migrée. Le bois et la pierre ne le portent jamais.
+   */
+  kind?: FoodGroundKind;
 }
 
 export type Deposits = Record<string, Deposit>;
@@ -21,6 +30,8 @@ export interface DepositSeed {
   x: number;
   y: number;
   amount: number;
+  /** Nature d'un terrain de nourriture (Step183) ; absent = cueillette. */
+  kind?: FoodGroundKind;
 }
 
 export function normalizeDeposits(seeds: readonly DepositSeed[]): Deposits {
@@ -31,9 +42,11 @@ export function normalizeDeposits(seeds: readonly DepositSeed[]): Deposits {
     }
     const key = cellKey(seed.x, seed.y);
     const existing = deposits[key];
+    const kind = existing?.kind ?? seed.kind;
     deposits[key] = {
       remaining: (existing?.remaining ?? 0) + seed.amount,
       capacity: (existing?.capacity ?? 0) + seed.amount,
+      ...(kind === undefined ? {} : { kind }),
     };
   }
   return deposits;
@@ -94,6 +107,7 @@ export function addDepositSeeds(deposits: Deposits, seeds: readonly DepositSeed[
       ? {
           remaining: existing.remaining + seed.remaining,
           capacity: existing.capacity + seed.capacity,
+          ...(seed.kind === undefined ? {} : { kind: existing.kind ?? seed.kind }),
         }
       : seed;
   }

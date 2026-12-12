@@ -1,5 +1,13 @@
 import type { TechEffect } from "@/content/techs.js";
 
+/** Le projet en cours, tel que le panneau le lit (2026-12-11). */
+export interface ResearchView {
+  techId: string;
+  /** Ticks de progression entiers (affichage), déjà bornés à la durée. */
+  progress: number;
+  ticks: number;
+}
+
 /**
  * Ce que le panneau Technologie affiche d'une techno (Step179). La session
  * remplit la vue depuis le catalogue et le stock ; le panneau ne décide de

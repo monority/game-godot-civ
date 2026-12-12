@@ -186,16 +186,35 @@ catalogue by D1). Each has exactly one additive, system-wide effect, gated by
 minimum age. Effects stack within the same family. Prices are read from
 `src/content/techs.ts`; Age 1 has no money, so it pays in timber.
 
-| Technology | Cost | Min age | Requires | Effect |
-| --- | --- | --- | --- | --- |
-| Crop Rotation | 10 wood | 1 | — | +1 food per staffed farm per tick |
-| Masonry | 10 wood | 1 | — | +1 stone per staffed quarry per tick |
-| Trade Routes | 150 $ | 2 | — | +1 money per connected workshop per tick |
-| Irrigation | 150 $ | 2 | Crop Rotation | +1 food per staffed farm per tick |
-| Deep Mining | 150 $ | 2 | Masonry | +1 stone per staffed quarry per tick |
-| Wheelbarrow | 150 $ | 2 | — | +6 cells of free logistics radius |
-| Cobbled Roads | 800 $ | 3 | Wheelbarrow | +6 cells of free logistics radius |
-| Winter Wheat | 1200 $ | 3 | Irrigation | +1 food per staffed farm per tick |
+| Technology | Cost | Min age | Requires | Ticks | Effect |
+| --- | --- | --- | --- | --- | --- |
+| Crop Rotation | 10 wood | 1 | — | 2 | +1 food per staffed farm per tick |
+| Masonry | 10 wood | 1 | — | 2 | +1 stone per staffed quarry per tick |
+| Trade Routes | 150 $ | 2 | — | 2 | +1 money per connected workshop per tick |
+| Irrigation | 150 $ | 2 | Crop Rotation | 2 | +1 food per staffed farm per tick |
+| Deep Mining | 150 $ | 2 | Masonry | 2 | +1 stone per staffed quarry per tick |
+| Wheelbarrow | 150 $ | 2 | — | 2 | +6 cells of free logistics radius |
+| Cobbled Roads | 800 $ | 3 | Wheelbarrow | 3 | +6 cells of free logistics radius |
+| Winter Wheat | 1200 $ | 3 | Irrigation | 3 | +1 food per staffed farm per tick |
+
+**A technology is a project (2026-12-11).** The click pays the price and opens
+`GameState.research`; the technology is delivered by the ticks, not by the
+click. One project at a time — a second `researchTech` is refused
+(`researchInProgress`) before the price is charged — and the project lives in
+the save (v29) so a reload continues it instead of restarting it.
+
+The speed is the colony, read from satisfaction through
+`src/content/research.ts` (`RESEARCH_SPEED`): `floor 0.5` plus one point per
+`200` satisfaction points, capped at 1.0. Never zero, so a research never
+stops; never above 1.0, so satisfaction can only make it shorter. At 100 the
+colony researches at the catalogue's tick count, at 0 in twice as long.
+
+`researchTicks` is content (age 1-2: 2, age 3: 3), and the numbers are a
+MEASURED ceiling: the reference player's calibration (posture guards
+Step107/108/113/114/115, the park trace) is stable at 2 ticks and breaks at 3
+— measured 2026-12-11, 3 ticks read `[52]` parks instead of `[50, 51]` and
+flipped every posture guard. Raising the durations is a recalibration, not a
+content edit: it must come with the re-dated selfplay pins.
 
 **Prerequisites (2026-12-11).** `requires` is an identifier, not a name: the
 law reads `hasTech`, the panel prints the catalogue's `displayName`. The order

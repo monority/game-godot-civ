@@ -4,7 +4,7 @@ import { applyCommand } from "@/domain/simulation/commands.js";
 import { validatePlacement } from "@/domain/building/placement.js";
 import { BUILDING_DEFINITIONS } from "@/content/buildings.js";
 import { parseSave, serialize, SAVE_VERSION } from "@/application/persistence/save.js";
-import { freeCell, mustOk, stripToAnchor } from "./helpers.js";
+import { freeCell, mustOk, researchNow, stripToAnchor } from "./helpers.js";
 
 /**
  * Step179 — une technologie peut tenir une carte de la palette. L'Entrepôt est
@@ -41,7 +41,7 @@ describe("technology-gated placement", () => {
       reason: "techLocked",
     });
 
-    mustOk(applyCommand(state, { kind: "researchTech", techId: "masonry" }));
+    researchNow(state, "masonry");
     expect(validatePlacement(state, "warehouse", cell.x, cell.y)).toEqual({ ok: true });
   });
 
@@ -60,7 +60,7 @@ describe("technology-gated placement", () => {
   it("keeps a warehouse that a save already carries, without the technology", () => {
     const state = bareState(2);
     const cell = freeCell(state);
-    mustOk(applyCommand(state, { kind: "researchTech", techId: "masonry" }));
+    researchNow(state, "masonry");
     mustOk(applyCommand(state, { kind: "placeBuilding", type: "warehouse", x: cell.x, y: cell.y }));
 
     // A stale save: the building stands, the ledger forgot the tech.

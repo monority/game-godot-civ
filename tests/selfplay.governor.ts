@@ -6,7 +6,7 @@ import { stepTicks, type TickFlows } from "@/domain/simulation/tick.js";
 import type { IndustryAllocationPolicy } from "@/domain/jobs/jobs.js";
 import { allRoadCells } from "@/domain/road/road.js";
 import { BUILDING_DEFINITIONS, type BuildingType } from "@/content/buildings.js";
-import { buildingMaterialCost } from "@/content/prices.js";
+import { buildingMaterialCost, buildingStoneCost } from "@/content/prices.js";
 import { roadMoneyCostPerCell } from "@/content/roads.js";
 import {
   FOOD_PER_COLONIST_PER_TICK,
@@ -36,6 +36,7 @@ import { transformingWorkshops } from "@/domain/production/transformation.js";
 import { parseSave, serialize } from "@/application/persistence/save.js";
 import { freeCell, mustOk } from "./helpers.js";
 import type { WorldConfig } from "@/domain/world/world.js";
+import { SHIPPED_WORLD_CONFIG } from "@/content/world.js";
 import type { EventFrequency } from "@/domain/events/events.js";
 
 /**
@@ -104,21 +105,32 @@ import type { EventFrequency } from "@/domain/events/events.js";
  * jeu : un banc qui mesure un plateau que le jeu ne distribue pas mesure un
  * autre jeu.
  */
-export const SELFPLAY_CONFIG = {
-  seed: "selfplay",
-  width: 16,
-  height: 16,
-  woodDeposits: [{ x: 5, y: 5, amount: 120 }, { x: 11, y: 4, amount: 120 }],
-  // 60 → 300 le 2026-12-10 (Step177), parce que la PIERRE a enfin un client :
-  // le puits la paie depuis l'âge 2. À 60, le plateau du banc portait trente
-  // fois moins de pierre qu'un seul gisement livré (six de 300) : le
-  // trente-cinquième puits n'était plus payable et 5 bouches restaient sans
-  // eau — un plafond du HARNAIS, pas de la règle. Mesuré : à 300, les 16 gardes
-  // de `selfplay.test.ts` repassent avec leurs pins INCHANGÉS (835 / 31 / 141,
-  // 1477 / 1475 / 1462), parce qu'avant cette règle la pierre n'était jamais
-  // consommée : la quantité ne comptait pas, elle compte maintenant.
-  stoneDeposits: [{ x: 10, y: 10, amount: 300 }],
-};
+/**
+ * Le plateau du banc EST le plateau livré (2026-12-12).
+ *
+ * Ce qu'il était : une carte 16×16 à la graine `selfplay`, portant 120 + 120
+ * de bois et 300 de pierre — donc un décor que le jeu ne distribue pas. Le
+ * commentaire d'alors promettait déjà « the bench plays the game's board » ;
+ * la mesure disait le contraire, et deux défauts en découlaient, tous deux
+ * silencieux :
+ *
+ *  - `SHIPPED_BENCH_CONFIG` recopiait les gisements d'une carte 24×24 sur un
+ *    plateau 16×16, donc six des quatorze tombaient HORS plateau et étaient
+ *    acceptés sans un mot (`normalizeDeposits` ne vérifie pas les bornes) :
+ *    le banc portait 1 600 de bois au lieu de 3 200 et 600 de pierre au lieu
+ *    de 1 800 ;
+ *  - aucun `foodDeposits` n'était déclaré, donc la cueillette venait seulement
+ *    de `seedForagingGrounds` (cinq cellules sans `kind`) : le banc ne voyait
+ *    **jamais une seule cellule de gibier**. C'est pourquoi la porte de l'âge 1
+ *    n'a pas bougé quand les chasseurs sont arrivés — il n'a pas ignoré la
+ *    fonctionnalité, il n'a jamais eu de gibier à chasser.
+ *
+ * Il n'y a plus de seconde vérité : la carte est importée du contenu, une seule
+ * fois. Un banc qui mesure un plateau que le jeu ne distribue pas mesure un
+ * autre jeu, et c'est exactement ce qu'on ne peut plus se permettre maintenant
+ * que l'âge 1 se nourrit de cueillette et de chasse.
+ */
+export const SELFPLAY_CONFIG: WorldConfig = SHIPPED_WORLD_CONFIG;
 
 export const SELFPLAY_TICK_BUDGET = 1500;
 
@@ -532,30 +544,52 @@ export const SHIPPED_TUNING: GovernorTuning = {
 };
 
 /**
- * Step113: the budget the PLAYER gets, on the self-play seed (`src/app/boot.ts`:
- * three 240-unit stone piles, and 60 + 40 wood).
+ * La carte de CONTENTION (2026-12-12) — et elle ne prétend plus être le jeu.
  *
- * `SELFPLAY_CONFIG` keeps its 60/60 on purpose — it is the 2026-10 seed every
- * measured line and every pin was recorded on, and moving it would move all of
- * them. A bench that claims to measure the shipped game therefore has to SAY so
- * by spreading these deposits over that config; the learner does (three maps),
- * and the Step113 guard plays exactly this one.
+ * Mesuré le jour où le banc est passé sur la vraie carte : sur le plateau livré,
+ * la porte de l'âge 2 s'ouvre au **tick 30** et 2 400 ticks mènent à **120
+ * habitants** avec toutes les lignes au plafond. Les quatre gardes qui
+ * classaient des postures (`Step107`, `Step108`, `Step113`, `Step114`) sont
+ * tombées à l'ÉGALITÉ — 0,630 partout — non pas parce que les postures se sont
+ * rejointes, mais parce que le plateau ne fait plus mal : quand tout est
+ * saturé, l'ordre dans lequel on construit ne change plus rien.
+ *
+ * Ces gardes ne mesurent donc pas le jeu livré : ils mesurent « sous
+ * contrainte, cette posture fait-elle mieux que celle-là ». Leur donner la
+ * carte livrée, c'est leur retirer leur sujet. Elle est nommée pour ce qu'elle
+ * est, avec ses valeurs de 2026-10 (60 + 40 de bois, trois piles de 240), et
+ * reste la SEULE carte de classement. Le plateau livré reste le défaut de
+ * `playGame`, donc tout le reste mesure le vrai jeu.
  */
-export const SHIPPED_WOOD_DEPOSITS = [
-  { x: 5, y: 5, amount: 60 },
-  { x: 11, y: 4, amount: 40 },
-] as const;
-export const SHIPPED_STONE_DEPOSITS = [
-  { x: 10, y: 10, amount: 240 },
-  { x: 3, y: 12, amount: 240 },
-  { x: 13, y: 4, amount: 240 },
-] as const;
+/**
+ * La carte « self-play » de 2026-10, gardée pour deux gardes de posture.
+ *
+ * Elle porte 120 + 120 de bois et 300 de pierre sur 16×16 : c'est le plateau sur
+ * lequel `Step107` (le réveil de la chaîne) et `Step108` (l'ordre des groupes)
+ * ont enregistré leurs pins, et sur lequel le défaut de `playGame` jouait avant
+ * le basculement du 2026-12-12. Elle n'est pas fusionnée avec `CONTENTION_CONFIG`
+ * parce que les deux ne donnent pas la même réponse : avec 60 + 40 de bois, le
+ * réveil perd 0.620 contre 0.630 ; avec 120 + 120, il gagne. Deux budgets, deux
+ * mesures — et c'est la mesure qui reste, pas une carte choisie après coup.
+ */
+export const SELFPLAY_MAP: WorldConfig = {
+  seed: "selfplay",
+  width: 16,
+  height: 16,
+  woodDeposits: [{ x: 5, y: 5, amount: 120 }, { x: 11, y: 4, amount: 120 }],
+  stoneDeposits: [{ x: 10, y: 10, amount: 300 }],
+};
 
-/** The shipped-budget map on the self-play seed: what the player really plays. */
-export const SHIPPED_BENCH_CONFIG: WorldConfig = {
-  ...SELFPLAY_CONFIG,
-  woodDeposits: [...SHIPPED_WOOD_DEPOSITS],
-  stoneDeposits: [...SHIPPED_STONE_DEPOSITS],
+export const CONTENTION_CONFIG: WorldConfig = {
+  seed: "selfplay",
+  width: 16,
+  height: 16,
+  woodDeposits: [{ x: 5, y: 5, amount: 60 }, { x: 11, y: 4, amount: 40 }],
+  stoneDeposits: [
+    { x: 10, y: 10, amount: 240 },
+    { x: 3, y: 12, amount: 240 },
+    { x: 13, y: 4, amount: 240 },
+  ],
 };
 
 /**
@@ -617,11 +651,11 @@ export const LAYERED_TUNING: GovernorTuning = {
  * deposit distances: the shipped layout, a mirror, and a far-corner variant.
  */
 export const BENCH_MAPS: { name: string; config: WorldConfig }[] = [
-  { name: "base", config: SHIPPED_BENCH_CONFIG },
+  { name: "base", config: CONTENTION_CONFIG },
   {
     name: "mirror",
     config: {
-      ...SHIPPED_BENCH_CONFIG,
+      ...CONTENTION_CONFIG,
       seed: "selfplay-mirror",
       // Step154 : le plateau LIVRÉ, pas celui de 2026-10. Step151 a porté le
       // bois du jeu à 120 + 120 ; ces deux cartes étaient restées à 60 + 40,
@@ -643,7 +677,7 @@ export const BENCH_MAPS: { name: string; config: WorldConfig }[] = [
   {
     name: "far",
     config: {
-      ...SHIPPED_BENCH_CONFIG,
+      ...CONTENTION_CONFIG,
       seed: "selfplay-far",
       woodDeposits: [
         { x: 3, y: 3, amount: 120 },
@@ -1096,6 +1130,10 @@ function stockAllowsPlacement(
     if (state.resources.money < def.moneyCost + roadMoney + reserve) return false;
   }
   if (state.resources.wood < material.wood) return false;
+  // La pierre lue à l'ÂGE (Step182) : le camp se paie 2 pierre à l'âge 1, le
+  // puits 1 pierre à l'âge 2, et une maison rien. Sans cette ligne le banc
+  // paierait la ROUTE d'un camp qu'il ne peut pas payer, à chaque tick.
+  if (state.resources.stone < buildingStoneCost(type, state.age)) return false;
   if (state.resources.planks < material.planks || state.resources.water < def.waterCost) return false;
   return true;
 }
@@ -1583,11 +1621,16 @@ function readFoodPressure(
  * technologies » gèlerait la colonie de pierre, qui paie tout en bois.
  */
 function readBanking(state: GameState, o: TurnOptions): boolean {
+  // 2026-12-11 : la recherche est un projet payé d'avance. Un joueur compte la
+  // techno qu'il a PAYÉE, pas celle qui est livrée — sinon la banque reste
+  // ouverte quelques ticks de plus et gèle la croissance (mesuré : les gardes
+  // de posture Step107/108/113/114/115 basculaient).
+  const held = state.researchedTechs.length + (state.research === null ? 0 : 1);
   return (
     o.bankingRule === "shipped" &&
     moneyExists(state) &&
     state.population >= 10 &&
-    state.researchedTechs.length < 3 &&
+    held < 3 &&
     state.resources.money < 400
   );
 }
@@ -1688,6 +1731,23 @@ function coreActions(
  * technology with the wood he felled, so the check reads woodCost.
  */
 function researchAction(state: GameState): boolean {
+  // 2026-12-11 : un seul projet à la fois. Tant qu'il tourne, le gouverneur
+  // ne relance rien — il attend la livraison au tick, comme un joueur.
+  if (state.research !== null) return false;
+  // Step182 (propriétaire, 2026-12-11 : le camp coûte 2 pierre, la carrière du
+  // bois) : à l'âge 1, on n'achète pas une techno avant de pouvoir COUPER.
+  // Mesuré sur la ligne D2 : le joueur payait 10 de ses 12 bois en techno au
+  // tick 2, il ne lui restait jamais 8 pour la carrière, et la colonie se
+  // figeait à 40 bouches avec 0 bois, 0 pierre et 0 camp — un blocage définitif
+  // que le camp gratuit de Step169 cachait. Une techno n'est pas une survie :
+  // elle attend la chaîne.
+  if (
+    !moneyExists(state) &&
+    countType(state, "lumberCamp") === 0 &&
+    countType(state, "quarry") === 0
+  ) {
+    return false;
+  }
   for (const tech of TECH_ORDER) {
     const def = TECH_DEFINITIONS[tech];
     if (!def || state.researchedTechs.includes(tech)) continue;
@@ -1783,11 +1843,15 @@ function growthFront(
     // Steps032–166 gardent leur ordre daté.
     o.opening === "village" &&
       countType(state, "well") * nominalWaterPerWell(state) < state.population,
+    // Step182 : la chaîne du bois n'existe pas tant qu'aucun camp ne coupe ;
+    // carrière et camp passent donc devant les maisons et les puits.
+    state.age < 2 && countType(state, "lumberCamp") < 1,
   ).flatMap((entry) => {
     if (entry === "parkHoist") {
       return [[true, () => tryBuildPark(state, o.parkPlacement)] as [boolean, () => boolean]];
     }
     if (entry === "wellHoist") return group("well");
+    if (entry === "quarryHoist") return group("industry");
     return group(entry);
   });
 }

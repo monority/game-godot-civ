@@ -16,6 +16,7 @@ import {
   freeCell,
   grantTech,
   mustOk,
+  researchNow,
   stripToAnchor,
 } from "./helpers.js";
 
@@ -39,15 +40,31 @@ describe("technology research", () => {
     // the AGE gate, so it starts where the gate is still shut.
     state.age = 1;
     state.resources.money = 100;
-    // Age 1 buys knowledge with TIMBER (2026-12-04): cropRotation is 10 wood
-    // and no money at all, so the treasury must not move.
+    // Age 1 buys knowledge with TIMBER (2026-12-04): masonry is 10 wood and no
+    // money at all, so the treasury must not move. Step183 (propriétaire,
+    // 2026-12-11 : « Crop rotation est pour moi age 2 ») : c'est la SEULE techno
+    // que l'âge 1 propose encore, puisque la rotation des cultures améliore des
+    // fermes qui n'existent qu'à l'âge 2.
     const wood = state.resources.wood;
-    mustOk(applyCommand(state, { kind: "researchTech", techId: "cropRotation" }));
-    expect(state.researchedTechs).toEqual(["cropRotation"]);
+    mustOk(applyCommand(state, { kind: "researchTech", techId: "masonry" }));
+    // 2026-12-11 : la commande PAIE et ouvre le projet ; les ticks livrent.
+    expect(state.research).toEqual({ techId: "masonry", progress: 0 });
+    expect(state.researchedTechs).toEqual([]);
     expect(state.resources.money).toBe(100);
     expect(state.resources.wood).toBe(wood - 10);
+    // Un seul projet à la fois : la seconde commande est refusée, sans frais.
+    expect(applyCommand(state, { kind: "researchTech", techId: "masonry" })).toEqual({
+      ok: false,
+      reason: "researchInProgress",
+    });
+    expect(state.resources.wood).toBe(wood - 10);
+    const stoneTicks = TECH_DEFINITIONS.masonry?.researchTicks;
+    if (stoneTicks === undefined) throw new Error("masonry left the catalogue");
+    stepTicks(state, stoneTicks);
+    expect(state.researchedTechs).toEqual(["masonry"]);
+    expect(state.research).toBeNull();
     expect(
-      applyCommand(state, { kind: "researchTech", techId: "cropRotation" }),
+      applyCommand(state, { kind: "researchTech", techId: "masonry" }),
     ).toEqual({ ok: false, reason: "alreadyResearched" });
     expect(state.researchedTechs).toHaveLength(1);
 
@@ -58,17 +75,24 @@ describe("technology research", () => {
     expect(
       applyCommand(state, { kind: "researchTech", techId: "irrigation" }),
     ).toEqual({ ok: false, reason: "techRequiresLaterAge" });
-    // Unaffordable is a timber shortage in Age 1, not a purse one.
+    // Step183 : la rotation des cultures est une techno d'ÂGE 2 elle aussi —
+    // l'âge est un minimum, donc elle est refusée ici pour la même raison.
+    expect(
+      applyCommand(state, { kind: "researchTech", techId: "cropRotation" }),
+    ).toEqual({ ok: false, reason: "techRequiresLaterAge" });
+
+    // age-2 techs unlock after advancing, and an unaffordable one is a timber
+    // shortage, not a purse one.
+    state.age = 2;
+    state.resources.money = 200;
     state.resources.wood = 3;
-    expect(applyCommand(state, { kind: "researchTech", techId: "masonry" })).toEqual({
+    expect(applyCommand(state, { kind: "researchTech", techId: "cropRotation" })).toEqual({
       ok: false,
       reason: "insufficientWood",
     });
-
-    // age-2 techs unlock after advancing
-    state.age = 2;
-    state.resources.money = 200;
-    mustOk(applyCommand(state, { kind: "researchTech", techId: "irrigation" }));
+    state.resources.wood = 20;
+    researchNow(state, "cropRotation");
+    researchNow(state, "irrigation");
     expect(hasTech(state, "irrigation")).toBe(true);
   });
 
@@ -86,21 +110,25 @@ describe("technology research", () => {
     expect(state.resources.money).toBe(money);
     expect(hasTech(state, "irrigation")).toBe(false);
 
-    // Rotation des cultures est une techno d'âge 1 : son âge est un minimum,
-    // pas une fenêtre, donc elle s'achète encore à l'âge 2.
-    mustOk(applyCommand(state, { kind: "researchTech", techId: "cropRotation" }));
-    mustOk(applyCommand(state, { kind: "researchTech", techId: "irrigation" }));
+    // Rotation des cultures est une techno d'âge 2 (Step183) : son âge est un
+    // minimum, pas une fenêtre. Les projets se suivent (un seul à la fois),
+    // chacun livré par ses ticks.
+    researchNow(state, "cropRotation");
+    researchNow(state, "irrigation");
     expect(hasTech(state, "irrigation")).toBe(true);
   });
 
   it("keeps every prerequisite in the catalogue and never in a later age", () => {
-    for (const tech of Object.values(TECH_DEFINITIONS)) {
-      if (tech.requires === undefined) continue;
-      const requires = TECH_DEFINITIONS[tech.requires];
-      if (requires === undefined) {
-        throw new Error(`${tech.id} requires an unknown ${tech.requires}`);
-      }
-      expect(requires.age, `${tech.id} requires a later age`).toBeLessThanOrEqual(
+    // La liste est filtrée puis pinnée : une boucle qui saute les entrées sans
+    // prérequis ne prouve rien le jour où le catalogue n'en a plus (audit R4/R5).
+    const withPrerequisite = Object.values(TECH_DEFINITIONS).filter(
+      (tech) => tech.requires !== undefined,
+    );
+    expect(withPrerequisite.length).toBe(4);
+    for (const tech of withPrerequisite) {
+      const requires = TECH_DEFINITIONS[tech.requires!];
+      expect(requires, `${tech.id} requires an unknown ${tech.requires}`).toBeDefined();
+      expect(requires!.age, `${tech.id} requires a later age`).toBeLessThanOrEqual(
         tech.age,
       );
     }
@@ -122,7 +150,7 @@ describe("technology research", () => {
     // of the tech's +1 and hide the rule under test.
     state.resources.wood = 12;
     stepTicks(state, 2); // operational, connected, vacant
-    mustOk(applyCommand(state, { kind: "researchTech", techId: "tradeRoutes" }));
+    researchNow(state, "tradeRoutes");
     state.resources.wood = 0;
     const before = state.resources.money;
     stepTicks(state, 1);
@@ -229,7 +257,7 @@ describe("age doors (Step167 P4)", () => {
 describe("progression persistence", () => {
   it("round-trips age + techs, migrates v15, rejects unknown techs, and stays deterministic", () => {
     // v28 (Step176, 2026-12-10): the wood chest of each house.
-    expect(SAVE_VERSION).toBe(28);
+    expect(SAVE_VERSION).toBe(29);
     const state = freshState();
     state.age = 2;
     state.researchedTechs = ["cropRotation", "masonry"];

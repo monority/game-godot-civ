@@ -44,13 +44,13 @@ function mutating(
 }
 
 describe("save format", () => {
-  it("is SAVE_VERSION 28", () => {
+  it("is SAVE_VERSION 29", () => {
     // v23 (D7, 2026-11-21): the tool stock and the wear flag.
     // v25 (Step152, 2026-12-04): the foraging grounds the opening seeds.
     // v26 (Step158 lot C, 2026-12-07): the population the current age began
     // with, read by the end-of-age bilan.
     // v28 (Step176, 2026-12-10): the wood chest of each house, absent → 0.
-    expect(SAVE_VERSION).toBe(28);
+    expect(SAVE_VERSION).toBe(29);
   });
 
   it("keeps the wood chest of each house, and reads an older save as cold", () => {

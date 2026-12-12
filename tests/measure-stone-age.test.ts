@@ -7,7 +7,7 @@ import {
   ELECTED_DEPOSIT_POLICY,
   ELECTED_PARK_PLACEMENT,
   playGame,
-  SELFPLAY_CONFIG,
+  CONTENTION_CONFIG,
   SHIPPED_TUNING,
   type GovernorTuning,
 } from "./selfplay.governor.js";
@@ -19,8 +19,10 @@ import {
  *
  * Trois défauts du banc des Steps 032–151 sont mesurés ici, un par ligne :
  *
- *  1. la carte : `SELFPLAY_CONFIG` (60 + 40) date de 2026-10, le jeu livre
- *     120 + 120 (`SHIPPED_WOOD_DEPOSITS` de `src/content/world.ts`) ;
+ *  1. la carte : le plateau du banc datait de 2026-10 (60 + 40 de bois) ; le
+ *     jeu livre sa propre carte, importée de `src/content/world.ts` — et depuis
+ *     le 2026-12-12 `SELFPLAY_CONFIG` EST cette carte, donc la ligne d'archive
+ *     joue explicitement `CONTENTION_CONFIG` pour garder son sens ;
  *  2. le joueur : il posait UN camp et le laissait sur la pile vidée — 1 500
  *     ticks finissaient à l'âge 1 avec 120 bois intacts à deux cellules
  *     (Step151 §9.1.5) ;
@@ -84,7 +86,7 @@ function play(
 describe.skipIf(!ENABLED)("stone age — P0 bench (opt-in)", () => {
   it("measures the board, the player and the camp move", { timeout: 240_000 }, () => {
     const lines = [
-      readLine("2026-10 bench (60+40), shipped player", play(SELFPLAY_CONFIG, 1, 1500, false)),
+      readLine("2026-10 bench (60+40), shipped player", play(CONTENTION_CONFIG, 1, 1500, false)),
       readLine("shipped board (120+120), shipped player", play(SHIPPED_WORLD_CONFIG, 1, 1500, false)),
       readLine("shipped board, camp moves", play(SHIPPED_WORLD_CONFIG, 1, 1500, true)),
       readLine("shipped board, camp moves, 3 camps", play(SHIPPED_WORLD_CONFIG, 3, 1500, true)),

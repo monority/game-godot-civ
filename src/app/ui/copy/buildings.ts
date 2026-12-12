@@ -13,6 +13,7 @@ import {
   WATER_PER_WELL_PER_TICK,
 } from "@/domain/production/production.js";
 import { FOOD_PER_GATHERING_HUT_PER_TICK } from "@/domain/production/gathering.js";
+import { FOOD_PER_HUNTING_CAMP_PER_TICK } from "@/content/gathering.js";
 import {
   STONE_PER_QUARRY_PER_TICK,
   WOOD_PER_COLONY_CENTER_PER_TICK,
@@ -62,6 +63,9 @@ export const BUILDING_DETAIL: Record<BuildingType, string> = {
   // whose patch thins, and the "insufficient input" activity reason once the
   // ground is empty.
   gatheringHut: `${String(FOOD_PER_GATHERING_HUT_PER_TICK)} nourriture/tick depuis les terrains à portée (ils s'épuisent, puis repoussent)`,
+  // Step183 : le gibier ne revient pas, et c'est la ligne qui le dit — sinon
+  // le camp de chasseurs se lit comme une hutte plus rapide, sans le prix.
+  huntingCamp: `${String(FOOD_PER_HUNTING_CAMP_PER_TICK)} nourriture/tick depuis le gibier à portée · plus qu'une hutte par main, mais le gibier ne revient pas`,
   farm: `+${String(FOOD_PER_FARM_PER_TICK)} nourriture/tick avec un ouvrier (la technologie ajoute) · ne s'épuise jamais`,
   well: `+${String(WATER_PER_WELL_PER_TICK)} eau/tick avec un ouvrier`,
   workshop: `+${String(COMMERCE_PER_CONNECTED_WORKSHOP_PER_TICK)} commerce/tick s'il est relié (fonctionne sans ouvriers) · +${String(PLANKS_PER_WORKSHOP_PER_TICK)}/tick en produisant des planches · ${String(WOOD_PER_PLANK_BATCH)} bois → ${String(PLANKS_PER_WORKSHOP_PER_TICK)} planches · émet ${String(pollutionContributionPerTick("workshop"))} pollution/tick`,
@@ -98,8 +102,22 @@ export function buildingPriceLabel(input: {
  * saw 0/tick, and learned the rule from the inspector's refusal.
  */
 export function gatheringReachLine(grounds: number, units: number, reach: number): string {
-  if (grounds === 0) return `aucun terrain à ${reach} cases`;
-  const label = grounds > 1 ? `${grounds} terrains` : "1 terrain";
+  return foodReachLine(grounds, units, reach, { none: "aucun terrain", one: "1 terrain", many: "terrains" });
+}
+
+/** La même phrase pour le gibier (Step183) : un chasseur compte ses troupeaux. */
+export function huntingReachLine(grounds: number, units: number, reach: number): string {
+  return foodReachLine(grounds, units, reach, { none: "aucun gibier", one: "1 gibier", many: "gibiers" });
+}
+
+function foodReachLine(
+  grounds: number,
+  units: number,
+  reach: number,
+  words: { none: string; one: string; many: string },
+): string {
+  if (grounds === 0) return `${words.none} à ${reach} cases`;
+  const label = grounds > 1 ? `${grounds} ${words.many}` : words.one;
   return `${label} à portée · ${units} nourriture`;
 }
 

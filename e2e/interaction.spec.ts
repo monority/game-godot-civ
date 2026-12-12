@@ -30,10 +30,14 @@ test.describe("NOVA interaction flows", () => {
     expect(quarry.planks).toBe(0); // a quarry is felled timber, not sawn timber
     expect(quarry.money).toBe(money); // placement never bills money (D3)
 
-    // selecting announces the guidance; a successful placement confirms and deselects
-    const farm = page.locator("button[data-build-type='farm']");
-    await farm.click();
-    await expect(page.locator(".nova-status")).toHaveText("Placement : Ferme — clique une case libre");
+    // selecting announces the guidance; a successful placement confirms and deselects.
+    // Step182 : la ferme est un bâtiment de l'âge 2 ; le poste de nourriture de
+    // l'âge 1 est la hutte de cueillette (2 bois).
+    const post = page.locator("button[data-build-type='gatheringHut']");
+    await post.click();
+    await expect(page.locator(".nova-status")).toHaveText(
+      "Placement : Hutte de cueillette — clique une case libre",
+    );
     const stock = () =>
       page.evaluate(() => ({
         money: window.__nova!.getState().resources.money,
@@ -42,27 +46,31 @@ test.describe("NOVA interaction flows", () => {
       }));
     const before = await stock();
     await page.locator("#app canvas").click({ position: { x: 680, y: 160 } });
-    await expect(page.locator(".nova-status")).toHaveText("Posé : Ferme.");
-    await expect(farm).not.toHaveAttribute("data-selected", "true");
+    await expect(page.locator(".nova-status")).toHaveText("Posé : Hutte de cueillette.");
+    await expect(post).not.toHaveAttribute("data-selected", "true");
     const placed = await stock();
-    expect(placed.wood).toBe(before.wood - 3); // three timber per farm
+    expect(placed.wood).toBe(before.wood - 2); // two timber per hunting hut
     expect(placed.planks).toBe(before.planks);
     expect(placed.money).toBe(before.money);
 
     // an invalid cell states the reason and keeps the selection armed
-    await farm.click();
+    await post.click();
     await page.locator("#app canvas").click({ position: { x: 680, y: 160 } });
     await expect(page.locator(".nova-status")).toContainText("Placement impossible — cette case est déjà prise.");
-    await expect(farm).toHaveAttribute("data-selected", "true");
+    await expect(post).toHaveAttribute("data-selected", "true");
 
     // Before any click, the cursor states the price and — on this occupied
     // cell — the reason: hovering is enough to learn both (Step164).
     await page.locator("#app canvas").hover({ position: { x: 680, y: 160 } });
     const tooltip = page.locator(".nova-tooltip");
     await expect(tooltip).toBeVisible();
-    await expect(tooltip).toHaveText("Ferme · 3 bois — cette case est déjà prise");
+    // La hutte lit aussi son terrain : cette case n'a aucun ground à deux cases,
+    // et le curseur le dit en même temps que le prix et l'occupation.
+    await expect(tooltip).toHaveText(
+      "Hutte de cueillette · 2 bois — cette case est déjà prise · aucun terrain à 2 cases",
+    );
     await page.locator("#app canvas").hover({ position: { x: 760, y: 160 } });
-    await expect(tooltip).toHaveText("Ferme · 3 bois");
+    await expect(tooltip).toHaveText("Hutte de cueillette · 2 bois · aucun terrain à 2 cases");
   });
 
   test("inspect → remove restores the cell and the stats; mothball → reactivate balances", async ({
@@ -71,10 +79,12 @@ test.describe("NOVA interaction flows", () => {
     await page.goto("/?view=full"); // this test drives the cockpit surface
     await pause(page);
     // Age 1 has no books to read: maintenance only exists from Age 2, so the
-    // "stats" this journey follows are the colony's LABOUR. A farm is a post,
-    // and a post counts only while it works — that is what removal and
-    // mothball take away and give back. Re-pinned 2026-12-04 (Step153): the old
-    // observable was maintenancePerTick, always 0 in a moneyless age.
+    // "stats" this journey follows are the colony's LABOUR. A post counts only
+    // while it works — that is what removal and mothball take away and give
+    // back. Re-pinned 2026-12-04 (Step153): the old observable was
+    // maintenancePerTick, always 0 in a moneyless age. Re-pinned 2026-12-11
+    // (Step182): the food post of Age 1 is the gathering HUT (the farm is an
+    // Age-2 building), and its own stat is `workingGatheringHuts`.
     await page.evaluate(() => {
       const s = window.__nova!.getState();
       s.resources.wood = 40; // four farms' worth; the ticks stay paused
@@ -88,30 +98,41 @@ test.describe("NOVA interaction flows", () => {
       if (well) window.__nova!.command({ kind: "removeBuilding", id: well.id });
     });
     const base = await page.evaluate(() => ({
-      working: window.__nova!.stats().workingFarms,
+      working: window.__nova!.stats().workingGatheringHuts,
       wood: window.__nova!.getState().resources.wood,
     }));
-    const farms = () =>
+    const posts = () =>
       page.evaluate(
         () =>
-          Object.values(window.__nova!.getState().buildings).filter((b) => b.type === "farm")
-            .length,
+          Object.values(window.__nova!.getState().buildings).filter(
+            (b) => b.type === "gatheringHut",
+          ).length,
       );
-    const working = () => page.evaluate(() => window.__nova!.stats().workingFarms);
+    const working = () => page.evaluate(() => window.__nova!.stats().workingGatheringHuts);
+    // The opening ships five huts of its own, so "the hut this test placed" is
+    // the one whose id was not in the state before the click.
+    const knownHuts = () =>
+      page.evaluate(() =>
+        Object.values(window.__nova!.getState().buildings)
+          .filter((b) => b.type === "gatheringHut")
+          .map((b) => b.id),
+      );
     // Staffing requires road access, and the click position is not a promised
-    // road cell: lay a real road on a free neighbour of the farm, the same law
-    // the campaign follows.
-    const connectFarm = () =>
-      page.evaluate(() => {
+    // road cell: lay a real road on a free neighbour of the new post, the same
+    // law the campaign follows.
+    const connectPost = (known: string[]) =>
+      page.evaluate((knownIds: string[]) => {
         const s = window.__nova!.getState();
-        const farm = Object.values(s.buildings).find((b) => b.type === "farm");
-        if (!farm) throw new Error("farm missing");
+        const hut = Object.values(s.buildings).find(
+          (b) => b.type === "gatheringHut" && !knownIds.includes(b.id),
+        );
+        if (!hut) throw new Error("hut missing");
         const roads = Object.values(s.roads).flatMap((r) => r.cells);
         const free = [
-          { x: farm.x + 1, y: farm.y },
-          { x: farm.x - 1, y: farm.y },
-          { x: farm.x, y: farm.y + 1 },
-          { x: farm.x, y: farm.y - 1 },
+          { x: hut.x + 1, y: hut.y },
+          { x: hut.x - 1, y: hut.y },
+          { x: hut.x, y: hut.y + 1 },
+          { x: hut.x, y: hut.y - 1 },
         ].find((c) => {
           const key = `${c.x},${c.y}`;
           if (c.x < 0 || c.y < 0 || c.x >= s.world.width || c.y >= s.world.height) return false;
@@ -124,13 +145,14 @@ test.describe("NOVA interaction flows", () => {
           cells: [`${free.x},${free.y}`],
         });
         if (!result.ok) throw new Error("road refused: " + result.reason);
-      });
+      }, known);
 
-    // place and mature a farm so it really works a hand
-    await page.locator("button[data-build-type='farm']").click();
+    // place and mature a food post so it really works a hand
+    const beforePlace = await knownHuts();
+    await page.locator("button[data-build-type='gatheringHut']").click();
     await page.locator("#app canvas").click({ position: { x: 600, y: 160 } });
-    const farmsBefore = await farms();
-    await connectFarm();
+    const postsBefore = await posts();
+    await connectPost(beforePlace);
     await page.getByRole("button", { name: "8x", exact: true }).click();
     await expect.poll(working, { timeout: 15_000 }).toBe(base.working + 1);
     await pause(page);
@@ -153,26 +175,27 @@ test.describe("NOVA interaction flows", () => {
     const removed = await page.evaluate(() => ({
       money: window.__nova!.getState().resources.money,
       wood: window.__nova!.getState().resources.wood,
-      working: window.__nova!.stats().workingFarms,
+      working: window.__nova!.stats().workingGatheringHuts,
     }));
-    expect(await farms()).toBe(farmsBefore - 1);
+    expect(await posts()).toBe(postsBefore - 1);
     expect(removed.money).toBe(spent.money); // no refund
     expect(removed.wood).toBe(spent.wood); // the timber is gone for good
     expect(removed.working).toBe(base.working); // relief at the next calculation
 
     // the cell is reusable: same spot, same price
-    await page.locator("button[data-build-type='farm']").click();
+    const beforeAgain = await knownHuts();
+    await page.locator("button[data-build-type='gatheringHut']").click();
     await page.locator("#app canvas").click({ position: { x: 600, y: 160 } });
     const again = await page.evaluate(() => ({
       money: window.__nova!.getState().resources.money,
       wood: window.__nova!.getState().resources.wood,
     }));
-    expect(await farms()).toBe(farmsBefore);
-    expect(again.money).toBe(spent.money); // same spot, same price: three wood
-    expect(again.wood).toBe(spent.wood - 3);
+    expect(await posts()).toBe(postsBefore);
+    expect(again.money).toBe(spent.money); // same spot, same price: two wood
+    expect(again.wood).toBe(spent.wood - 2);
 
-    // mothball the matured farm: the hand is freed; reactivate restores the post
-    await connectFarm();
+    // mothball the matured post: the hand is freed; reactivate restores it
+    await connectPost(beforeAgain);
     await page.getByRole("button", { name: "8x", exact: true }).click();
     await expect.poll(working, { timeout: 15_000 }).toBe(base.working + 1);
     await pause(page);
@@ -181,13 +204,13 @@ test.describe("NOVA interaction flows", () => {
     await expect(mothball).toBeVisible();
     await mothball.click();
     const off = await page.evaluate(() => ({
-      working: window.__nova!.stats().workingFarms,
+      working: window.__nova!.stats().workingGatheringHuts,
       active: Object.values(window.__nova!.getState().buildings).filter(
-        (b) => b.type === "farm" && b.active,
+        (b) => b.type === "gatheringHut" && b.active,
       ).length,
     }));
     expect(off.working).toBe(base.working); // relief at the next calculation
-    expect(off.active).toBe(farmsBefore - 1);
+    expect(off.active).toBe(postsBefore - 1);
 
     await expect(page.locator("button[data-action='reactivate-building']")).toBeVisible();
     await page.locator("button[data-action='reactivate-building']").click();
@@ -198,10 +221,10 @@ test.describe("NOVA interaction flows", () => {
       await page.evaluate(
         () =>
           Object.values(window.__nova!.getState().buildings).filter(
-            (b) => b.type === "farm" && b.active,
+            (b) => b.type === "gatheringHut" && b.active,
           ).length,
       ),
-    ).toBe(farmsBefore);
+    ).toBe(postsBefore);
     const tickBefore = await page.evaluate(() => window.__nova!.getState().tick);
     await page.getByRole("button", { name: "1x", exact: true }).click();
     await expect
@@ -280,7 +303,8 @@ test.describe("NOVA interaction flows", () => {
         }
       }
       if (!center) return;
-      for (const type of ["well", "farm"] as const) {
+      // Step182 : le poste de nourriture de l'âge 1 est la hutte de cueillette.
+      for (const type of ["well", "gatheringHut"] as const) {
         for (const [dx, dy] of [
           [1, 1],
           [-1, 1],
@@ -375,8 +399,9 @@ test.describe("NOVA interaction flows", () => {
   test("save/load round-trip, overlay coherence, and preference persistence", async ({ page }) => {
     await page.goto("/?view=full"); // this test drives the cockpit surface
     await pause(page);
-    // Age 1 pays in timber: a residence and a farm are 3 wood each, and money
-    // is not billed (there is none before Age 2).
+    // Age 1 pays in timber: a residence is 3 wood and the age's food post (the
+    // gathering hut, Step182) is 2, and money is not billed (there is none
+    // before Age 2).
     await page.evaluate(() => {
       window.__nova!.getState().resources.wood = 30;
     });
@@ -394,14 +419,14 @@ test.describe("NOVA interaction flows", () => {
         residences: Object.values(s.buildings).filter((b) => b.type === "residence").length,
       };
     });
-    await page.locator("button[data-build-type='farm']").click();
+    await page.locator("button[data-build-type='gatheringHut']").click();
     await page.locator("#app canvas").click({ position: { x: 680, y: 160 } });
     const afterPlacement = await page.evaluate(() => {
       const s = window.__nova!.getState();
       return { money: s.resources.money, wood: s.resources.wood };
     });
     expect(afterPlacement.money).toBe(saved.money); // D3: no money cost
-    expect(afterPlacement.wood).toBe(saved.wood - 3); // three timber for the farm
+    expect(afterPlacement.wood).toBe(saved.wood - 2); // two timber for the hut
 
     await page.locator("button[data-action='load']").click();
     await expect(page.locator(".nova-status")).toHaveText("Colonie chargée.");

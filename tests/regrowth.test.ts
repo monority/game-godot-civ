@@ -46,7 +46,13 @@ function neighborSpot(state: GameState, x: number, y: number): { x: number; y: n
  */
 function placeParkNextTo(state: GameState, x: number, y: number): string {
   const spot = neighborSpot(state, x, y);
+  // Le parc est un bâtiment de l'âge 2 (2026-12-11) et s'y paie en planches :
+  // le fixture le pose à l'âge qui l'autorise, puis rend l'âge du cas mesuré.
+  const age = state.age;
+  state.age = 2;
+  state.resources.planks = Math.max(state.resources.planks, 4);
   mustOk(applyCommand(state, { kind: "placeBuilding", type: "park", x: spot.x, y: spot.y }));
+  state.age = age;
   stepTicks(state, 2); // operational
   const placed = Object.values(state.buildings).find((b) => b.x === spot.x && b.y === spot.y);
   if (!placed) throw new Error("park missing after placement");

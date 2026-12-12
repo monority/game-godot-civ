@@ -43,6 +43,19 @@ export function techEffectLine(effect: TechEffect): string {
 }
 
 /**
+ * La progression du projet en cours (2026-12-11) : le prix est déjà payé, la
+ * ligne dit où en est l'ouvrage — c'est le SEUL coût qui reste à voir.
+ */
+export function techProgressLine(progress: number, ticks: number): string {
+  return `Recherche en cours · ${String(progress)}/${String(ticks)} ticks`;
+}
+
+/** L'infobulle des autres technos tant qu'un projet tourne. */
+export function techBusyTitle(): string {
+  return "Une recherche est déjà en cours : celle-ci attend son tour.";
+}
+
+/**
  * « Requiert : Rotation des cultures » (2026-12-11). Affiché seulement quand le
  * prérequis MANQUE : une fois acquis, la ligne disparaît au lieu de rester en
  * gris sur chaque techno. Le nom vient du catalogue, jamais recopié.

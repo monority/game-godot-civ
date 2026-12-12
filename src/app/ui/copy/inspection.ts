@@ -1,4 +1,5 @@
 import { BUILDING_DEFINITIONS, type BuildingType } from "@/content/buildings.js";
+import type { FoodGroundKind } from "@/content/gathering.js";
 
 /**
  * What a cell says when pointed at or inspected (Step163, out of
@@ -12,6 +13,22 @@ export function hoverBuildingLine(type: string, flags: string[]): string {
 
 export function stoneDepositLine(remaining: number): string {
   return `Gisement de pierre · ${remaining}`;
+}
+
+/**
+ * Un terrain de nourriture, et ce qu'il a de particulier (Step183). Le gibier
+ * et la cueillette se ressemblent sur la carte mais ne se valent pas : l'un
+ * repousse, l'autre non, et un chasseur ne mange pas les baies. Le survol le
+ * dit, au lieu de laisser le joueur placer un camp sur un coin de cueillette.
+ */
+export function foodGroundHoverLine(
+  remaining: number,
+  capacity: number,
+  kind: FoodGroundKind,
+): string {
+  const name = kind === "game" ? "Gibier" : "Terrain de cueillette";
+  const fate = kind === "game" ? "ne revient pas" : "repousse";
+  return `${name} · ${remaining}/${capacity} · ${fate}`;
 }
 
 export function roadHoverLine(): string {

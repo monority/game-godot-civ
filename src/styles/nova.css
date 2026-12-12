@@ -449,6 +449,21 @@ body {
   line-height: 1.3;
 }
 
+/* Le projet en cours (2026-12-11) : la ligne qui remplace le prérequis. La
+   couleur dit que l'ouvrage avance, pas qu'il manque quelque chose. */
+.nova-tech-progress {
+  margin-top: 1px;
+  color: var(--nova-info);
+  font-size: 10px;
+  line-height: 1.3;
+}
+
+/* Tant qu'un projet tourne, les autres technos attendent leur tour : le prix
+   reste lisible, la ligne s'éteint. */
+.nova-research[data-researching="true"] .nova-costs {
+  color: var(--nova-info);
+}
+
 /* La techno préalable manquante : ambre, la couleur des choses à débloquer,
    et une ligne seulement — le nom du prérequis, pas un paragraphe. */
 .nova-tech-requires {
@@ -575,11 +590,21 @@ body {
    tronquer un nom. */
 /* `.nova-row` a déjà posé un flex ; c'est la grille qui doit gagner, sinon
    les dix cartes se serrent sur une rangée et passent sous les outils. */
+/* SEPT cartes dans la première section depuis le camp de chasseurs (Step183).
+   À 132 px de large il n'en tient que six dans les 900 px de la palette : la
+   septième passait à la ligne et la palette recouvrait la rangée des calques de
+   47 px (mesuré). À 124 px, sept colonnes tiennent (7 × 124 + 6 × 5 = 898) ;
+   les noms passent à deux lignes, donc l'écart vertical de la grille descend à
+   3 px et le rembourrage des cartes à 3 px pour que les deux sections gardent
+   la hauteur de la barre. Mesure à 1280 × 720 : palette bas à 665 pour des
+   calques à 666, aucune carte rognée, outils inchangés (316 px, `pause`
+   cliquable — une colonne plus étroite faisait passer ses boutons sous les
+   calques). */
 .nova-build .nova-palette {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
   align-content: start;
-  gap: 5px;
+  gap: 3px 5px;
 }
 
 /* Deux sections nommées (2026-12-11) : « Habitat & survie » puis « Production
@@ -602,7 +627,9 @@ body {
 
 .nova-build .nova-card {
   min-height: 42px;
-  padding: 4px 8px;
+  /* 3 px et non 4 (Step183) : la septième carte de la première section tient
+     dans la barre à ce prix, et un nom sur deux lignes reste entier. */
+  padding: 3px 8px;
 }
 
 /* Deux noms du catalogue tiennent sur deux lignes à cette largeur (« Hutte de
@@ -790,6 +817,12 @@ body {
 
 .nova-glyph[data-building-icon="gatheringHut"] {
   --nova-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 2.6c3.7 0 6.2 2.5 6.2 5.8V10H3.8V8.4c0-3.3 2.5-5.8 6.2-5.8zM4.4 11h11.2l-1.3 5.4H5.7zM8 12.2V16h4v-3.8z' fill-rule='evenodd'/%3E%3C/svg%3E");
+}
+
+/* Le camp de chasseurs (Step183) : un crâne à ramures, pour ne pas le
+   confondre avec la hutte de cueillette à côté de laquelle il se range. */
+.nova-glyph[data-building-icon="huntingCamp"] {
+  --nova-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4.6 2.2 7 6.4 5.2 7.4 2.6 3.2zM15.4 2.2 13 6.4l1.8 1 2.6-4.2zM10 6.2c2.4 0 4.2 1.8 4.2 4.2 0 2.6-1.4 4-2.4 4.6v2.8H8.2v-2.8c-1-.6-2.4-2-2.4-4.6C5.8 8 7.6 6.2 10 6.2z'/%3E%3C/svg%3E");
 }
 
 .nova-glyph[data-building-icon="farm"] {

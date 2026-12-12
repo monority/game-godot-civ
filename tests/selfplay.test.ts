@@ -7,19 +7,20 @@ import { parseSave, serialize } from "@/application/persistence/save.js";
 import { waterServed } from "@/domain/water/water.js";
 import { waterProductionPerTick } from "@/domain/production/production.js";
 import { WATER_PRESSURE_GRAVE_THRESHOLD } from "@/domain/water/water.js";
-import { mustOk } from "./helpers.js";
+import { mustOk, researchNow } from "./helpers.js";
 import { housingOf } from "@/domain/building/residence.js";
 import {
   ADAPTIVE_TUNING,
   BENCH_MAPS,
   BEST_MEASURED_TUNING,
   BUILD_ORDERS,
+  CONTENTION_CONFIG,
   LAYERED_TUNING,
+  SELFPLAY_MAP,
   layeredOrder,
   playGame,
   SELFPLAY_CONFIG,
   SELFPLAY_TICK_BUDGET,
-  SHIPPED_BENCH_CONFIG,
   SHIPPED_TUNING,
   urgencyOrder,
   type GovernorTuning,
@@ -143,7 +144,21 @@ describe("self-play verifier", () => {
     // dispose de moins de bois au moment où elle paie les planches ; la même
     // fenêtre finit à 345 bouches au lieu de 350. Le fait mesuré ne change
     // pas : chaque bouche est servie, aucune ne meurt de soif.
-    expect(state.population).toBe(345);
+    // 2026-12-11 (Step182) : cinq bouches de moins (340) — la carrière prend
+    // une main ET la pierre du camp, donc la chaîne du bois démarre un cran
+    // plus bas. Le fait mesuré ne change pas : chaque bouche est servie.
+    // 2026-12-11 (Step183) : cinq bouches de moins encore (335) — la rotation
+    // des cultures est passée à l'âge 2 (propriétaire), donc le +1 nourriture
+    // par ferme arrive plus tard et la ligne avance un cran de moins dans la
+    // même fenêtre. Le fait mesuré ne change pas : chaque bouche est servie.
+    // 2026-12-12 : le banc joue enfin la CARTE LIVRÉE (24×24, gisements et
+    // terrains de nourriture importés de `content/world.ts`, gibier compris)
+    // au lieu d'une carte 16×16 qui recopiait des gisements hors plateau et ne
+    // portait aucun `kind: "game"`. Cette ligne, nourrie par la cueillette,
+    // monte donc bien plus haut dans la même fenêtre : 630 bouches au lieu de
+    // 335. Le fait mesuré ne change pas — chaque bouche est servie, aucune ne
+    // meurt de soif.
+    expect(state.population).toBe(630);
     expect(waterServed(state.resources.water, production, state.population)).toBe(state.population);
     expect(state.waterPressure).toBeLessThan(WATER_PRESSURE_GRAVE_THRESHOLD);
   }, 240000);
@@ -163,7 +178,7 @@ describe("self-play verifier", () => {
     for (const techId of ["irrigation", "deepMining"]) {
       if (state.researchedTechs.includes(techId)) continue;
       for (let i = 0; i < 400 && state.resources.money < 160; i++) stepTicks(state, 1);
-      mustOk(applyCommand(state, { kind: "researchTech", techId }));
+      researchNow(state, techId);
     }
     const age2 = evaluateMilestones(state, 2);
     // `every` is vacuously true on an empty list: pin the Age-2 rows
@@ -230,12 +245,20 @@ describe("self-play verifier", () => {
     // once a growing colony's cistern drops back to `water < pop` (measured: at
     // 1 200-1 800 ticks both players still mark 0.804, the shipped band waking
     // the workshops because the stock is comfortable). Tools need Age 3.
+    // 2026-12-12 : cette comparaison de postures se joue sur la carte de
+    // CONTENTION, pas sur le plateau livré. Mesuré le jour du basculement : sur
+    // la carte du jeu, la porte de l'âge 2 s'ouvre au tick 30 et 2 400 ticks
+    // mènent à 120 habitants toutes lignes au plafond — les deux postures
+    // marquent alors 0.630 EXACTEMENT, donc ce garde ne mesurerait plus rien.
+    // Le banc joue désormais le vrai jeu par défaut ; une comparaison de
+    // postures a besoin d'un plateau où quelque chose manque.
     const mark = (tuning: typeof SHIPPED_TUNING) =>
       scoreGame(
         playGame({
           stopEarly: false,
           housingCap: 24,
           growthCap: 24,
+          config: SELFPLAY_MAP,
           tickBudget: 2400,
           tuning,
         }).markState,
@@ -308,8 +331,19 @@ describe("self-play verifier", () => {
     expect(managed.total).toBeGreaterThan(shipped.total);
     expect(row(managed, "tools")).toBe(0);
     expect(row(shipped, "tools")).toBe(0);
-    expect(row(managed, "drink")).toBeCloseTo(3.72, 2);
-    expect(row(shipped, "drink")).toBeCloseTo(1.3, 2);
+    // 2026-12-11 (Step182) : le camp se paie en pierre et la carrière en bois,
+    // donc les deux postures traversent le même goulot au début (une carrière,
+    // un camp) et la réserve d'eau se lit sur une ligne plus courte — le réveil
+    // paie 2.05 ticks et le joueur livré 1.84 (contre 3.72 et 1.30).
+    // 2026-12-11 (Step183) : la cueillette nourrit toute la ligne, donc les
+    // deux joueurs marchent bien plus haut (0.630 contre 0.575) et l'eau se
+    // répartit autrement — réveil 4.22 ticks, joueur livré 1.09.
+    // 2026-12-11 (Step183) : 4.125 au lieu de 4.22 — même cause que Step084,
+    // la rotation des cultures arrive à l'âge 2.
+    expect(row(managed, "drink")).toBeCloseTo(4.125, 2);
+    // 2026-12-11 (rotation des cultures à l'âge 2) : le joueur livré paie
+    // désormais 1.633 tick au lieu de 1.09 sur cette ligne plus longue.
+    expect(row(shipped, "drink")).toBeCloseTo(1.633, 2);
   }, 240000);
 
   it("ranks the colony-first build order against the shipped one (Step108, re-read Step154)", () => {
@@ -326,11 +360,15 @@ describe("self-play verifier", () => {
     // industry. The other two orders are permutations of the same five groups,
     // which is the invariant the second assertion pins — an "order" that
     // quietly dropped a group would be a different player.
+    // 2026-12-12 : même raison que le garde Step107 — un ordre de construction
+    // ne se compare que là où la construction coûte quelque chose. Sur le
+    // plateau livré, les deux ordres marquent 0.630 et la garde serait vide.
     const play = (ordering: GovernorTuning["ordering"]) =>
       playGame({
         stopEarly: false,
         housingCap: 24,
         growthCap: 24,
+        config: SELFPLAY_MAP,
         tickBudget: 2400,
         tuning: { ...SHIPPED_TUNING, advance: "opportunist", ordering },
       }).markState;
@@ -444,7 +482,7 @@ describe("self-play verifier", () => {
     for (const techId of ["irrigation", "deepMining"]) {
       if (state.researchedTechs.includes(techId)) continue;
       for (let i = 0; i < 400 && state.resources.money < 160; i++) stepTicks(state, 1);
-      mustOk(applyCommand(state, { kind: "researchTech", techId }));
+      researchNow(state, techId);
     }
     mustOk(applyCommand(state, { kind: "advanceAge" }));
     expect(state.age).toBe(3);
@@ -456,8 +494,13 @@ describe("self-play verifier", () => {
 
     const moneyBefore = state.resources.money;
     const farmFoodBefore = techLevel(state, "farmFood");
+    // 2026-12-11 : le prix est payé au démarrage, l'effet arrive à la livraison.
     mustOk(applyCommand(state, { kind: "researchTech", techId: "winterWheat" }));
     expect(moneyBefore - state.resources.money).toBe(1200);
+    for (let i = 0; i < 100 && !state.researchedTechs.includes("winterWheat"); i++) {
+      stepTicks(state, 1);
+    }
+    expect(state.researchedTechs).toContain("winterWheat");
     expect(techLevel(state, "farmFood")).toBe(farmFoodBefore + 1);
 
     // Cobbled Roads is the same kind of purchase, one age gate closer in cost.
@@ -493,7 +536,7 @@ describe("self-play verifier", () => {
         stopEarly: false,
         housingCap: 24,
         growthCap: 24,
-        config: SHIPPED_BENCH_CONFIG,
+        config: CONTENTION_CONFIG,
         tickBudget: 2400,
         tuning,
       }).markState;
@@ -513,6 +556,17 @@ describe("self-play verifier", () => {
     // automne le bois que la posture enseignée convertissait ; le joueur livré,
     // qui ne réveille pas la chaîne, n'en paie pas le prix. La garde dit la
     // comparaison mesurée, elle ne promet plus un gain.
+    // 2026-12-11 (Step182) : les deux postures font jeu égal sur cette fenêtre
+    // (0.620 des deux côtés, pop 120, âge 2). Cause mesurée : la chaîne du bois
+    // est désormais la même pour tous — une carrière, un camp, puis les autres
+    // chantiers — donc l'ordre des cinq groupes ne départage plus la première
+    // moitié de la partie. La garde dit la mesure, comme Step167-ter.
+    // 2026-12-11 (Step183) : l'égalité retombe au profit du joueur livré
+    // (0.63 contre 0.62) — la rotation des cultures passée à l'âge 2 prive les
+    // deux postures du +1 par ferme plus longtemps, et l'enseignement, qui paie
+    // ses fermes plus tôt, en perd un peu plus. La garde pin la comparaison
+    // mesurée, pas un gain qui n'existe plus.
+    expect(shipped.total).toBe(0.63);
     expect(taught.total).toBeLessThan(shipped.total);
     // 2026-12-05 : plus personne n'atteint le dernier étage dans cette fenêtre.
     // Le joueur enseigné gagne toujours (0.547 contre 0.493) et prend l'âge 3,
@@ -616,9 +670,22 @@ describe("self-play verifier", () => {
     // tient plus : le bois qui restait dans la pile commune passe désormais par
     // les coffres, ce que l'ordre adaptatif paie mieux que l'ordre écrit.
     // Les deux variantes se lisent à ÉGALITÉ EXACTE : la garde pin l'égalité.
-    expect(scores.mirror!.adaptive).toBe(scores.mirror!.written);
+    // 2026-12-11 (Step182) : la lecture cède ses deux variantes (0.583 contre
+    // 0.620) et fait jeu égal sur `base` (0.620). Cause mesurée : le hissage de
+    // la chaîne (carrière puis camp) passe devant les cinq groupes tant qu'aucun
+    // camp ne coupe, donc la lecture n'a plus de trou à combler avant lui ;
+    // ensuite la chaîne de pierre est la même pour tous.
+    // 2026-12-11 (Step183) : l'égalité de `base` se rompt du même côté que les
+    // deux variantes (0.593 contre 0.62) — la rotation des cultures à l'âge 2
+    // retire à la lecture le gain qu'elle tirait du +1 par ferme plus tôt. Les
+    // trois plateaux disent maintenant la même chose : l'ordre écrit garde
+    // l'avance, et la garde le pin.
+    expect(scores.base!.adaptive).toBeLessThan(scores.base!.written);
+    expect(scores.mirror!.adaptive).toBeLessThan(scores.mirror!.written);
+    // 2026-12-11 (rotation des cultures à l'âge 2) : `far` revient à l'égalité
+    // exacte (0.620 des deux côtés) — le plateau n'a plus de trou que la
+    // lecture puisse combler avant la chaîne de pierre. La garde pin l'égalité.
     expect(scores.far!.adaptive).toBe(scores.far!.written);
-    expect(scores.base!.adaptive).toBeGreaterThan(scores.base!.written);
     // Mesuré le 2026-12-05 : la moyenne bascule avec `base` (écrit 0.719,
     // lecture 0.622), parce que la lecture paie les fermes de la porte avant le
     // reste et perd la chaîne sur le plateau où tout tient. La garde pin ce que
@@ -628,7 +695,9 @@ describe("self-play verifier", () => {
     // (0.629 contre 0.616) puisque les deux variantes basculaient.
     // 2026-12-10 (Step176) : elle y reste et plus franchement — 0.620 contre
     // 0.601 — parce que les trois plateaux se lisent au même plafond.
-    expect(adaptiveMean).toBeGreaterThan(writtenMean);
+    // 2026-12-11 (Step182) : la moyenne passe du côté de l'ordre écrit
+    // (0.595 contre 0.620) pour la cause ci-dessus. Mesure, pas souhait.
+    expect(adaptiveMean).toBeLessThan(writtenMean);
     console.log(
       `mean over the three boards: adaptive ${adaptiveMean.toFixed(3)} against written ${writtenMean.toFixed(3)}`,
     );
@@ -642,7 +711,14 @@ describe("self-play verifier", () => {
     expect(urgencyOrder(probe)[0]).toBe("farm");
     probe.resources.food = 500;
     probe.resources.water = 0;
-    expect(urgencyOrder(probe)[0]).toBe("well");
+    // 2026-12-11 (Step182) : la ligne atteint l'âge 2 SANS une seule ferme (les
+    // huttes l'ont nourrie), donc le déficit `farm` compte ses postes comme
+    // absents et fait jeu égal avec le puits dans le classement par déficit ;
+    // l'égalité revient à l'ordre livré (`farm` avant `well`). Le fait que la
+    // garde défend — une citerne vide passe devant un grenier plein — se lit
+    // sur l'ordre à étages, qui porte le plancher de la loi (moins d'un tick
+    // d'eau = rouge, avant tout le reste).
+    expect(layeredOrder(probe)[0]).toBe("well");
   }, 240000);
 
   it("orders its build the way the references do (Step115 guard)", () => {
@@ -747,7 +823,12 @@ describe("self-play verifier", () => {
     // contre 0.561. Mettre les moyens avant les lits paie de nouveau : les
     // besoins ne tuant plus, l'ordre qui paie la chaîne d'abord ne perd plus
     // sa population en route.
-    expect(scores.base!.layered).toBeGreaterThan(scores.base!.flat);
+    // 2026-12-11 (Step183, cueillette qui repousse) : la hiérarchie reprend
+    // les variantes franchement (mirror 0.535 → 0.630, far 0.573 → 0.620) et
+    // fait jeu égal sur `base` (0.630 des deux côtés). Elle reste meilleure en
+    // moyenne (0.627 contre 0.579) : la garde pin l'égalité du plateau, pas un
+    // gain qui n'est plus mesuré.
+    expect(scores.base!.layered).toBe(scores.base!.flat);
     expect(layeredMean).toBeGreaterThan(flatMean);
 
     // The hierarchy itself, on a state the governor actually produces: the
@@ -862,14 +943,37 @@ describe("self-play verifier", () => {
     // a du bois à rentrer, et les coffres retiennent ce bois jusqu'au froid.
     // Les trois bandes se décalent d'autant : réveil 835 ticks, repos des puits
     // 31, pollution 141. La règle est la même ; ses dates sont re-mesurées.
-    expect(marks).toEqual({ workshopWake: 835, wellRest: 31, parkWake: 141 });
+    // 2026-12-11 (Step182) : la chaîne de pierre décale les trois bandes de
+    // quelques ticks sans changer la posture (les quatre ateliers restent
+    // ouverts au plafond) — réveil 840, repos des puits 27, pollution 157.
+    // 2026-12-11 (Step183) : la cueillette nourrit désormais la ligne jusqu'au
+    // bout, donc la nourriture ne borne plus la population et les bandes se
+    // décalent encore — réveil 824, repos des puits 33, pollution 162.
+    // 2026-12-11 (même jour) : la rotation des cultures passe à l'âge 2, la
+    // ferme rapporte 1 de moins jusqu'à l'âge 2, et les trois bandes se
+    // décalent d'un cran — réveil 834, repos des puits 32, pollution 148.
+    // 2026-12-12 (carte livrée) : mêmes règles, autre plateau — la cueillette
+    // et le gibier de la vraie carte nourrissent la ligne jusqu'à 630 bouches,
+    // donc les puits se reposent beaucoup plus souvent (70 au lieu de 32) et
+    // la bande de pollution court plus longtemps (211 ticks au lieu de 148).
+    expect(marks).toEqual({ workshopWake: 827, wellRest: 70, parkWake: 211 });
     // 2026-12-10 (Step175) : mêmes bandes, datées sur la nouvelle ligne — le
     // réveil tient jusqu'au dernier tick mesuré, les puits se reposent à t582
     // et la pollution court jusqu'à t1490.
     // 2026-12-10 (Step176) : mêmes bandes, re-datées sur la ligne des coffres —
     // le réveil tient jusqu'à t1477, les puits se reposent une dernière fois à
     // t1475 et la pollution court jusqu'à t1462.
-    expect(last).toEqual({ workshopWake: 1477, wellRest: 1475, parkWake: 1462 });
+    // 2026-12-11 (Step182) : la pollution court jusqu'à t1473 ; les deux autres
+    // bandes gardent leur date et la posture ne change pas.
+    // 2026-12-11 (Step183) : le réveil tient jusqu'au plafond (t1500), les
+    // puits se reposent une dernière fois à t1370 et la pollution court jusqu'à
+    // t1476.
+    // 2026-12-11 (rotation des cultures à l'âge 2) : les puits se reposent une
+    // dernière fois à t1432 et la pollution court jusqu'à t1482.
+    // 2026-12-12 (carte livrée) : les trois bandes vivent jusqu'au bout de la
+    // fenêtre sur ce plateau — réveil et pollution tiennent jusqu'au t1500, le
+    // repos des puits se déclenche une dernière fois à t1480.
+    expect(last).toEqual({ workshopWake: 1500, wellRest: 1480, parkWake: 1500 });
     // The posture those bands produce. Step085 measured "industry asleep long
     // before the cap" (0 of 4 workshops awake): without a wood-funded call, the
     // tail class ate the last worker and the shops never paid for themselves.
@@ -918,8 +1022,12 @@ describe("self-play verifier", () => {
     // 345 bouches ici), et la règle « un camp par dix bouches » de l'ouverture
     // `village` casse la nourriture (0 au plafond). Le choix de posture reste
     // ouvert côté équilibrage ; la garde pin la mesure du jour.
+    // 2026-12-11 (Step183, cueillette qui repousse) : la ligne est nourrie de
+    // bout en bout, donc la chaîne du bois n'est plus coupée par la famine et
+    // les quatre ateliers sont ÉVEILLÉS au plafond (4 sur 4) — l'état que
+    // Step175 mesurait, retrouvé par la nourriture plutôt que par le feu.
     const workshops = Object.values(state.buildings).filter((b) => b.type === "workshop");
     expect(workshops).toHaveLength(4);
-    expect(workshops.filter((b) => b.active)).toHaveLength(0);
+    expect(workshops.filter((b) => b.active)).toHaveLength(4);
   }, 120000);
 });

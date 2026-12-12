@@ -36,11 +36,16 @@ function settlement(houses: number, parks = 0): GameState {
   // The stocked fixture ships a full D2 colony; the population is set by each
   // case, so the two ticks that finish the houses cannot starve anyone.
   state.population = 0;
+  // Le parc est un bâtiment de l'âge 2 (2026-12-11) : le fixture le pose à
+  // l'âge qui l'autorise, avec ses planches, puis rend l'âge au cas mesuré.
+  state.resources.planks = Math.max(state.resources.planks, parks * 4);
   for (let i = 0; i < houses + parks; i++) {
     const spot = freeCell(state);
     const type = i < houses ? "residence" : "park";
+    state.age = type === "park" ? 2 : 1;
     mustOk(applyCommand(state, { kind: "placeBuilding", type, x: spot.x, y: spot.y }));
   }
+  state.age = 1;
   stepSimulation(state);
   stepSimulation(state);
   return state;

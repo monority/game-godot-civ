@@ -17,6 +17,7 @@ const BUILDING_GROUP: Record<BuildingType, string> = {
   colonyCenter: "ancrage",
   residence: "habitat",
   gatheringHut: "survie",
+  huntingCamp: "survie",
   farm: "survie",
   well: "survie",
   workshop: "production",

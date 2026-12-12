@@ -50,7 +50,7 @@ export interface Building {
  * "who feeds us", not the arithmetic of the food phase.
  */
 export function isFoodPost(type: BuildingType): boolean {
-  return type === "farm" || type === "gatheringHut";
+  return type === "farm" || type === "gatheringHut" || type === "huntingCamp";
 }
 
 /** Operational AND active: the filter every production/economy phase uses. */

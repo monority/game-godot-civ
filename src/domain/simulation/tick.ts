@@ -9,6 +9,7 @@ import { clampStorage } from "@/domain/storage/storage.js";
 import { applyFoodSpoilage } from "@/domain/storage/spoilage.js";
 import { burnHeatingWood, deliverWood } from "@/domain/building/heating.js";
 import { advanceColony, settleMoney, settleWorkplaces, type Harvest } from "./tick.phases.js";
+import { advanceResearch } from "@/domain/progression/research.js";
 
 /**
  * What the LAST tick actually moved (Step067). A reading of the transition
@@ -188,6 +189,10 @@ export function stepSimulation(
   settleWorkplaces(state);
   const harvest = runHarvest(state, flows);
   advanceColony(state, harvest);
+  // 2026-12-11 : le projet de recherche avance sur la satisfaction que le tick
+  // vient d'écrire, donc la même jauge que la porte — jamais une lecture d'un
+  // tick en retard.
+  advanceResearch(state);
   updateEnvironment(state);
   assignJobs(state, policy);
   settleMoney(state, harvest);

@@ -135,6 +135,32 @@ export function readTechs(doc: Record<string, unknown>): string[] {
   return researchedTechs;
 }
 
+/**
+ * Le projet de recherche en cours (v29). Absent (v28 et avant) : null — une
+ * colonie sauvegardée avant les projets n'en avait pas. Une techno inconnue,
+ * hors catalogue ou déjà acquise est une incohérence, pas une progression.
+ */
+export function readResearch(
+  doc: Record<string, unknown>,
+  researchedTechs: string[],
+): { techId: string; progress: number } | null {
+  const raw = doc.research;
+  if (raw === undefined || raw === null) return null;
+  if (!isRecord(raw)) throw new SaveValidationError("save.research must be an object");
+  const techId = expectString(raw.techId, "research.techId");
+  const definition = TECH_DEFINITIONS[techId];
+  if (!definition || definition.shipped === false) {
+    throw new SaveValidationError(`research targets an unknown technology: ${techId}`);
+  }
+  if (researchedTechs.includes(techId)) {
+    throw new SaveValidationError(`research targets an already researched technology: ${techId}`);
+  }
+  const progress = expectNonNegativeNumber(raw.progress, "research.progress");
+  // Une progression plus longue que la durée du catalogue est ramenée à la
+  // durée : le projet se livrera au prochain tick, rien n'est perdu.
+  return { techId, progress: Math.min(progress, definition.researchTicks) };
+}
+
 /** Les événements contrôlés (Step047) : forme stricte, kinds connus. */
 export function readEvents(doc: Record<string, unknown>): {
   events: ActiveEvent[];

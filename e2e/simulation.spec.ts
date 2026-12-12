@@ -47,8 +47,10 @@ test.describe("NOVA simulation", () => {
       if (!strip) return { ok: false };
       const st = strip as { x: number; y: number; side: number };
       h.command({ kind: "placeRoads", cells: Array.from({ length: 6 }, (_, i) => key(st.x, st.y + i)) });
-      const order: Array<["farm" | "well", number]> = [
-        ["farm", 0], ["farm", 1], ["farm", 2], ["well", 3], ["well", 4], ["well", 5],
+      // Step182 : la ferme est un bâtiment de l'âge 2 ; le poste de nourriture
+      // que l'âge 1 autorise est la hutte de cueillette.
+      const order: Array<["gatheringHut" | "well", number]> = [
+        ["gatheringHut", 0], ["gatheringHut", 1], ["gatheringHut", 2], ["well", 3], ["well", 4], ["well", 5],
       ];
       for (const [type, i] of order) {
         const r = h.command({ kind: "placeBuilding", type, x: st.x + st.side, y: st.y + i });

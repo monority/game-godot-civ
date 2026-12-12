@@ -9,7 +9,14 @@ import {
   WOOD_PER_PLANK_BATCH,
 } from "@/domain/production/transformation.js";
 import { assignJobs } from "@/domain/jobs/jobs.js";
-import { adjacentFree, freeCell, mustOk, stockedState, stripToAnchor } from "./helpers.js";
+import {
+  adjacentFree,
+  freeCell,
+  mustOk,
+  researchNow,
+  stockedState,
+  stripToAnchor,
+} from "./helpers.js";
 
 const CONFIG = { seed: "transform-test", width: 16, height: 16 };
 
@@ -182,7 +189,7 @@ describe("quarry timber gate (Step151, 2026-12-04)", () => {
     stripToAnchor(state);
     // Step179 : la carrière est tenue par Maçonnerie. Ce cas mesure la PORTE
     // du bois, pas la techno : on la paie avant de régler le bois à 7.
-    mustOk(applyCommand(state, { kind: "researchTech", techId: "masonry" }));
+    researchNow(state, "masonry");
     const spot = freeCell(state);
     state.resources.wood = 7;
     expect(
@@ -203,7 +210,7 @@ describe("quarry timber gate (Step151, 2026-12-04)", () => {
 
     const rich = freshState();
     stripToAnchor(rich);
-    mustOk(applyCommand(rich, { kind: "researchTech", techId: "masonry" }));
+    researchNow(rich, "masonry");
     rich.resources.money = 1000; // money cannot substitute for timber
     rich.resources.wood = 0;
     const other = freeCell(rich);
@@ -214,7 +221,7 @@ describe("quarry timber gate (Step151, 2026-12-04)", () => {
     // Heavy buildings cannot pay stone with money either.
     const heavy = freshState();
     stripToAnchor(heavy);
-    mustOk(applyCommand(heavy, { kind: "researchTech", techId: "masonry" }));
+    researchNow(heavy, "masonry");
     heavy.resources.planks = 200;
     heavy.resources.stone = 7;
     const yard = freeCell(heavy);
