@@ -149,4 +149,40 @@ test.describe("accessibility (Tier2)", () => {
       "true",
     );
   });
+
+  // 2026-12-12 : le mode de placement était le seul état de l'écran qui
+  // n'existait que dans une bordure colorée, et le seul qu'on ne pouvait pas
+  // quitter au clavier. Les deux sont mesurés ici, pas décrits.
+  test("a palette card says it is pressed, and Escape gives the mode up", async ({ page }) => {
+    await page.goto("/?view=full");
+    await pause(page);
+    const card = page.locator("button[data-build-type='gatheringHut']");
+    const status = page.locator(".nova-status");
+
+    // A card is a toggle button: `aria-pressed` carries the state that the
+    // outline used to carry alone.
+    await expect(card).toHaveAttribute("aria-pressed", "false");
+    await card.click();
+    await expect(card).toHaveAttribute("aria-pressed", "true");
+    await expect(status).toHaveText(
+      "Placement : Hutte de cueillette — clique une case libre · Échap pour annuler",
+    );
+    // Pointer guidance is transient context: it reaches the visible line and
+    // never the polite live region, so a screen reader is not told that the
+    // player clicked a card as if it were an outcome.
+    await expect(page.locator("[data-announcer='status']")).not.toContainText("Placement");
+
+    await page.keyboard.press("Escape");
+    await expect(card).toHaveAttribute("aria-pressed", "false");
+    await expect(status).toHaveText("");
+
+    // The road is a card like the others, and it is a separate mode: Escape
+    // has to abandon that one too, which is why the palette exposes a cancel
+    // distinct from the clear that follows a successful placement.
+    const road = page.locator("button[data-road='true']");
+    await road.click();
+    await expect(road).toHaveAttribute("aria-pressed", "true");
+    await page.keyboard.press("Escape");
+    await expect(road).toHaveAttribute("aria-pressed", "false");
+  });
 });

@@ -133,7 +133,7 @@ test.describe("NOVA onboarding", () => {
     await expect(centerButton).toBeVisible();
     await centerButton.click();
     await expect(page.locator(".nova-status")).toHaveText(
-      "Placement : Centre de colonie — clique une case libre",
+      "Placement : Centre de colonie — clique une case libre · Échap pour annuler",
     );
     await placeAt("Centre de colonie", [
       { x: 620, y: 180 },
@@ -179,7 +179,9 @@ test.describe("NOVA onboarding", () => {
 
     // step two — a home, now that the camp pays for it
     await page.locator("button[data-build-type='residence']").click();
-    await expect(page.locator(".nova-status")).toHaveText("Placement : Maison — clique une case libre");
+    await expect(page.locator(".nova-status")).toHaveText(
+      "Placement : Maison — clique une case libre · Échap pour annuler",
+    );
     await placeAt("Maison", [
       { x: 560, y: 180 },
       { x: 560, y: 220 },
@@ -189,7 +191,9 @@ test.describe("NOVA onboarding", () => {
 
     // step three — the well that waters the newcomer, on the same terms
     await page.locator("button[data-build-type='well']").click();
-    await expect(page.locator(".nova-status")).toHaveText("Placement : Puits — clique une case libre");
+    await expect(page.locator(".nova-status")).toHaveText(
+      "Placement : Puits — clique une case libre · Échap pour annuler",
+    );
     await placeAt("Puits", [
       { x: 660, y: 180 },
       { x: 620, y: 220 },

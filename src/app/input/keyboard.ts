@@ -4,6 +4,12 @@ import type { InputContext } from "./types.js";
  * Keyboard (Step163, out of `input.ts`): Space toggles pause, 1/2/4/8 pick a
  * speed. Both drive the same buttons as the UI, so the highlight cannot drift
  * from the clock.
+ *
+ * Échap (2026-12-12) annule le mode de placement. Sans lui, le seul moyen de
+ * renoncer était de recliquer la carte choisie — un geste qu'aucune ligne ne
+ * nommait, et que rien ne rendait possible quand la carte avait été masquée
+ * entre-temps (montée d'âge, techno perdue). Le clavier ne décide rien ici :
+ * il appelle l'annulation que la palette possède déjà.
  */
 
 function clickSpeed(ctx: InputContext, id: string): void {
@@ -20,6 +26,11 @@ export function bindKeyboard(ctx: InputContext): () => void {
       if (target?.tagName === "BUTTON") return;
       event.preventDefault();
       clickSpeed(ctx, ctx.isPaused() ? ctx.lastSpeedId() : "pause");
+      return;
+    }
+    if (event.key === "Escape") {
+      event.preventDefault();
+      ctx.getUi().cancelPlacement();
       return;
     }
     if (["1", "2", "4", "8"].includes(event.key)) clickSpeed(ctx, `${event.key}x`);

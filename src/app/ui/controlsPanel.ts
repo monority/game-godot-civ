@@ -42,6 +42,8 @@ interface ControlsPanel {
   /** Clears the build selection (Step053 F8: after a successful placement).
    * No-op when nothing is selected; roads mode is untouched. */
   clearBuildSelection(): void;
+  /** Abandons the current placement mode, building or road (Échap). */
+  cancelPlacement(): void;
   /** Reflects the opening the running game was started from. */
   setScenario(id: ScenarioId): void;
   /** Player view hides the simulation knobs (events toggle/frequency). */
@@ -137,7 +139,6 @@ export function createControlsPanel(callbacks: {
   });
   const controlsRow = row("nova-row--gap nova-row--wrap");
   controlsRow.append(saveButton, loadButton);
-
   element.appendChild(
     assembleDock({
       palette: palette.element,
@@ -166,6 +167,7 @@ export function createControlsPanel(callbacks: {
     setStock: palette.setStock,
     setEventsConfig: events.setConfig,
     clearBuildSelection: palette.clearSelection,
+    cancelPlacement: palette.cancelPlacement,
     setScenario: scenario.setScenario,
     setViewMode,
   };

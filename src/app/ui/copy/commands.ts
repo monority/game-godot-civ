@@ -6,7 +6,9 @@
  */
 
 export function placingLine(displayName: string): string {
-  return `Placement : ${displayName} — clique une case libre`;
+  // « Échap » est écrit parce qu'il marche (2026-12-12) : une touche qu'on
+  // annonce sans qu'elle réponde est pire que pas de touche du tout.
+  return `Placement : ${displayName} — clique une case libre · Échap pour annuler`;
 }
 
 export function placedLine(displayName: string): string {

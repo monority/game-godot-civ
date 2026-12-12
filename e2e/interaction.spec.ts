@@ -36,7 +36,7 @@ test.describe("NOVA interaction flows", () => {
     const post = page.locator("button[data-build-type='gatheringHut']");
     await post.click();
     await expect(page.locator(".nova-status")).toHaveText(
-      "Placement : Hutte de cueillette — clique une case libre",
+      "Placement : Hutte de cueillette — clique une case libre · Échap pour annuler",
     );
     const stock = () =>
       page.evaluate(() => ({

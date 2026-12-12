@@ -73,7 +73,14 @@ function reconcilePalette(
   }
 }
 
-/** Paint the selection: one data-selected on the chosen build, one active road. */
+/**
+ * Paint the selection: one data-selected on the chosen build, one active road.
+ *
+ * `aria-pressed` dit la MÊME chose à un lecteur d'écran (2026-12-12) : une carte
+ * de palette est un bouton à bascule, et sans cet attribut l'état de sélection
+ * n'existait que dans une couleur de bordure. `data-selected` reste la source
+ * peinte par la CSS ; les deux sont écrits ici, une seule fois.
+ */
 function paintSelection(
   buttons: HTMLButtonElement[],
   roadButton: HTMLButtonElement,
@@ -81,11 +88,14 @@ function paintSelection(
   roads: boolean,
 ): void {
   for (const button of buttons) {
-    if (button.dataset.buildType === selected) button.dataset.selected = "true";
+    const on = button.dataset.buildType === selected;
+    if (on) button.dataset.selected = "true";
     else delete button.dataset.selected;
+    button.setAttribute("aria-pressed", on ? "true" : "false");
   }
   if (roads) roadButton.dataset.active = "true";
   else delete roadButton.dataset.active;
+  roadButton.setAttribute("aria-pressed", roads ? "true" : "false");
 }
 
 interface Palette {
@@ -105,6 +115,12 @@ interface Palette {
   /** Clears the build selection (Step053 F8: after a successful placement).
    * No-op when nothing is selected; roads mode is untouched. */
   clearSelection(): void;
+  /**
+   * Abandons the mode the player was in (Échap, 2026-12-12) : le bâtiment ET le
+   * mode route. Distinct de `clearSelection`, qui suit une POSE réussie —
+   * l'effacer après chaque case empêcherait de tracer une route au glisser.
+   */
+  cancelPlacement(): void;
 }
 
 /** Le stock n'a bougé que s'il a bougé : quatre nombres, aucune allocation. */
@@ -272,6 +288,12 @@ export function createPalette(callbacks: {
     clearSelection: () => {
       if (selection.type === null) return;
       selection.type = null;
+      refresh();
+    },
+    cancelPlacement: () => {
+      if (selection.type === null && !selection.roads) return;
+      selection.type = null;
+      selection.roads = false;
       refresh();
     },
   };

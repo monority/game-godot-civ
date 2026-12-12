@@ -53,6 +53,8 @@ export interface Ui {
   setEventsConfig(enabled: boolean, frequency: string): void;
   /** Clears the build selection after a successful placement (Step053 F8). */
   clearBuildSelection(): void;
+  /** Abandons the current placement mode, building or road (Échap). */
+  cancelPlacement(): void;
   /** Marks the opening the running game was started from. */
   setScenario(id: ScenarioId): void;
   /** Player screen (default) or full cockpit; remembered across visits. */
@@ -161,6 +163,7 @@ export function createUi(container: HTMLElement, callbacks: UiCallbacks): Ui {
     setAge: controls.setAge,
     setEventsConfig: controls.setEventsConfig,
     clearBuildSelection: controls.clearBuildSelection,
+    cancelPlacement: controls.cancelPlacement,
     setScenario: controls.setScenario,
     setViewMode: viewSwitch.apply,
     viewMode: viewSwitch.current,

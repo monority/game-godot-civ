@@ -58,7 +58,9 @@ test.describe("NOVA village start", () => {
     await expect(centerButton).toBeVisible();
 
     await centerButton.click();
-    await expect(page.locator(".nova-status")).toHaveText("Placement : Centre de colonie — clique une case libre");
+    await expect(page.locator(".nova-status")).toHaveText(
+      "Placement : Centre de colonie — clique une case libre · Échap pour annuler",
+    );
 
     // The board is framed, not blank: try a few screen spots until one is a
     // legal cell (terrain and deposits are refusals, not bugs).
