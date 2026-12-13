@@ -33,25 +33,31 @@ export interface SeasonDefinition {
   /** The lean season: farms rest as far as the granary allows. */
   lean: boolean;
   /**
-   * Bois brûlé par maison active et par tick pour se chauffer (Step173).
+   * Bois brûlé par HABITANT et par tick pour se chauffer (Step173, compté par
+   * personne depuis Step186).
    *
    * Step173 (propriétaire, 2026-12-10) : « le bois peut être utilisé pour
    * chauffer les habitations en hiver. En été, la consommation de bois est
-   * moindre car il n'y a pas besoin de chauffer. » Le taux vit donc DANS la
-   * saison, pas dans une condition « if winter » recopiée aux quatre coins :
-   * ajouter une saison ou retoucher l'hiver est une ligne de données.
+   * moindre car il n'y a pas besoin de chauffer. » Step186 (propriétaire,
+   * 2026-12-13) : « le bois = comment se chauffent les habitants » — le feu se
+   * compte donc par LIT, pas par toit. Une maison de quatre lits brûle quatre
+   * fois ce qu'une maison d'un lit brûlerait, et un village qui double brûle
+   * deux fois plus : c'est l'habitante qui a froid, pas la cheminée.
    *
-   * Mesuré sur la ligne d'âge 1 du banc (13 maisons au premier hiver, ~10
-   * bois/tick produits) : un feu d'hiver coûte 13/tick — plus que la coupe,
-   * donc la pile fond et l'hiver se prépare. **Hors hiver, le taux est zéro,
-   * et c'est une mesure, pas une facilité** : un quart de bûche par maison
-   * (2/tick dès le premier tick, dix maisons) brûlait la clairière de 60 bois
-   * semée par le Centre avant que le camp soit staffé ; la colonie ne montait
-   * plus (self-play bloqué à 40 bouches, plus d'âge 2). On ne chauffe pas en
-   * été — la phrase du propriétaire le dit elle-même — et l'ouverture reste
-   * intacte : le premier feu s'allume au premier hiver, quand le bois existe.
+   * Le taux vit DANS la saison, pas dans une condition « if winter » recopiée
+   * aux quatre coins : ajouter une saison ou retoucher l'hiver est une ligne de
+   * données.
+   *
+   * Mesuré en hiver, 24 habitants (6 maisons de 4 lits) : 0,25 par habitant = 6
+   * bûches/tick, 180 par hiver, contre 45 avant Step186 (le taux était par
+   * maison). **Hors hiver, le taux est zéro, et c'est une mesure, pas une
+   * facilité** : un feu hors hiver brûlait la clairière de 60 bois semée par le
+   * Centre avant que le camp soit staffé ; la colonie ne montait plus
+   * (self-play bloqué à 40 bouches, plus d'âge 2). On ne chauffe pas en été —
+   * la phrase du propriétaire le dit elle-même — et l'ouverture reste intacte :
+   * le premier feu s'allume au premier hiver, quand le bois existe.
    */
-  heatingWoodPerHousePerTick: number;
+  heatingWoodPerBedPerTick: number;
 }
 
 export const SEASON_LENGTH_TICKS = 30;
@@ -63,35 +69,35 @@ export const SEASONS: readonly SeasonDefinition[] = [
     label: "Printemps",
     ticks: SEASON_LENGTH_TICKS,
     lean: false,
-    heatingWoodPerHousePerTick: 0,
+    heatingWoodPerBedPerTick: 0,
   },
   {
     id: "summer",
     label: "Été",
     ticks: SEASON_LENGTH_TICKS,
     lean: false,
-    // No fire in summer: measured, a quarter-log per house from tick 1 burned
-    // the 60-wood clearing the Center seeds before the camp was staffed, and
-    // the colony stopped growing (self-play stuck at 40 mouths, no Age 2).
-    heatingWoodPerHousePerTick: 0,
+    // No fire in summer: measured, a fire in the warm seasons burned the
+    // 60-wood clearing the Center seeds before the camp was staffed, and the
+    // colony stopped growing (self-play stuck at 40 mouths, no Age 2).
+    heatingWoodPerBedPerTick: 0,
   },
   {
     id: "autumn",
     label: "Automne",
     ticks: SEASON_LENGTH_TICKS,
     lean: false,
-    heatingWoodPerHousePerTick: 0,
+    heatingWoodPerBedPerTick: 0,
   },
   {
     id: "winter",
     label: "Hiver",
     ticks: SEASON_LENGTH_TICKS,
     lean: true,
-    // One log per four houses: measured on the Age-1 line, the first winter
-    // (13 houses, ~10 wood/tick cut) burns ~90 wood, visible in the pile and
-    // never a crisis. Winter is the only season that asks, so the discovery is
-    // a date, not a permanent tax.
-    heatingWoodPerHousePerTick: 0.25,
+    // One log per four INHABITANTS: measured on the Age-1 line (24 mouths,
+    // 6 houses, ~8,5 wood/tick cut), the fire takes 6/tick and 180 over the
+    // winter — a real bill on the pile, still under the cut. Winter is the only
+    // season that asks, so the discovery is a date, not a permanent tax.
+    heatingWoodPerBedPerTick: 0.25,
   },
 ];
 

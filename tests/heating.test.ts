@@ -16,6 +16,8 @@ import { createRoad } from "@/domain/road/road.js";
 import { cellKey } from "@/domain/shared/cells.js";
 import { HOUSE_CHEST_WOOD_BY_AGE, WOOD_PER_CARRIER_PER_TICK } from "@/content/heating.js";
 import { stripToAnchor } from "./helpers.js";
+import { residenceLevelDefinition } from "@/content/residence.js";
+import { residenceLevelForAge } from "@/domain/building/residence.js";
 
 /**
  * Le chauffage par maison (Step176) : le coffre, les porteurs, le feu, la
@@ -26,8 +28,10 @@ import { stripToAnchor } from "./helpers.js";
 const WINTER_TICK = SEASON_LENGTH_TICKS * 3;
 /** Premier tick de l'automne : la saison du portage. */
 const AUTUMN_TICK = SEASON_LENGTH_TICKS * 2;
-/** Ticks entre deux bûches d'une même maison (4 au taux d'hiver 0,25). */
-const PERIOD = 4;
+/** Lits d'une maison au premier âge, lus du contenu (jamais recopiés). */
+const BEDS_AGE1 = residenceLevelDefinition(residenceLevelForAge(1))?.housing ?? 0;
+/** Le taux d'hiver, par habitant : un quart de bûche. */
+const WINTER_RATE_PER_BED = 0.25;
 /** Le coffre du premier âge, lu du contenu (jamais recopié). */
 const CHEST_AGE1 = HOUSE_CHEST_WOOD_BY_AGE[0] ?? 0;
 
@@ -84,8 +88,12 @@ describe("le coffre d'une maison", () => {
   it("tient un hiver entier au premier âge", () => {
     const state = colony(1, 0);
     state.age = 1;
-    // 30 ticks d'hiver × 0,25 bûche = 7,5 : huit bûches, un coffre plein.
-    expect(houseChestCapacity(state)).toBeGreaterThanOrEqual(SEASON_LENGTH_TICKS / PERIOD);
+    // 30 ticks d'hiver × 0,25 bûche par habitant × 4 lits = 30 bûches, et le
+    // coffre en garde 32 : un coffre plein tient la mauvaise saison sans un
+    // seul voyage, ce qui est la raison d'être de l'automne.
+    expect(houseChestCapacity(state)).toBeGreaterThanOrEqual(
+      SEASON_LENGTH_TICKS * WINTER_RATE_PER_BED * BEDS_AGE1,
+    );
   });
 });
 
@@ -208,19 +216,28 @@ describe("le feu de chaque maison", () => {
     expect(state.resources.wood).toBe(50);
   });
 
-  it("brûle une bûche par maison à son tour, dans SON coffre", () => {
+  it("brûle un quart de bûche par LIT, dans SON coffre", () => {
     const state = colony(10, 100, WINTER_TICK, { chest: 5 });
     const demand = heatingDemand(state);
-    // Le rang décale la phase : un quart des maisons brûle chaque tick, à un
-    // près selon l'alignement du tick.
-    expect(demand).toBeGreaterThanOrEqual(Math.floor(10 / PERIOD));
-    expect(demand).toBeLessThanOrEqual(Math.ceil(10 / PERIOD));
+    // 10 maisons de 4 lits × 0,25 = 10 bûches par tick.
+    expect(demand).toBe(10 * BEDS_AGE1 * WINTER_RATE_PER_BED);
     const burn = burnHeatingWood(state);
     expect(burn.burned).toBe(demand);
     const total = ["house-0", "house-1", "house-2", "house-3", "house-4", "house-5", "house-6", "house-7", "house-8", "house-9"]
       .reduce((sum, id) => sum + state.buildings[id]!.wood, 0);
     expect(total).toBe(5 * 10 - demand);
+    // Le feu prend dans les coffres, jamais dans la pile commune.
     expect(state.resources.wood).toBe(100);
+  });
+
+  it("compte la faim de bois par habitant, pas par toit", () => {
+    // Même nombre de maisons, plus de lits : la facture suit les habitants.
+    const small = colony(4, 100, WINTER_TICK, { chest: 40 });
+    expect(heatingDemand(small)).toBe(4 * BEDS_AGE1 * WINTER_RATE_PER_BED);
+    for (const house of Object.values(small.buildings)) {
+      if (house.type === "residence") house.level = 3; // six lits par maison
+    }
+    expect(heatingDemand(small)).toBe(4 * 6 * WINTER_RATE_PER_BED);
   });
 
   it("laisse froide la maison au coffre vide, et chaude sa voisine", () => {
@@ -239,7 +256,8 @@ describe("le feu de chaque maison", () => {
     state.buildings["house-1"]!.status = "underConstruction";
     const burn = burnHeatingWood(state);
     expect(burn.houses).toBe(6);
-    expect(burn.demand).toBeLessThanOrEqual(2);
+    // Six maisons de quatre lits : deux toits éteints ne brûlent pas.
+    expect(burn.demand).toBe(6 * BEDS_AGE1 * WINTER_RATE_PER_BED);
   });
 });
 

@@ -18,7 +18,14 @@
  *
  * Usage : node tools/testing/ai-age1.mjs [--ticks N] [--hold-age1] [--housing N] [--json]
  *
- * Défaut : 60 ticks = 60 secondes à 1×. La porte s'ouvre au t41 mesuré, donc la
+ * `--housing N` compte des LITS (des bouches logées), pas des maisons : le
+ * gouverneur, lui, compte des maisons (`housingCap` dans `playGame`), et une
+ * maison en dort QUATRE à l'âge 1 (`residenceLevelForAge`). Le banc fait donc
+ * la conversion, sinon `--housing 24` plafonnait à 96 lits et deux fenêtres
+ * censées différer rendaient la même partie (mesuré le 2026-12-12 : 24 et 60
+ * donnaient toutes deux 63 bouches).
+ *
+ * Défaut : 60 ticks = 60 secondes à 1×. La porte s'ouvre au t57 mesuré, donc la
  * fenêtre par défaut laisse aussi voir ce qui se passe juste après.
  *
  * `--hold-age1` interdit le passage à l'âge 2 : le gouverneur continue de jouer
@@ -29,6 +36,8 @@
 import { BUILDING_DEFINITIONS, type BuildingType } from "@/content/buildings.js";
 import { buildingMaterialCost } from "@/content/prices.js";
 import { SHIPPED_WORLD_CONFIG } from "@/content/world.js";
+import { residenceLevelDefinition } from "@/content/residence.js";
+import { residenceLevelForAge } from "@/domain/building/residence.js";
 import { housingCapacity } from "@/domain/population/population.js";
 import { foodCapacity, waterCapacity } from "@/domain/storage/storage.js";
 import { canAdvanceAge, evaluateMilestones } from "@/domain/progression/progression.js";
@@ -39,12 +48,24 @@ const DEFAULT_TICKS = 60;
 /** One game tick is one second at 1x (`BASE_TICK_MS`), so ticks are seconds. */
 const TICK_SECONDS = 1;
 /**
- * The starting colony is 5 mouths with no producer; the Age-1 door asks 20
- * people, so the housing cap has to be able to reach it. The governor's own
- * default (14 beds) is the old D2 size and would measure a door that cannot
- * open.
+ * The starting colony is 5 mouths with no producer; the Age-1 door asks 24 of
+ * them, so the bed cap has to be able to reach it. The governor's own default
+ * (14 houses, so 56 beds at Age 1 since Step167 P2) is generous; 24 beds is
+ * the door itself, and is the number a player meets.
  */
 const DEFAULT_HOUSING_CAP = 24;
+
+/** Ce qu'une maison dort à l'âge 1, lu à la loi du contenu et non recopié. */
+const AGE1_BEDS_PER_HOUSE = residenceLevelDefinition(residenceLevelForAge(1))?.housing ?? 4;
+
+/**
+ * Le gouverneur borne le nombre de MAISONS (`housing < capNow`), le banc parle
+ * en LITS. Une maison en dort quatre ici, donc 24 lits = 6 maisons ; arrondir
+ * au-dessus, sinon un lits impair ne pourrait pas être logé.
+ */
+function houseCapForBeds(beds: number): number {
+  return Math.ceil(beds / AGE1_BEDS_PER_HOUSE);
+}
 
 interface Tick {
   tick: number;
@@ -88,7 +109,7 @@ function affordableTypes(state: GameState): BuildingType[] {
 
 function playAge1(
   tickBudget: number,
-  { holdAge1, housingCap }: { holdAge1: boolean; housingCap: number },
+  { holdAge1, bedsCap }: { holdAge1: boolean; bedsCap: number },
 ): Tick[] {
   const ticks: Tick[] = [];
   let seen = new Set<string>();
@@ -98,7 +119,7 @@ function playAge1(
     opening: "village",
     stopEarly: false,
     tickBudget,
-    housingCap,
+    housingCap: houseCapForBeds(bedsCap),
     config: SHIPPED_WORLD_CONFIG,
     tuning: SHIPPED_TUNING,
     // Tenir l'âge 1 doit être une décision du banc, pas un effet de bord :
@@ -266,10 +287,18 @@ export function run(argv: string[]): number {
     return value;
   };
   const ticks = numberFlag("--ticks", DEFAULT_TICKS);
-  const housingCap = numberFlag("--housing", DEFAULT_HOUSING_CAP);
+  const bedsCap = numberFlag("--housing", DEFAULT_HOUSING_CAP);
   const holdAge1 = argv.includes("--hold-age1");
-  const report = playAge1(ticks, { holdAge1, housingCap });
+  const report = playAge1(ticks, { holdAge1, bedsCap });
   if (argv.includes("--json")) console.log(JSON.stringify(report, null, 2));
-  else printReport(report, holdAge1);
+  else {
+    // Le plafond est dit en clair : c'est la seule façon de relire une mesure
+    // sans se demander si « 24 » voulait dire des lits ou des toits.
+    console.log(
+      `Plafond de logement : ${String(bedsCap)} lits = ${String(houseCapForBeds(bedsCap))} maisons ` +
+        `(${String(AGE1_BEDS_PER_HOUSE)} lits chacune à l'âge 1)`,
+    );
+    printReport(report, holdAge1);
+  }
   return 0;
 }
