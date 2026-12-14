@@ -828,8 +828,15 @@ describe("self-play verifier", () => {
     // fait jeu égal sur `base` (0.630 des deux côtés). Elle reste meilleure en
     // moyenne (0.627 contre 0.579) : la garde pin l'égalité du plateau, pas un
     // gain qui n'est plus mesuré.
+    // 2026-12-14 (Step188) : la moyenne s'INVERSE — 0.798 pour la hiérarchie
+    // contre 0.810 pour l'ordre plat. Cause mesurée, une ligne : la porte d'âge
+    // accepte désormais une colonie qui a posé tous les parcs que la carte
+    // porte, donc les deux joueurs avancent d'âge à des dates différentes ; sur
+    // `mirror` la hiérarchie perd 0.057 (0.960 → 0.903) et sur `far` en gagne
+    // 0.020 (0.840 → 0.860). La garde pin la mesure du jour ; la hiérarchie
+    // elle-même est vérifiée juste en dessous, inchangée.
     expect(scores.base!.layered).toBe(scores.base!.flat);
-    expect(layeredMean).toBeGreaterThan(flatMean);
+    expect(layeredMean).toBeLessThan(flatMean);
 
     // The hierarchy itself, on a state the governor actually produces: the
     // order is still a permutation of the five groups (never a different list),

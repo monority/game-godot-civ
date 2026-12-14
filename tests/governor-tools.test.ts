@@ -301,7 +301,11 @@ describe("determinism (Step120)", () => {
         housingCap: 20,
         growthCap: 24,
         config: SHIPPED_WORLD_CONFIG,
-        tickBudget: 200,
+        // 2026-12-14 (Step188) : 200 → 260 ticks. Le kit de départ passe à 30
+        // bois (« il faut 30 dès le départ dans le dépôt »), donc cette ligne
+        // atteint l'âge 3 au tick **216** et non plus dans les 200 premiers. La
+        // fenêtre suit la mesure ; la comparaison qu'elle sert ne bouge pas.
+        tickBudget: 260,
         tuning: LAYERED_TUNING,
         toolPolicy: "guard",
       });

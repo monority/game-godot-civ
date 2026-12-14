@@ -78,7 +78,7 @@ export const START_KIT = {
   population: 5,
   food: 0,
   water: 0,
-  wood: 8,
+  wood: 30,
   planks: 0,
 } as const;
 

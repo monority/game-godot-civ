@@ -81,10 +81,11 @@ describe("village start (step 167)", () => {
     expect(state.population).toBe(START_KIT.population);
     expect(state.population).toBe(5);
     // 2026-12-14 : la nourriture et l'eau restent à 0 (« on part de rien »), mais
-    // le bois du kit (8, le prix de la carrière) est DANS le stock : payable au
-    // premier tick. La pose du Centre y ajoute le dépôt qui le porte (test
-    // suivant, propriétaire : « que ça rentre disponible tout de suite »).
-    expect(state.resources.wood).toBe(8);
+    // le bois du kit (30, propriétaire : « il faut 30 dès le départ dans le
+    // dépôt ») est DANS le stock : payable au premier tick. La pose du Centre y
+    // ajoute le dépôt qui le porte (test suivant : « que ça rentre disponible
+    // tout de suite »).
+    expect(state.resources.wood).toBe(30);
     expect(state.resources.food).toBe(0);
     expect(state.resources.water).toBe(0);
     // Nothing is wasted at the first tick: the caps are wider than the kit.
@@ -112,7 +113,7 @@ describe("village start (step 167)", () => {
     expect(center.status).toBe("operational");
     expect(center.constructionTicksLeft).toBe(0);
     // Free: the stock and the foraging grounds are untouched by the pose.
-    expect(state.resources.wood).toBe(START_KIT.wood);
+    expect(state.resources.wood).toBe(30);
     expect(state.resources.food).toBe(0);
     expect(state.foodDeposits).toEqual(before.foodDeposits);
 

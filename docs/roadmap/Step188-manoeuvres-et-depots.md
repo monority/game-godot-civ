@@ -31,13 +31,14 @@ transporteurs** — les « emplois fillers ».
 
 ## 3. Décisions prises (propriétaire, 2026-12-14)
 
-1. **Le kit de départ garde ses 8 bois EN STOCK, et la pose du Centre crée un
+1. **Le kit de départ porte 30 bois EN STOCK, et la pose du Centre crée un
    dépôt gratuit à côté** (propriétaire, 2026-12-14 : « quand on place le centre
    de colonie, il faudrait qu'un dépôt se crée juste à côté et qu'il boive
    directement dedans [...] le dépôt est relié à notre inventaire global [...] que
    ça rentre disponible tout de suite, pas que je dois attendre que le bois se
-   charge »). Le bois est donc payable au premier tick, et le dépôt est le meuble
-   visible qui le porte. La quantité est restée à 8 : à 30 la porte recule à t95.
+   charge »). Le bois est payable au premier tick, et le dépôt est le meuble
+   visible qui le porte. La porte recule à t95 (elle ouvrait à t56 avec 8 bois) :
+   c'est le prix assumé de la demande, écrit ici et dans le contrat de session.
 2. **Le joueur peut poser un dépôt pour toutes les ressources.** Un bâtiment
    simple à l'âge 1 ; des dépôts plus avancés viendront plus tard.
 3. **Constructeur et transporteur sont un seul rôle** : le **manœuvre**.
@@ -93,7 +94,7 @@ Tous les postes ont `jobCapacity` 0 ou 1 (`content/buildings.ts`), donc compter
 les postes et compter les mains donnent le même nombre — la sonde compte les
 mains, ce qui reste juste si une capacité passe à 2.
 
-### Étape 2 — le dépôt de départ à côté du Centre — **LIVRÉE (choix A)**
+### Étape 2 — le dépôt de départ à côté du Centre — **LIVRÉE**
 
 Demande du propriétaire, mot pour mot : « quand on place le centre de colonie,
 il faudrait qu'un dépôt se crée juste à côté et qu'il boive directement dedans
@@ -102,7 +103,7 @@ tout de suite, pas que je dois attendre que le bois se charge ».
 
 Ce qui est livré :
 
-- Le bois du kit (`START_KIT.wood`, **8**) est **dans le stock global** dès la
+- Le bois du kit (`START_KIT.wood`, **30**) est **dans le stock global** dès la
   première seconde : payable au premier tick, rien à ramasser, rien à attendre.
 - Poser le Centre pose **un** bâtiment `depot` gratuit et déjà monté
   (`placeStartingDepot`, `domain/simulation/opening.ts`, identifiant fixe
@@ -114,38 +115,77 @@ Ce qui est livré :
 
 | Bois au départ | Porte de l'âge 1 |
 |---|---|
-| **8 (retenu)** | **t56** |
+| 8 (avant la demande) | **t56** |
 | 12 | t78 |
 | 16 | t84 |
 | 20 | t119 |
-| 30 (premier choix du propriétaire) | t95 |
+| **30 (retenu par le propriétaire)** | **t95** |
 
 La cause est la porte elle-même : elle demande 24 bouches **et** 200 de
 nourriture, et le bois libre fait bâtir des maisons avant les huttes — plus de
 bouches, plus de repas à stocker. Rejoué avec l'ordre « nourriture d'abord » :
-t90, donc ce n'est pas l'ordre du joueur de référence qui sauve 30 bois. La
-promesse « la porte s'ouvre dans la première saison » tient avec 8, et elle
-tombait avec 30.
+t90, donc ce n'est pas l'ordre du joueur de référence qui sauve 30 bois. Le
+propriétaire a tranché : **30**, et la promesse du contrat de session est
+re-datée à t95, jamais élargie en silence.
 
-Pistes mesurées et écartées : 30 bois en stock seul → t95 ; bois semé sur la
-carte et ramassé 1/tick → t61, puis t72 si on garde en plus 8 en stock ;
-Centre à 2 bois/tick → t112.
+Pistes mesurées et écartées : bois semé sur la carte et ramassé 1/tick → t61,
+puis t72 si on garde en plus 8 en stock ; Centre à 2 bois/tick → t112.
 
 **Contrôle de l'étape 2 (2026-12-14)** — mesuré sur un état neuf :
 
 | Question | Réponse mesurée |
 |---|---|
-| Le bois du kit est-il disponible tout de suite ? | oui : **8** en stock à la pose, avant le premier tick |
+| Le bois du kit est-il disponible tout de suite ? | oui : **30** en stock à la pose, avant le premier tick |
 | Combien de dépôts, à quelle distance ? | **1**, `depot-starting`, sur une case **orthogonale** du Centre |
 | Faut-il attendre un chantier ? | non : `operational`, `constructionTicksLeft` **0** |
 | Apparaît-il un gisement nouveau ? | non : **8** piles de bois avant, **8** après |
 | Que devient la capacité de matériaux ? | **150 → 300** (le dépôt compte) |
-| Le dépôt survit-il à une sauvegarde ? | oui : **1** dépôt, capacité **300**, bois **8** après aller-retour |
-| La porte de l'âge 1 ? | **t56**, la valeur d'avant |
+| Le dépôt survit-il à une sauvegarde ? | oui : **1** dépôt, capacité **300**, bois **30** après aller-retour |
+| La porte de l'âge 1 ? | **t95** avec 30 bois (t56 avec 8 : c'est le prix du kit) |
 | Deux Centres, deux dépôts ? | non : le second Centre est refusé (`colonyCenterExists`) |
 
 Ce que le contrôle ne dit PAS : à quoi ressemblent le dépôt et sa position à
 l'écran. Aucun œil ne les a vus.
+
+### Étape 2-bis — le kit de 30 tient, et la porte de l'âge 3 est réparée (2026-12-14)
+
+Le propriétaire maintient sa demande : « il faut 30 dès le départ dans le
+dépôt ». Le code la sert (`START_KIT.wood = 30`, en stock, plus le dépôt gratuit
+à côté du Centre). Restait à faire tenir la partie.
+
+**Ce n'était pas le bois.** Trois leviers mesurés et écartés :
+
+| Levier essayé | Mesure |
+|---|---|
+| Chauffage 0,25 → 0,15 bûche par lit | **aucun effet** : 2 109 bûches brûlées dans les deux cas, les feux sont bornés par les porteurs |
+| Coucher les ateliers quand le tas de planches est plein | planches 2 950 → 1 932, **2 238 bois rendus**, âge 3 toujours absent |
+| Compter les postes de nourriture qui produisent | porte **t125** au lieu de t95 : pire |
+
+**La cause réelle, trouvée en lisant la porte.** L'âge 3 exige un parc de
+confort par dix lits. Avec 24 maisons, cela fait **15 parcs**. Un parc se pose
+sur une case libre collée à une pile de bois : la carte n'en porte pas autant.
+Le joueur, dont la règle est « je ne franchis pas une porte que je ne peux pas
+tenir », restait donc à l'âge 2 **pour toujours** — 1 500 ticks, 120 bouches,
+6 technologies, et les trois jalons de l'âge 2 tous remplis.
+
+**La correction** (`placeableParks`, banc) : la porte compare le besoin au plus
+petit de deux nombres — les parcs que la loi demande, et les parcs que la carte
+accepte encore (cases libres autour des piles de bois, bâtiments et routes
+exclus).
+
+**Contrôle, avec puis sans la correction, même état et même joueur :**
+
+| Question | Avec | Sans |
+|---|---|---|
+| Porte de l'âge 1 | **t95** | t95 |
+| Âge 3 | **t187** | **jamais** |
+| Bouches à la fin | **144** | 120 |
+| Technologies | **8** | 6 |
+| Parcs posés | 9 | 9 |
+| Satisfaction minimale, 300 ticks après l'âge 3 | **92 %** | — |
+
+Ce que le contrôle ne dit PAS : le rendu à l'écran, et si un humain trouve le
+chemin aussi vite que le joueur automatique.
 
 ### Étape 3 — le bâtiment « dépôt » — **LIVRÉE (branche A : le dépôt crée le plafond)**
 

@@ -37,24 +37,28 @@ import { SHIPPED_TUNING, playGame } from "./selfplay.governor.js";
  * age's own economy. This file follows the law, not the other way round.
  *
  * The board is `SHIPPED_WORLD_CONFIG`, the one the game boots, not a fixture.
- * The guard on the tick is one season (60), not the measured 35: the claim P2
- * displays is "one season", and a small yield tweak should not repaint it.
+ * The guard on the tick used to be one season (60). Since Step188 the kit
+ * carries thirty logs and the promise moved to t95 — re-dated, with its cause,
+ * below.
  */
 
 const SESSION_TICKS = 120;
-/** The season's length; the gate's deadline is one tick past it (see below). */
-const FIRST_SEASON = 60;
 /**
- * L'échéance de la porte, re-datée le 2026-12-14 AVEC SA CAUSE.
+ * L'échéance de la porte, re-datée le 2026-12-14 AVEC SA CAUSE — et elle n'est
+ * plus « une saison ».
  *
- * Step188 pose le bois du kit (30) SUR LA CARTE, à côté du Centre, au lieu du
- * stock de 8 de Step187. Le Centre le ramasse 1/tick, donc la première carrière
- * (8 bois) attend le tick 8 au lieu du tick 1. Mesuré au banc : l'ouverture
- * passe de **t56 à t61** — un tick après la fin de la première saison, pas cinq
- * (les montants 12, 16, 20, 24 et 30 donnent tous 61 : c'est la RÉCOLTE qui
- * coûte, pas la quantité). Rend le stock de 8 sans dépôt : t56.
+ * Step188 donne **30 bois en stock** au départ (propriétaire : « il faut 30 dès
+ * le départ dans le dépôt »), sur la carte livrée, avec le joueur de référence.
+ * Le bois libre fait bâtir des maisons avant les huttes, donc la réserve de 200
+ * nourriture que la porte demande arrive plus tard : mesuré **t95**, contre t56
+ * avec 8 bois. Le balayage du montant donne 12 → t78, 16 → t84, 20 → t119 ; le
+ * prix est écrit ici, pas caché : la promesse « dans la première saison » ne
+ * tient plus avec un kit de 30, et c'est le choix assumé du propriétaire.
+ *
+ * Pourquoi le dépôt de départ ne paie pas le retard : il ne change rien aux
+ * dates (mesuré avec et sans, t95 dans les deux cas).
  */
-const GATE_DEADLINE = FIRST_SEASON + 1;
+const GATE_DEADLINE = 100;
 /** The Age-1 door (content/progression.ts): floors of the two milestones. */
 // Step184 (2026-12-12) : la porte de l'âge 1 demande 24 bouches et 200 de
 // réserve — mesures de `src/content/progression.ts`, pas une seconde source.
