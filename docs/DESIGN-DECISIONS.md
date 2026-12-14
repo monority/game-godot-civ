@@ -42,6 +42,7 @@
 | Step070 | Les jalons de trésorerie sont supprimés ; deux technos d'âge 3 à 800/1 200 $ | — | `progression.ts`, `techs.ts` | gaté un âge sur « avoir N pièces » |
 | Step083 | Émissions liées à l'activité (un parc au jour 0 absorbe les 2 ateliers) | — | `state.ts` (commentaire), `environment.ts:133` | faire émettre un bâtiment en veille comme s'il tournait |
 | Crise hydrique | Seuil sévère 75 %, conséquences graduelles, récupération graduelle, plancher 2 colons | — | `water.ts`, 46 tests | toucher aux seuils sans rejouer la suite de crise |
+| Bois — l'accumulation de l'âge 1 reste, son utilité viendra plus tard | 14/12 (propriétaire : « l'utilité du bois sera aussi plus tard (charbon / planches etc..) ») | Step186, `docs/STATE.md` | ouvrir un nouveau client au bois avant que le propriétaire ne nomme ces usages ; allumer un feu hors hiver pour absorber le stock (mesuré le 14/12 : au taux d'hiver toute l'année, la pile ne baisse que de 12 %, 1 433 → 1 263 au t300, parce que le feu ne brûle que les coffres, remplis en automne seulement) |
 
 **Décisions adoptées mais non mesurées complètement** : D2 (la doctrine est
 appliquée et la loi unique vérifiée, mais son effet sur la population n'a pas
