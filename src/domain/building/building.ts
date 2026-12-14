@@ -3,6 +3,12 @@ import { RESIDENCE_STARTING_LEVEL } from "@/content/residence.js";
 
 /** The anchor every colony is born around; never player-placed or removed. */
 export const COLONY_CENTER_ID = "colony-center";
+/**
+ * Le dépôt du kit (Step188) : posé avec le Centre, gratuit et déjà monté. Un
+ * identifiant FIXE, comme le Centre, pour qu'une partie ne puisse pas en avoir
+ * deux et que les sauvegardes gardent un ancrage stable.
+ */
+export const STARTING_DEPOT_ID = "depot-starting";
 
 export type BuildingStatus = "underConstruction" | "operational";
 

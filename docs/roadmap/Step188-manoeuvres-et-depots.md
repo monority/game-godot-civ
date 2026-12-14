@@ -31,11 +31,13 @@ transporteurs** — les « emplois fillers ».
 
 ## 3. Décisions prises (propriétaire, 2026-12-14)
 
-1. **Le kit de départ porte 30 bois, posés comme un dépôt à côté du Centre.**
-   Cela remplace le kit de 8 bois en stock (Step187) : le bois est **sur la
-   carte**, visible, et le joueur le ramasse avec son Centre, comme n'importe
-   quel gisement. 8 bois ne laissaient aucune marge (une maison ratée = partie
-   bloquée) ; 30 paient la carrière, un camp, deux maisons et une erreur.
+1. **Le kit de départ garde ses 8 bois EN STOCK, et la pose du Centre crée un
+   dépôt gratuit à côté** (propriétaire, 2026-12-14 : « quand on place le centre
+   de colonie, il faudrait qu'un dépôt se crée juste à côté et qu'il boive
+   directement dedans [...] le dépôt est relié à notre inventaire global [...] que
+   ça rentre disponible tout de suite, pas que je dois attendre que le bois se
+   charge »). Le bois est donc payable au premier tick, et le dépôt est le meuble
+   visible qui le porte. La quantité est restée à 8 : à 30 la porte recule à t95.
 2. **Le joueur peut poser un dépôt pour toutes les ressources.** Un bâtiment
    simple à l'âge 1 ; des dépôts plus avancés viendront plus tard.
 3. **Constructeur et transporteur sont un seul rôle** : le **manœuvre**.
@@ -91,42 +93,59 @@ Tous les postes ont `jobCapacity` 0 ou 1 (`content/buildings.ts`), donc compter
 les postes et compter les mains donnent le même nombre — la sonde compte les
 mains, ce qui reste juste si une capacité passe à 2.
 
-### Étape 2 — le dépôt de départ (30 bois à côté du Centre) — **LIVRÉE**
+### Étape 2 — le dépôt de départ à côté du Centre — **LIVRÉE (choix A)**
 
-- `START_KIT.wood` revient à **0** : le bois n'est plus dans le stock.
-- Poser le Centre sème **un** dépôt de **30 bois** sur une case voisine libre
-  (`seedStartingWood`), et l'annonce. Step187 avait retiré la clairière de 60
-  bois parce qu'elle apparaissait sans raison ; elle revient **avec** sa raison :
-  c'est le kit du joueur, il le voit et il le ramasse.
+Demande du propriétaire, mot pour mot : « quand on place le centre de colonie,
+il faudrait qu'un dépôt se crée juste à côté et qu'il boive directement dedans
+[...] le dépôt est relié à notre inventaire global [...] que ça rentre disponible
+tout de suite, pas que je dois attendre que le bois se charge ».
 
-**Mesuré le 14/12** : banc d'âge 1 porte **t57** (avant t56) ; contrat de
-session (32 maisons) porte **t61** — un tick après la fin de la première saison,
-parce que le Centre ramasse le kit 1/tick et que la première carrière (8 bois)
-attend donc le tick 8. Le balayage du montant donne **t61 pour 12, 16, 20, 24 et
-30 bois** : c'est la récolte qui coûte, pas la quantité. Trois pistes mesurées et
-écartées : stock 8 + dépôt 30 → t72 ; stock 6 + dépôt 30 → t74 ; Centre à
-2 bois/tick → t112.
+Ce qui est livré :
 
-Décision restante pour le propriétaire : la promesse « la porte s'ouvre dans la
-première saison » vaut maintenant 61 ticks, ou on remet 4 bois en stock (mesuré
-≤ t60). En attendant, l'échéance du test est re-datée à `FIRST_SEASON + 1` avec
-sa cause, jamais élargie sans preuve.
+- Le bois du kit (`START_KIT.wood`, **8**) est **dans le stock global** dès la
+  première seconde : payable au premier tick, rien à ramasser, rien à attendre.
+- Poser le Centre pose **un** bâtiment `depot` gratuit et déjà monté
+  (`placeStartingDepot`, `domain/simulation/opening.ts`, identifiant fixe
+  `depot-starting`) sur la première case orthogonale libre. Il ne s'épuise pas,
+  il ne se ramasse pas : c'est le meuble qui porte le stock, et il compte dans la
+  capacité de matériaux comme n'importe quel dépôt (150 + 150 = 300).
 
-**Contrôle de l'étape 2 (2026-12-14)** — six questions, mesurées sur l'état neuf :
+**Le montant, mesuré le 14/12** (banc de référence, bois en stock + dépôt) :
+
+| Bois au départ | Porte de l'âge 1 |
+|---|---|
+| **8 (retenu)** | **t56** |
+| 12 | t78 |
+| 16 | t84 |
+| 20 | t119 |
+| 30 (premier choix du propriétaire) | t95 |
+
+La cause est la porte elle-même : elle demande 24 bouches **et** 200 de
+nourriture, et le bois libre fait bâtir des maisons avant les huttes — plus de
+bouches, plus de repas à stocker. Rejoué avec l'ordre « nourriture d'abord » :
+t90, donc ce n'est pas l'ordre du joueur de référence qui sauve 30 bois. La
+promesse « la porte s'ouvre dans la première saison » tient avec 8, et elle
+tombait avec 30.
+
+Pistes mesurées et écartées : 30 bois en stock seul → t95 ; bois semé sur la
+carte et ramassé 1/tick → t61, puis t72 si on garde en plus 8 en stock ;
+Centre à 2 bois/tick → t112.
+
+**Contrôle de l'étape 2 (2026-12-14)** — mesuré sur un état neuf :
 
 | Question | Réponse mesurée |
 |---|---|
-| Combien de piles neuves, à quelle distance ? | **1 pile**, sur une case **orthogonale** du Centre (distance 1) |
-| Le montant est-il celui du contenu ? | 30, la valeur de `START_WOOD_DEPOSIT` lue par le jeu |
-| Le semis évite-t-il une case déjà prise ? | oui : premier voisin = baie → pile posée ailleurs ; premier voisin = pierre → idem |
-| Le bois se ramasse-t-il sans route ? | oui, **1/tick** : 5 bois en stock et 25 dans la pile au tick 5 |
-| Le dépôt survit-il à une sauvegarde ? | oui, 1 pile retrouvée sur 1 après `serialize` + `parseSave` |
-| D'autres ressources apparaissent-elles ? | non : pierre 6 → 6, nourriture 22 → 22 |
-| Deux Centres sèment-ils deux piles ? | non : le second est refusé, piles 9 → 9 |
-| Une case sans voisin libre existe-t-elle ? | **0 sur la carte livrée** : le semis ne peut pas échouer |
+| Le bois du kit est-il disponible tout de suite ? | oui : **8** en stock à la pose, avant le premier tick |
+| Combien de dépôts, à quelle distance ? | **1**, `depot-starting`, sur une case **orthogonale** du Centre |
+| Faut-il attendre un chantier ? | non : `operational`, `constructionTicksLeft` **0** |
+| Apparaît-il un gisement nouveau ? | non : **8** piles de bois avant, **8** après |
+| Que devient la capacité de matériaux ? | **150 → 300** (le dépôt compte) |
+| Le dépôt survit-il à une sauvegarde ? | oui : **1** dépôt, capacité **300**, bois **8** après aller-retour |
+| La porte de l'âge 1 ? | **t56**, la valeur d'avant |
+| Deux Centres, deux dépôts ? | non : le second Centre est refusé (`colonyCenterExists`) |
 
-Ce que le contrôle ne dit PAS : à quoi ressemble la pile à l'écran. Aucun œil
-n'a vu le rendu du dépôt ni sa position visuelle autour du Centre.
+Ce que le contrôle ne dit PAS : à quoi ressemblent le dépôt et sa position à
+l'écran. Aucun œil ne les a vus.
 
 ### Étape 3 — le bâtiment « dépôt » — **LIVRÉE (branche A : le dépôt crée le plafond)**
 

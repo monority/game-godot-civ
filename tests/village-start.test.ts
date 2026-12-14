@@ -3,7 +3,7 @@ import { cellKey } from "@/domain/shared/cells.js";
 import { createInitialState, type GameState } from "@/domain/simulation/state.js";
 import { applyCommand } from "@/domain/simulation/commands.js";
 import { stepTicks } from "@/domain/simulation/tick.js";
-import { START_KIT, START_WOOD_DEPOSIT } from "@/content/openings.js";
+import { START_KIT } from "@/content/openings.js";
 import { SHIPPED_FOOD_DEPOSITS } from "@/content/world.js";
 import { foodCapacity, waterCapacity } from "@/domain/storage/storage.js";
 import { parseSave, serialize } from "@/application/persistence/save.js";
@@ -80,10 +80,11 @@ describe("village start (step 167)", () => {
     expect(Object.keys(state.buildings)).toHaveLength(0);
     expect(state.population).toBe(START_KIT.population);
     expect(state.population).toBe(5);
-    // 2026-12-14 : le kit est 0 / 0 / 0 — le bois de départ n'est plus dans le
-    // stock, il est semé SUR LA CARTE à la pose du Centre (`START_WOOD_DEPOSIT`,
-    // 30 bois, test suivant).
-    expect(state.resources.wood).toBe(0);
+    // 2026-12-14 : la nourriture et l'eau restent à 0 (« on part de rien »), mais
+    // le bois du kit (8, le prix de la carrière) est DANS le stock : payable au
+    // premier tick. La pose du Centre y ajoute le dépôt qui le porte (test
+    // suivant, propriétaire : « que ça rentre disponible tout de suite »).
+    expect(state.resources.wood).toBe(8);
     expect(state.resources.food).toBe(0);
     expect(state.resources.water).toBe(0);
     // Nothing is wasted at the first tick: the caps are wider than the kit.
@@ -96,7 +97,7 @@ describe("village start (step 167)", () => {
     expect(Object.keys(state.foodDeposits).length).toBeGreaterThan(0);
   });
 
-  it("places the Center for free, operational at once, and seeds the starting wood", () => {
+  it("places the Center for free, operational at once, with a depot beside it", () => {
     const state = village();
     const before = {
       foodDeposits: structuredClone(state.foodDeposits),
@@ -111,21 +112,22 @@ describe("village start (step 167)", () => {
     expect(center.status).toBe("operational");
     expect(center.constructionTicksLeft).toBe(0);
     // Free: the stock and the foraging grounds are untouched by the pose.
-    expect(state.resources.wood).toBe(0);
+    expect(state.resources.wood).toBe(START_KIT.wood);
     expect(state.resources.food).toBe(0);
     expect(state.foodDeposits).toEqual(before.foodDeposits);
 
-    // 2026-12-14 (propriétaire) : « Le bois se pose à côté du centre de
-    // colonie. » UNE pile neuve, sur une case ORTHOGONALE du Centre, à 30 bois —
-    // le kit du joueur, qu'il ramasse avec son Centre.
-    const seeded = Object.keys(state.woodDeposits).filter((key) => !before.woodKeys.includes(key));
-    expect(seeded).toHaveLength(1);
-    const [sx = -9, sy = -9] = seeded[0]!.split(",").map(Number);
-    expect(Math.abs(sx - spot.x) + Math.abs(sy - spot.y)).toBe(1);
-    expect(state.woodDeposits[seeded[0]!]).toEqual({
-      remaining: START_WOOD_DEPOSIT,
-      capacity: START_WOOD_DEPOSIT,
-    });
+    // 2026-12-14 (propriétaire) : « quand on place le centre de colonie, il
+    // faudrait qu'un dépôt se crée juste à côté et qu'il boive directement
+    // dedans [...] que ça rentre disponible tout de suite ». UN dépôt, gratuit,
+    // déjà opérationnel, sur une case ORTHOGONALE du Centre — et AUCUN gisement
+    // nouveau sur la carte : le bois du kit est déjà dans le stock.
+    const depots = Object.values(state.buildings).filter((b) => b.type === "depot");
+    expect(depots).toHaveLength(1);
+    const depot = depots[0]!;
+    expect(Math.abs(depot.x - spot.x) + Math.abs(depot.y - spot.y)).toBe(1);
+    expect(depot.status).toBe("operational");
+    expect(depot.constructionTicksLeft).toBe(0);
+    expect(Object.keys(state.woodDeposits).sort()).toEqual(before.woodKeys);
   });
 
   it("refuses a SECOND Center, and every illegal cell", () => {

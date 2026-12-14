@@ -1,5 +1,5 @@
-import { D2_OPENING, START_WOOD_DEPOSIT } from "@/content/openings.js";
-import { COLONY_CENTER_ID, createBuilding } from "@/domain/building/building.js";
+import { D2_OPENING } from "@/content/openings.js";
+import { COLONY_CENTER_ID, STARTING_DEPOT_ID, createBuilding } from "@/domain/building/building.js";
 import { spiralSpot } from "@/domain/building/placement.js";
 import { createRoad } from "@/domain/road/road.js";
 import { cellKey, orthogonalNeighbors } from "@/domain/shared/cells.js";
@@ -75,20 +75,24 @@ export function seedForagingGrounds(
  * choose a site next to food instead of receiving land from the anchor.
  */
 /**
- * Poser le Centre sème le BOIS DU KIT sur une case voisine libre (2026-12-14,
- * propriétaire : « Le bois se pose à côté du centre de colonie. Quand on pose
- * le centre de colonie un dépôt se crée à côté. »).
+ * Poser le Centre pose aussi le DÉPÔT DE DÉPART à côté (2026-12-14, propriétaire :
+ * « quand on place le centre de colonie, il faudrait qu'un dépôt se crée juste à
+ * côté et qu'il boive directement dedans [...] le dépôt est relié à notre
+ * inventaire global [...] que ça rentre disponible tout de suite, pas que je dois
+ * attendre que le bois se charge »).
  *
- * C'est la seule ressource que la pose crée, et elle a une raison écrite : c'est
- * le kit de départ du joueur, `START_WOOD_DEPOSIT` (30 bois). Le Centre ne
- * ramasse que sur un gisement ADJACENT, et sur la carte livrée 32 cases libres
- * sur 540 (5,9 %) touchent une pile : sans ce dépôt, 94 % des placements n'ont
- * aucune action payable (carrière 8 bois, camp 2 pierre, maison 3 bois).
+ * Deux choses, une seule case : le bois du kit est DANS LE STOCK GLOBAL dès la
+ * pose (payable au premier tick, rien à ramasser), et un bâtiment `depot`
+ * gratuit et déjà monté se pose sur la première case orthogonale libre. C'est le
+ * meuble qui porte ce stock, et il compte dans la capacité de matériaux comme
+ * n'importe quel dépôt.
  *
- * Step187 avait retiré la clairière de 60 bois de Step169 (« il faudrait
- * l'enlever c'est bizzare ») ; elle revient à 30, avec sa justification, et le
- * stock du kit reste à 0 : le bois est sur la carte, pas dans une réserve
- * invisible.
+ * Pourquoi ce dépôt existe : le Centre ne ramasse que sur un gisement ADJACENT,
+ * et sur la carte livrée 32 cases libres sur 540 (5,9 %) touchent une pile — sans
+ * lui, 94 % des placements n'auraient aucune action payable (carrière 8 bois,
+ * camp 2 pierre, maison 3 bois). Mesuré le 14/12 : 8 bois en stock + ce dépôt
+ * garde la porte à t56 ; 30 bois la poussent à t95, parce que le bois libre
+ * pousse à bâtir des maisons avant d'avoir de quoi manger.
  */
 export function placeColonyCenter(state: GameState, x: number, y: number): void {
   const anchor = createBuilding(COLONY_CENTER_ID, "colonyCenter", x, y);
@@ -97,11 +101,11 @@ export function placeColonyCenter(state: GameState, x: number, y: number): void 
   anchor.status = "operational";
   anchor.constructionTicksLeft = 0;
   state.buildings[COLONY_CENTER_ID] = anchor;
-  seedStartingWood(state, x, y);
+  placeStartingDepot(state, x, y);
 }
 
-/** Le premier voisin libre du Centre reçoit le bois du kit. */
-function seedStartingWood(state: GameState, x: number, y: number): void {
+/** Le premier voisin libre du Centre reçoit le dépôt du kit (gratuit, actif). */
+function placeStartingDepot(state: GameState, x: number, y: number): void {
   for (const cell of orthogonalNeighbors(x, y)) {
     if (cell.x < 0 || cell.y < 0) continue;
     if (cell.x >= state.world.width || cell.y >= state.world.height) continue;
@@ -109,7 +113,11 @@ function seedStartingWood(state: GameState, x: number, y: number): void {
     const key = cellKey(cell.x, cell.y);
     if (state.woodDeposits[key] || state.stoneDeposits[key] || state.foodDeposits[key]) continue;
     if (Object.values(state.buildings).some((b) => b.x === cell.x && b.y === cell.y)) continue;
-    state.woodDeposits[key] = { remaining: START_WOOD_DEPOSIT, capacity: START_WOOD_DEPOSIT };
+    const depot = createBuilding(STARTING_DEPOT_ID, "depot", cell.x, cell.y);
+    // Le kit arrive monté : le joueur n'a rien payé et n'attend pas le chantier.
+    depot.status = "operational";
+    depot.constructionTicksLeft = 0;
+    state.buildings[STARTING_DEPOT_ID] = depot;
     return;
   }
 }
