@@ -57,6 +57,18 @@ export const D2_OPENING = {
 // sous 50 % avant le premier départ. Le joueur a donc le temps de poser le
 // camp, la route, la première hutte et le premier puits — la découverte se fait
 // dans la jauge, pas dans une mort instantanée.
+//
+// 2026-12-14 (propriétaire, second passage) : « On devrait commencer le jeu avec
+// plus de bois sinon on peut facilement se bloquer. genre 30. Le bois se pose à
+// côté du centre de colonie. » Le bois du kit QUITTE le stock : il est semé sur
+// la carte, sur une case voisine du Centre, et le joueur le ramasse avec son
+// Centre (1/tick) ou avec un camp. Voir `START_WOOD_DEPOSIT`.
+//
+// Pourquoi il en faut : le Centre ne ramasse que sur un gisement ADJACENT, et
+// sur la carte livrée 32 cases libres sur 540 (5,9 %) touchent une pile de bois
+// — mesuré le 14/12. Sans bois au départ, 94 % des placements n'ont donc AUCUNE
+// action payable (carrière 8 bois, camp 2 pierre, maison 3 bois) : la partie
+// est morte à la pose du Centre.
 export const START_KIT = {
   population: 5,
   food: 0,
@@ -64,3 +76,18 @@ export const START_KIT = {
   wood: 0,
   planks: 0,
 } as const;
+
+/**
+ * Le bois du kit de départ (2026-12-14, propriétaire : « genre 30 »), semé sur
+ * une case VOISINE du Centre à sa pose.
+ *
+ * Pourquoi sur la carte et pas dans le stock : le propriétaire veut que le bois
+ * « se pose à côté du centre de colonie ». Une pile visible se ramasse (Centre
+ * 1/tick, camp 2/tick), se voit et ne peut pas se confondre avec un cadeau
+ * invisible. C'est la clairière de Step169 qui revient, avec sa raison écrite
+ * et un montant qui laisse une marge : 30 paient la carrière (8), le camp
+ * (2 pierre), deux maisons (6) et une erreur. Step187 l'avait retirée parce
+ * qu'elle apparaissait sans raison et valait 60 ; elle revient à 30, et c'est
+ * le kit du joueur qui la justifie.
+ */
+export const START_WOOD_DEPOSIT = 30;

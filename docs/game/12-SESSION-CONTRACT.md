@@ -35,9 +35,13 @@ One session is **50 to 120 ticks — 25 to 60 seconds of simulation at 1×**, an
 longer only because a player reads and thinks (wall-clock time is not measured;
 no human playtest has happened). The measured minimum is executable:
 `tests/session-contract.test.ts` plays the shipped board with the repository's
-player, and the gate is open at **tick 57** — inside the first season (60
-ticks) — with **24 colonists, 32 beds, 200 food, one technology and 100 % of
-satisfaction**. Since Step184 (2026-12-12) the Age-1 door asks a colony that
+player, and the gate is open at **tick 61** — one tick past the first season
+(60 ticks) since Step188 (2026-12-14), with **24 colonists, 32 beds, 200 food,
+one technology and 100 % of satisfaction**. The gate opened at t56 while the
+kit's wood was in the stock (Step187); it now stands on the ground beside the
+Center, and the Center gathers it one log a tick, so the first quarry waits
+until the eighth tick instead of the first. Re-dated with its cause, not
+reworded: amounts of 12, 16, 20, 24 and 30 wood all open at t61. Since Step184 (2026-12-12) the Age-1 door asks a colony that
 FEEDS itself: 24 mouths and 200 of larder, next to the held satisfaction band and
 one technology. The numbers this page carried until 2026-12-12 (tick 37, 14
 colonists, 2 technologies, 100 food) belonged to the Step154 door and are

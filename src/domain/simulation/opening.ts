@@ -1,4 +1,4 @@
-import { D2_OPENING } from "@/content/openings.js";
+import { D2_OPENING, START_WOOD_DEPOSIT } from "@/content/openings.js";
 import { COLONY_CENTER_ID, createBuilding } from "@/domain/building/building.js";
 import { spiralSpot } from "@/domain/building/placement.js";
 import { createRoad } from "@/domain/road/road.js";
@@ -75,19 +75,21 @@ export function seedForagingGrounds(
  * choose a site next to food instead of receiving land from the anchor.
  */
 /**
- * Le bois de la clairière (Step169) : le Centre s'installe avec quelques arbres
- * à portée.
+ * Poser le Centre sème le BOIS DU KIT sur une case voisine libre (2026-12-14,
+ * propriétaire : « Le bois se pose à côté du centre de colonie. Quand on pose
+ * le centre de colonie un dépôt se crée à côté. »).
  *
- * Pourquoi c'est une loi et pas une décoration : le kit de départ est 0/0/0, et
- * le seul filet anti-blocage est le bois que le Centre ramasse (1/tick) — or ce
- * ramassage exige un gisement ADJACENT. Mesuré sur le plateau vide : un Centre
- * posé loin des piles ne rendait rien, le camp gratuit restait sans main faute
- * de route connectée, et la colonie ne coupait plus jamais (0 bois au tick 200).
- * La clairière rend le plancher vrai : il y a toujours de quoi poser le premier
- * camp, et le Centre le ramasse même sans route.
+ * C'est la seule ressource que la pose crée, et elle a une raison écrite : c'est
+ * le kit de départ du joueur, `START_WOOD_DEPOSIT` (30 bois). Le Centre ne
+ * ramasse que sur un gisement ADJACENT, et sur la carte livrée 32 cases libres
+ * sur 540 (5,9 %) touchent une pile : sans ce dépôt, 94 % des placements n'ont
+ * aucune action payable (carrière 8 bois, camp 2 pierre, maison 3 bois).
+ *
+ * Step187 avait retiré la clairière de 60 bois de Step169 (« il faudrait
+ * l'enlever c'est bizzare ») ; elle revient à 30, avec sa justification, et le
+ * stock du kit reste à 0 : le bois est sur la carte, pas dans une réserve
+ * invisible.
  */
-const CLEARING_WOOD = 60;
-
 export function placeColonyCenter(state: GameState, x: number, y: number): void {
   const anchor = createBuilding(COLONY_CENTER_ID, "colonyCenter", x, y);
   // Two-tick construction belongs to the buildings the player buys, not to the
@@ -95,11 +97,11 @@ export function placeColonyCenter(state: GameState, x: number, y: number): void 
   anchor.status = "operational";
   anchor.constructionTicksLeft = 0;
   state.buildings[COLONY_CENTER_ID] = anchor;
-  seedClearing(state, x, y);
+  seedStartingWood(state, x, y);
 }
 
-/** Le premier voisin libre du Centre reçoit une petite pile de bois. */
-function seedClearing(state: GameState, x: number, y: number): void {
+/** Le premier voisin libre du Centre reçoit le bois du kit. */
+function seedStartingWood(state: GameState, x: number, y: number): void {
   for (const cell of orthogonalNeighbors(x, y)) {
     if (cell.x < 0 || cell.y < 0) continue;
     if (cell.x >= state.world.width || cell.y >= state.world.height) continue;
@@ -107,7 +109,7 @@ function seedClearing(state: GameState, x: number, y: number): void {
     const key = cellKey(cell.x, cell.y);
     if (state.woodDeposits[key] || state.stoneDeposits[key] || state.foodDeposits[key]) continue;
     if (Object.values(state.buildings).some((b) => b.x === cell.x && b.y === cell.y)) continue;
-    state.woodDeposits[key] = { remaining: CLEARING_WOOD, capacity: CLEARING_WOOD };
+    state.woodDeposits[key] = { remaining: START_WOOD_DEPOSIT, capacity: START_WOOD_DEPOSIT };
     return;
   }
 }
