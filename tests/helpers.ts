@@ -121,9 +121,14 @@ export function stockedState(config: Parameters<typeof createInitialState>[0]): 
   // (opening, milestones, stone-age loop) set `state.age = 1` themselves and say
   // so.
   state.age = 2;
-  state.resources.wood += 200;
-  state.resources.planks += 200;
-  state.resources.stone += 200;
+  // Step188 : les matériaux ont désormais un plafond (base 150). Le fixture
+  // garnit donc SOUS ce plafond (100 de chaque, + le stock du jour 0 = 112 de
+  // bois) : au-delà, le tick écrête et le test mesurerait le plafond au lieu de
+  // la loi qu'il vise. Les tests qui parlent du plafond le disent eux-mêmes
+  // (`storage.test.ts`).
+  state.resources.wood += 100;
+  state.resources.planks += 100;
+  state.resources.stone += 100;
   // The treasury ships empty (2026-12-04) and roads are paid from Age 2 on, so
   // a fixture that builds freely needs money as soon as it steps past the
   // stone age — otherwise every road is refused with `insufficientMoney` and

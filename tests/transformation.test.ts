@@ -60,6 +60,8 @@ describe("transformation invariants (Step006)", () => {
 
   it("transforms nothing without a worker or without a full batch (all-or-nothing)", () => {
     const idle = freshState();
+    // Step188 : ce test mesure la TRANSFORMATION, pas le plafond du dépôt.
+    idle.rules.storage.materialBaseCapacity = 100_000;
     stripToAnchor(idle);
     // L'entretien commence à l'âge 3 (propriétaire, 2026-12-05) : c'est la
     // seule ligne que ce fixture paie, il la lit donc là où elle existe.
@@ -82,6 +84,7 @@ describe("transformation invariants (Step006)", () => {
     expect(idle.resources.planks).toBe(0);
 
     const short = freshState();
+    short.rules.storage.materialBaseCapacity = 100_000; // Step188 : idem
     placeStaffedWorkshop(short);
     short.resources.wood = 1;
     assignJobs(short); // un lot incomplet : la loi ne dote pas l'atelier
@@ -89,6 +92,7 @@ describe("transformation invariants (Step006)", () => {
     expect(short.resources).toMatchObject({ wood: 1, planks: 0 });
 
     const empty = freshState();
+    empty.rules.storage.materialBaseCapacity = 100_000; // Step188 : idem
     placeStaffedWorkshop(empty);
     // The stocked fixture now carries timber (Step151): an empty stock has to be
     // stated for the "no lot, no planks" case to measure the law.

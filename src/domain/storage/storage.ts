@@ -46,9 +46,38 @@ export const BASE_WATER_CAPACITY = 600;
 export const FOOD_PER_WAREHOUSE = 600;
 export const WATER_PER_WAREHOUSE = 400;
 
+/**
+ * Plafond des MATÉRIAUX (bois, pierre, planches) — Step188 étape 3, décision du
+ * propriétaire (2026-12-14) : un dépôt qui stocke « toutes les ressources »
+ * exige d'abord un plafond pour les matériaux, sinon il n'ajoute rien.
+ *
+ * Jusqu'ici les matériaux s'empilaient sans limite (mesuré : 898 bois à l'âge 3
+ * sur la ligne de référence, et 1 433 sur un banc tenu). Le plafond est le même
+ * pour les trois, parce qu'un dépôt n'a pas de raison de préférer le bois à la
+ * pierre et qu'un seul chiffre se lit.
+ *
+ * Pourquoi 150 : c'est le seul réglage qui ne change RIEN à ce qui est déjà
+ * mesuré jusqu'à l'âge 2 (76 bois, 75 pierre, 0 planche à l'âge 1) tout en
+ * faisant du dépôt une vraie décision ensuite (330 bois à l'âge 2 = 2 dépôts,
+ * 898 à l'âge 3 = 5 dépôts).
+ */
+export const BASE_MATERIAL_CAPACITY = 150;
+export const MATERIAL_PER_DEPOT = 150;
+
 /** Operational warehouses: active flag + operational status (mothball removes). */
 function operationalWarehouses(state: GameState): number {
   return countActiveOfType(state.buildings, "warehouse");
+}
+
+/** Opérationnels comme les entrepôts : un dépôt au repos ne stocke plus. */
+function operationalDepots(state: GameState): number {
+  return countActiveOfType(state.buildings, "depot");
+}
+
+/** Le plafond commun aux trois matériaux (bois, pierre, planches). */
+export function materialCapacity(state: GameState): number {
+  const rules = state.rules.storage;
+  return rules.materialBaseCapacity + operationalDepots(state) * rules.materialPerDepot;
 }
 
 export function foodCapacity(state: GameState): number {
@@ -66,12 +95,29 @@ export function waterCapacity(state: GameState): number {
  * lost — the clamp never eats what colonists would have consumed. Famine
  * semantics unchanged.
  */
-export function clampStorage(state: GameState): { foodWasted: number; waterWasted: number } {
+interface StorageWaste {
+  foodWasted: number;
+  waterWasted: number;
+  /** Step188 : le débordement des trois matériaux, plafonné au dépôt près. */
+  woodWasted: number;
+  stoneWasted: number;
+  planksWasted: number;
+}
+
+export function clampStorage(state: GameState): StorageWaste {
   const foodCap = foodCapacity(state);
   const waterCap = waterCapacity(state);
   const foodWasted = Math.max(0, state.resources.food - foodCap);
   const waterWasted = Math.max(0, state.resources.water - waterCap);
   if (foodWasted > 0) state.resources.food = foodCap;
   if (waterWasted > 0) state.resources.water = waterCap;
-  return { foodWasted, waterWasted };
+
+  const materialCap = materialCapacity(state);
+  const woodWasted = Math.max(0, state.resources.wood - materialCap);
+  const stoneWasted = Math.max(0, state.resources.stone - materialCap);
+  const planksWasted = Math.max(0, state.resources.planks - materialCap);
+  if (woodWasted > 0) state.resources.wood = materialCap;
+  if (stoneWasted > 0) state.resources.stone = materialCap;
+  if (planksWasted > 0) state.resources.planks = materialCap;
+  return { foodWasted, waterWasted, woodWasted, stoneWasted, planksWasted };
 }

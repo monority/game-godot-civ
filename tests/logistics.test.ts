@@ -102,6 +102,10 @@ describe("logistics constants", () => {
 describe("distance and efficiency", () => {
   it("BFS follows the road graph from the warehouse", () => {
     const state = freshState();
+    // Step188 : ce test mesure la LOGISTIQUE d'un camp (2 × 60 %), pas le
+    // plafond des matériaux. Le plafond est relevé pour que la lecture soit
+    // celle de la loi testée.
+    state.rules.storage.materialBaseCapacity = 100_000;
     setupCorridor(state, 31);
     const map = buildLogisticsMap(state);
     mustOk(applyCommand(state, { kind: "placeBuilding", type: "lumberCamp", x: 12, y: 3 }));
@@ -116,6 +120,10 @@ describe("distance and efficiency", () => {
     // The pure curve is pinned above; this pins the WIRING into phase 3 —
     // 23 hops = 100 − 11×4 → floor 60 → floor(2 × 0.6) = 1 wood/tick.
     const state = freshState();
+    // Step188 : ce test mesure la LOGISTIQUE d'un camp (2 × 60 %), pas le
+    // plafond des matériaux. Le plafond est relevé pour que la lecture soit
+    // celle de la loi testée.
+    state.rules.storage.materialBaseCapacity = 100_000;
     setupCorridor(state, 31);
     mustOk(applyCommand(state, { kind: "placeBuilding", type: "lumberCamp", x: 23, y: 3 }));
     state.population = Math.max(state.population, 1);
@@ -144,6 +152,10 @@ describe("distance and efficiency", () => {
 
   it("the free radius includes its last cell and decays from the next", () => {
     const state = freshState();
+    // Step188 : ce test mesure la LOGISTIQUE d'un camp (2 × 60 %), pas le
+    // plafond des matériaux. Le plafond est relevé pour que la lecture soit
+    // celle de la loi testée.
+    state.rules.storage.materialBaseCapacity = 100_000;
     setupCorridor(state, 31);
     const map = buildLogisticsMap(state);
     expect(logisticsEfficiencyPercent(state, probe(12, 3), map)).toBe(100);
@@ -155,12 +167,20 @@ describe("distance and efficiency", () => {
     // the nearest one: rounding here would hand out free output at every
     // fractional band of the curve (13..17 hops all sit above .5).
     const state = freshState();
+    // Step188 : ce test mesure la LOGISTIQUE d'un camp (2 × 60 %), pas le
+    // plafond des matériaux. Le plafond est relevé pour que la lecture soit
+    // celle de la loi testée.
+    state.rules.storage.materialBaseCapacity = 100_000;
     setupCorridor(state, 31);
     expect(applyLogistics(state, probe(13, 3), 2)).toBe(1);
   });
 
   it("a mothballed warehouse stops extending the network", () => {
     const state = freshState();
+    // Step188 : ce test mesure la LOGISTIQUE d'un camp (2 × 60 %), pas le
+    // plafond des matériaux. Le plafond est relevé pour que la lecture soit
+    // celle de la loi testée.
+    state.rules.storage.materialBaseCapacity = 100_000;
     setupCorridor(state, 31);
     mustOk(applyCommand(state, { kind: "placeBuilding", type: "warehouse", x: 30, y: 1 }));
     stepTicks(state, 2); // the second hub must be operational to seed the BFS
@@ -176,6 +196,10 @@ describe("distance and efficiency", () => {
 
   it("the wheelbarrow widens the free radius, not the floor", () => {
     const state = freshState();
+    // Step188 : ce test mesure la LOGISTIQUE d'un camp (2 × 60 %), pas le
+    // plafond des matériaux. Le plafond est relevé pour que la lecture soit
+    // celle de la loi testée.
+    state.rules.storage.materialBaseCapacity = 100_000;
     setupCorridor(state, 31);
     expect(logisticsEfficiencyPercent(state, probe(20, 3))).toBe(68);
 

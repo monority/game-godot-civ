@@ -59,6 +59,9 @@ function placeExtractor(
 describe("wood extraction (Step003 contract)", () => {
   it("a staffed camp extracts +2 and drains the deposit, capped at the remaining stock", () => {
     const state = freshState();
+    // Step188 : ce test mesure l'EXTRACTION, pas le plafond du dépôt. Le
+    // plafond de matériaux est donc relevé pour que rien ne soit écrêté ici.
+    state.rules.storage.materialBaseCapacity = 100_000;
     const id = placeExtractor(state, "lumberCamp", 3, 3);
     // The stocked fixture carries 200 timber, and this test reads the EXACT
     // stock after one tick: start from nothing so the reading is the law's.

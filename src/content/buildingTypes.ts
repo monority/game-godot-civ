@@ -18,6 +18,7 @@ export type BuildingType =
   | "lumberCamp"
   | "quarry"
   | "park"
+  | "depot"
   | "warehouse"
   | "colonyCenter";
 

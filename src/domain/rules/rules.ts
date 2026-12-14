@@ -25,6 +25,12 @@ interface StorageRules {
   waterBaseCapacity: number;
   foodPerWarehouse: number;
   waterPerWarehouse: number;
+  /**
+   * Step188 : bois, pierre et planches ont désormais un plafond, et le dépôt
+   * l'élève. Un seul chiffre pour les trois matériaux (voir `storage.ts`).
+   */
+  materialBaseCapacity: number;
+  materialPerDepot: number;
 }
 
 /** La jauge de satisfaction : sa pente, son seuil, son délai de départ. */

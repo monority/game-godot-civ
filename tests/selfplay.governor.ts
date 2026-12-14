@@ -16,7 +16,7 @@ import {
 import { TECH_DEFINITIONS } from "@/content/techs.js";
 import { canAdvanceAge } from "@/domain/progression/progression.js";
 import { moneyExists } from "@/domain/economy/economy.js";
-import { foodCapacity, waterCapacity } from "@/domain/storage/storage.js";
+import { foodCapacity, materialCapacity, waterCapacity } from "@/domain/storage/storage.js";
 import { housingCapacity } from "@/domain/population/population.js";
 import { isActive } from "@/domain/building/building.js";
 import { maxResidenceLevel, residenceLevelDefinition } from "@/content/residence.js";
@@ -1545,6 +1545,8 @@ interface TurnReadings {
   banking: boolean;
   foodPinned: boolean;
   waterPinned: boolean;
+  /** Step188 : un matériau touche son plafond, donc le bois déborde. */
+  materialPinned: boolean;
   reserve: ReturnType<typeof planFoodReserve>;
   structuralFoodGap: boolean;
   farmHeadroom: boolean;
@@ -1597,12 +1599,18 @@ function readHousingCap(o: TurnOptions): number {
  */
 function readFoodPressure(
   state: GameState,
-): Pick<TurnReadings, "foodPinned" | "waterPinned" | "reserve" | "structuralFoodGap" | "farmHeadroom"> {
+): Pick<
+  TurnReadings,
+  "foodPinned" | "waterPinned" | "materialPinned" | "reserve" | "structuralFoodGap" | "farmHeadroom"
+> {
   const pop = state.population;
   const reserve = planFoodReserve(state);
   return {
     foodPinned: state.resources.food >= foodCapacity(state) - 1,
     waterPinned: state.resources.water >= waterCapacity(state) - 1,
+    // Step188 : le plafond des matériaux est commun aux trois, et c'est le BOIS
+    // qui déborde le premier dans toutes les lignes mesurées.
+    materialPinned: state.resources.wood >= materialCapacity(state) - 1,
     reserve,
     structuralFoodGap: state.resources.food < reserve.triageFloor && foodProductionPerTick(state) < pop,
     farmHeadroom:
@@ -1680,7 +1688,7 @@ function coreActions(
   r: TurnReadings,
   o: TurnContext,
 ): Array<[boolean, () => boolean]> {
-  const { banking, foodPinned, waterPinned, reserve, structuralFoodGap, farmHeadroom } = r;
+  const { banking, foodPinned, waterPinned, materialPinned, reserve, structuralFoodGap, farmHeadroom } = r;
   return [
     [banking && structuralFoodGap && farmHeadroom, () => tryBuild(state, "farm", true, 0)],
     [
@@ -1707,6 +1715,13 @@ function coreActions(
         countType(state, "workshop") < o.workshopCap &&
         canPay(state, "workshop", { moneyFloor: 50 }),
       () => tryBuild(state, "workshop", true, 0),
+    ],
+    // Step188 : le bois déborde au plafond des matériaux. Le dépôt est la
+    // réponse, et il passe AVANT l'entrepôt : il coûte 5 bois, ne demande ni
+    // planche ni pierre, et sans lui la colonie perd sa production.
+    [
+      !banking && materialPinned && countType(state, "depot") < 20 && canPay(state, "depot", { reserve: false }),
+      () => tryBuild(state, "depot", false, 0),
     ],
     [
       !banking &&

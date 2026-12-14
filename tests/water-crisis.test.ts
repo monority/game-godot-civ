@@ -460,6 +460,12 @@ describe("hydric worker reserve (Step081 rule C)", () => {
   ): GameState {
     const state = stockedState(CONFIG);
     stripToAnchor(state);
+    // Step188 : ce fixture bâtit seize fermes et des puits à l'âge 2 (payés en
+    // planches) pour mesurer la RÉSERVE hydrique. Le plafond des matériaux est
+    // donc relevé : il n'est pas le sujet, et son stock de planches doit tenir
+    // la construction.
+    state.rules.storage.materialBaseCapacity = 100_000;
+    state.resources.planks = 500;
     state.resources.money = 10000;
     state.resources.food = 1000;
     const add = (type: "farm" | "well", withRoad: boolean) => {

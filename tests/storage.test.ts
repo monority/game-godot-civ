@@ -3,7 +3,14 @@ import type { GameState } from "@/domain/simulation/state.js";
 import { applyCommand } from "@/domain/simulation/commands.js";
 import { stepTicks } from "@/domain/simulation/tick.js";
 import { getColonyStats } from "@/application/queries/stats.js";
-import { clampStorage, foodCapacity, waterCapacity } from "@/domain/storage/storage.js";
+import {
+  BASE_MATERIAL_CAPACITY,
+  MATERIAL_PER_DEPOT,
+  clampStorage,
+  foodCapacity,
+  materialCapacity,
+  waterCapacity,
+} from "@/domain/storage/storage.js";
 import { freeCell, grantTech, mustOk, stripToAnchor , stockedState} from "./helpers.js";
 
 const CONFIG = { seed: "storage-test", width: 16, height: 16 };
@@ -25,6 +32,42 @@ function placeWarehouse(state: GameState): string {
   if (!id) throw new Error("warehouse missing");
   return id;
 }
+
+describe("material capacity — the depot (Step188)", () => {
+  it("caps wood, stone and planks at the base, and wastes the overflow", () => {
+    const state = freshState();
+    stripToAnchor(state);
+    expect(materialCapacity(state)).toBe(BASE_MATERIAL_CAPACITY);
+    state.resources.wood = BASE_MATERIAL_CAPACITY + 40;
+    state.resources.stone = BASE_MATERIAL_CAPACITY + 2;
+    state.resources.planks = BASE_MATERIAL_CAPACITY;
+    expect(clampStorage(state)).toMatchObject({ woodWasted: 40, stoneWasted: 2, planksWasted: 0 });
+    expect(state.resources).toMatchObject({
+      wood: BASE_MATERIAL_CAPACITY,
+      stone: BASE_MATERIAL_CAPACITY,
+      planks: BASE_MATERIAL_CAPACITY,
+    });
+  });
+
+  it("raises the ceiling by one step per operational depot, and loses it when mothballed", () => {
+    const state = freshState();
+    stripToAnchor(state);
+    state.resources.wood = 20; // le dépôt coûte 5 bois
+    const spot = freeCell(state);
+    mustOk(applyCommand(state, { kind: "placeBuilding", type: "depot", x: spot.x, y: spot.y }));
+    stepTicks(state, 2); // operational
+    expect(materialCapacity(state)).toBe(BASE_MATERIAL_CAPACITY + MATERIAL_PER_DEPOT);
+
+    state.resources.wood = BASE_MATERIAL_CAPACITY + MATERIAL_PER_DEPOT;
+    expect(clampStorage(state).woodWasted).toBe(0);
+
+    const depot = Object.values(state.buildings).find((b) => b.type === "depot");
+    if (!depot) throw new Error("depot missing");
+    mustOk(applyCommand(state, { kind: "setBuildingActive", id: depot.id, active: false }));
+    expect(materialCapacity(state)).toBe(BASE_MATERIAL_CAPACITY);
+    expect(clampStorage(state).woodWasted).toBe(MATERIAL_PER_DEPOT);
+  });
+});
 
 describe("storage capacity (Step031)", () => {
   it("counts operational warehouses only, gates on planks, and reaches the stats surface", () => {
@@ -63,9 +106,20 @@ describe("storage capacity (Step031)", () => {
   it("discards overflow, clamps after consumption, and never exceeds capacity", () => {
     const overflow = freshState();
     stripToAnchor(overflow);
+    // Step188 : ce cas parle de la nourriture et de l'eau ; les matériaux sont
+    // mis à zéro pour que leur propre débordement ne brouille pas la lecture.
+    overflow.resources.wood = 0;
+    overflow.resources.stone = 0;
+    overflow.resources.planks = 0;
     overflow.resources.food = 700;
     overflow.resources.water = 700;
-    expect(clampStorage(overflow)).toEqual({ foodWasted: 100, waterWasted: 100 });
+    expect(clampStorage(overflow)).toEqual({
+      foodWasted: 100,
+      waterWasted: 100,
+      woodWasted: 0,
+      stoneWasted: 0,
+      planksWasted: 0,
+    });
     expect(overflow.resources).toMatchObject({ food: 600, water: 600 });
 
     const pinned = freshState();
