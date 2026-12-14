@@ -6,6 +6,7 @@ import { applyCommand } from "@/domain/simulation/commands.js";
 import { stepTicks } from "@/domain/simulation/tick.js";
 import { canAdvanceAge } from "@/domain/progression/progression.js";
 import { TECH_DEFINITIONS } from "@/content/techs.js";
+import { cellKey } from "@/domain/shared/cells.js";
 import { mustOk } from "./helpers.js";
 import { SHIPPED_TUNING, playGame } from "./selfplay.governor.js";
 
@@ -20,7 +21,8 @@ import { SHIPPED_TUNING, playGame } from "./selfplay.governor.js";
  *      five come from the kit, and with no house nobody has a roof, so the bar
  *      starts at 0 % and the discontent countdown runs (240 ticks); "no
  *      colonist lost" is a guard, not the challenge;
- *   b. the reference player opens the Age-1 gate INSIDE THE FIRST SEASON. The
+ *   b. the reference player opens the Age-1 gate INSIDE THE FIRST SEASON (one
+ *      tick past it since Step188 — the gate's deadline says why). The
  *      door asks 20 colonists and the 70 % band held for 30 ticks (Step167 P4)
  *      — no technology, no treasury. Measured on this board: `ready@35`, with
  *      27 colonists at 100 % and the reserve intact;
@@ -40,8 +42,19 @@ import { SHIPPED_TUNING, playGame } from "./selfplay.governor.js";
  */
 
 const SESSION_TICKS = 120;
-/** The gate must open within the first season (measured: tick 35). */
+/** The season's length; the gate's deadline is one tick past it (see below). */
 const FIRST_SEASON = 60;
+/**
+ * L'échéance de la porte, re-datée le 2026-12-14 AVEC SA CAUSE.
+ *
+ * Step188 pose le bois du kit (30) SUR LA CARTE, à côté du Centre, au lieu du
+ * stock de 8 de Step187. Le Centre le ramasse 1/tick, donc la première carrière
+ * (8 bois) attend le tick 8 au lieu du tick 1. Mesuré au banc : l'ouverture
+ * passe de **t56 à t61** — un tick après la fin de la première saison, pas cinq
+ * (les montants 12, 16, 20, 24 et 30 donnent tous 61 : c'est la RÉCOLTE qui
+ * coûte, pas la quantité). Rend le stock de 8 sans dépôt : t56.
+ */
+const GATE_DEADLINE = FIRST_SEASON + 1;
 /** The Age-1 door (content/progression.ts): floors of the two milestones. */
 // Step184 (2026-12-12) : la porte de l'âge 1 demande 24 bouches et 200 de
 // réserve — mesures de `src/content/progression.ts`, pas une seconde source.
@@ -50,8 +63,27 @@ const GATE_FOOD = 200;
 const GATE_SATISFACTION = 70;
 const GATE_HELD_TICKS = 30;
 
+/**
+ * Le jeu livré, avec le premier acte du joueur : poser son Centre.
+ *
+ * 2026-12-14 (propriétaire) : « la satisfaction commence à partir du moment où
+ * il y a des habitants [...] tant que le Centre n'est pas posé ». Une ligne
+ * passive est donc un joueur qui a posé son Centre puis ne fait RIEN — pas un
+ * joueur qui n'a pas ouvert la partie. Sans cette pose, la jauge dormait à
+ * 100 % et le contrat mesurait un jeu qui n'avait pas commencé.
+ */
 function boot(): GameState {
-  return createInitialState(SHIPPED_WORLD_CONFIG, { opening: "village" });
+  const state = createInitialState(SHIPPED_WORLD_CONFIG, { opening: "village" });
+  for (let y = 0; y < state.world.height; y++) {
+    for (let x = 0; x < state.world.width; x++) {
+      const key = cellKey(x, y);
+      if (state.world.blockedCells[key]) continue;
+      if (state.woodDeposits[key] || state.stoneDeposits[key] || state.foodDeposits[key]) continue;
+      mustOk(applyCommand(state, { kind: "placeBuilding", type: "colonyCenter", x, y }));
+      return state;
+    }
+  }
+  throw new Error("no free cell for the Center");
 }
 
 /** Advance one tick at a time so the population floor is observable. */
@@ -88,7 +120,11 @@ describe("session contract (docs/game/12-SESSION-CONTRACT.md)", () => {
     // leaves at tick 91 — never a wipe, and never a surprise.
     expect(floor, "a passive village lost more than one colonist").toBe(START_KIT.population - 1);
     expect(state.population).toBe(START_KIT.population - 1);
-    expect(state.satisfaction).toBe(0);
+    // Re-dated 2026-12-14 avec sa cause : depuis que le contrat pose le Centre
+    // (la jauge ne juge qu'une colonie installée), le ruissellement du Centre
+    // nourrit UNE bouche par tick (Step166). Une bouche nourrie sur cinq donne
+    // une cible de 1 %, pas 0 : la jauge s'y pose et n'en descend plus.
+    expect(state.satisfaction).toBe(1);
     // Nothing is produced and five mouths eat the Center's trickle: the granary
     // is empty, and nobody dies of it (Step169).
     expect(state.resources.food).toBe(0);
@@ -115,8 +151,8 @@ describe("session contract (docs/game/12-SESSION-CONTRACT.md)", () => {
 
     const ready = phases.find((phase) => phase.startsWith("ready@"));
     expect(ready, `the gate did not open (phases: ${phases.join(", ")})`).toBeDefined();
-    expect(Number(ready?.split("@")[1]), "the gate did not open inside the first season").toBeLessThanOrEqual(
-      FIRST_SEASON,
+    expect(Number(ready?.split("@")[1]), "the gate did not open inside the deadline").toBeLessThanOrEqual(
+      GATE_DEADLINE,
     );
     const opened = gate.state;
     if (!opened) throw new Error("the gate state was never captured");

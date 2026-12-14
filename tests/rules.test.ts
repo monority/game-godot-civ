@@ -34,10 +34,6 @@ import { clampStorage } from "@/domain/storage/storage.js";
 
 const CONFIG = { seed: "rules-test", width: 16, height: 16 };
 
-function village() {
-  return createInitialState(CONFIG, { opening: "village" });
-}
-
 describe("rules — la difficulté livrée", () => {
   it("résout `standard` et le donne à l'état", () => {
     const state = createInitialState(CONFIG);
@@ -61,26 +57,29 @@ describe("rules — la difficulté livrée", () => {
 
 describe("rules — la simulation les lit", () => {
   it("laisse la jauge descendre au pas de SES règles", () => {
-    const standard = village();
+    // 2026-12-14 : la jauge ne juge qu'une colonie installée (Centre posé) ;
+    // l'ouverture par défaut en porte un, l'ouverture `village` non.
+    const standard = createInitialState(CONFIG);
     updateSatisfaction(standard, 0, 0);
     expect(standard.satisfaction).toBe(98); // pente livrée : 2 points
 
-    const harsh = village();
+    const harsh = createInitialState(CONFIG);
     harsh.rules.satisfaction.decayPerTick = 7;
     updateSatisfaction(harsh, 0, 0);
     expect(harsh.satisfaction).toBe(93);
   });
 
   it("fait partir un colon au délai de SES règles", () => {
-    const state = village();
+    const state = createInitialState(CONFIG);
     state.rules.satisfaction.departureTicks = 2;
     state.satisfaction = 0;
     state.mecontentementTicks = 0;
+    const population = state.population;
 
     updateSatisfaction(state, 0, 0);
-    expect(state.population).toBe(5);
+    expect(state.population).toBe(population);
     updateSatisfaction(state, 0, 0);
-    expect(state.population).toBe(4);
+    expect(state.population).toBe(population - 1);
   });
 
   it("plafonne le stock à SES capacités et perd le surplus", () => {
@@ -88,7 +87,14 @@ describe("rules — la simulation les lit", () => {
     state.rules.storage.foodBaseCapacity = 100;
     state.resources.food = 500;
 
-    expect(clampStorage(state)).toEqual({ foodWasted: 400, waterWasted: 0 });
+    // Step188 : le clamp renvoie aussi le débordement des matériaux (aucun ici).
+    expect(clampStorage(state)).toEqual({
+      foodWasted: 400,
+      waterWasted: 0,
+      woodWasted: 0,
+      stoneWasted: 0,
+      planksWasted: 0,
+    });
     expect(state.resources.food).toBe(100);
   });
 
