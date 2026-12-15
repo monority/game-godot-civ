@@ -34,7 +34,8 @@ export const PALETTE_GROUPS: PaletteGroup[] = [
     id: "industry",
     // Step188 : le dépôt est rangé avec l'industrie — c'est un meuble de stock,
     // pas un poste de survie, et il ne produit rien.
-    types: ["lumberCamp", "quarry", "depot", "workshop", "warehouse"],
+    // Step189 : le grand dépôt suit le petit, dans la même rangée.
+    types: ["lumberCamp", "quarry", "depot", "largeDepot", "workshop", "warehouse"],
   },
 ];
 

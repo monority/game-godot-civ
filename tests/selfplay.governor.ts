@@ -1722,13 +1722,7 @@ function coreActions(
         canPay(state, "workshop", { moneyFloor: 50 }),
       () => tryBuild(state, "workshop", true, 0),
     ],
-    // Step188 : le bois déborde au plafond des matériaux. Le dépôt est la
-    // réponse, et il passe AVANT l'entrepôt : il coûte 5 bois, ne demande ni
-    // planche ni pierre, et sans lui la colonie perd sa production.
-    [
-      !banking && materialPinned && countType(state, "depot") < 20 && canPay(state, "depot", { reserve: false }),
-      () => tryBuild(state, "depot", false, 0),
-    ],
+    ...materialStorageActions(state, banking, materialPinned),
     [
       !banking &&
         (foodPinned ||
@@ -1737,6 +1731,34 @@ function coreActions(
         countType(state, "warehouse") < 4 &&
         canPay(state, "warehouse", { moneyFloor: 60 }),
       () => tryBuild(state, "warehouse", false, 20),
+    ],
+  ];
+}
+
+/**
+ * Step188/189 : quand un matériau touche son plafond, le dépôt est la réponse.
+ * À l'âge 2 le grand dépôt passe avant le petit (un bâtiment porte trois
+ * dépôts, payé en planches et en pierre, Maçonnerie requise) ; le petit reste
+ * le repli, et les deux passent AVANT l'entrepôt : sans eux la colonie perd sa
+ * production.
+ */
+function materialStorageActions(
+  state: GameState,
+  banking: boolean,
+  pinned: boolean,
+): Array<[boolean, () => boolean]> {
+  return [
+    [
+      !banking &&
+        pinned &&
+        state.age >= 2 &&
+        countType(state, "largeDepot") < 20 &&
+        canPay(state, "largeDepot", { reserve: false }),
+      () => tryBuild(state, "largeDepot", false, 0),
+    ],
+    [
+      !banking && pinned && countType(state, "depot") < 20 && canPay(state, "depot", { reserve: false }),
+      () => tryBuild(state, "depot", false, 0),
     ],
   ];
 }

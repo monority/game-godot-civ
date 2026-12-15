@@ -26,6 +26,8 @@ export const GLYPHS: Record<string, string> = {
   warehouse: "h",
   lumberCamp: "c",
   quarry: "q",
+  depot: "d",
+  largeDepot: "L",
 };
 
 export function signed(value: number): string {
@@ -148,6 +150,6 @@ export function formatMap(state: GameState): string {
     }
     rows.push(String(y).padStart(3, " ") + " " + row);
   }
-  rows.push(`x=lane (column), y=row · A anchor · r residence · f farm · w well · s workshop · p park · h warehouse · c camp · q quarry · + road · # deposit · ^ terrain`);
+  rows.push(`x=lane (column), y=row · A anchor · r residence · f farm · w well · s workshop · p park · h warehouse · c camp · q quarry · d depot · L large depot · + road · # deposit · ^ terrain`);
   return rows.join("\n");
 }

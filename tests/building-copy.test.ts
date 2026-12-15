@@ -23,8 +23,11 @@ import { pollutionContributionPerTick } from "@/domain/environment/environment.j
 import { WOOD_REGROWTH_PER_PARK_PER_TICK } from "@/domain/resource/forest.js";
 import {
   BASE_FOOD_CAPACITY,
+  BASE_MATERIAL_CAPACITY,
   BASE_WATER_CAPACITY,
   FOOD_PER_WAREHOUSE,
+  MATERIAL_PER_DEPOT,
+  MATERIAL_PER_LARGE_DEPOT,
   WATER_PER_WAREHOUSE,
 } from "@/domain/storage/storage.js";
 
@@ -97,5 +100,9 @@ describe("the building copy reads the law, it does not copy it", () => {
     expect(BUILDING_DETAIL.warehouse).toContain(String(WATER_PER_WAREHOUSE));
     expect(BUILDING_DETAIL.warehouse).toContain(String(BASE_FOOD_CAPACITY));
     expect(BUILDING_DETAIL.warehouse).toContain(String(BASE_WATER_CAPACITY));
+    // Step189 : les deux dépôts annoncent le plafond qu'ils élèvent.
+    expect(BUILDING_DETAIL.depot).toContain(String(MATERIAL_PER_DEPOT));
+    expect(BUILDING_DETAIL.largeDepot).toContain(String(MATERIAL_PER_LARGE_DEPOT));
+    expect(BUILDING_DETAIL.largeDepot).toContain(String(BASE_MATERIAL_CAPACITY));
   });
 });

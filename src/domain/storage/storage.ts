@@ -63,6 +63,12 @@ export const WATER_PER_WAREHOUSE = 400;
  */
 export const BASE_MATERIAL_CAPACITY = 150;
 export const MATERIAL_PER_DEPOT = 150;
+/**
+ * Step189 : le grand dépôt (âge 2) porte TROIS dépôts en un seul bâtiment.
+ * C'est sa raison d'être : un plafond plus haut sans multiplier les cases et
+ * les chantiers, payé en planches et en pierre taillée.
+ */
+export const MATERIAL_PER_LARGE_DEPOT = 450;
 
 /** Operational warehouses: active flag + operational status (mothball removes). */
 function operationalWarehouses(state: GameState): number {
@@ -70,14 +76,18 @@ function operationalWarehouses(state: GameState): number {
 }
 
 /** Opérationnels comme les entrepôts : un dépôt au repos ne stocke plus. */
-function operationalDepots(state: GameState): number {
-  return countActiveOfType(state.buildings, "depot");
+function operationalDepots(state: GameState, type: "depot" | "largeDepot"): number {
+  return countActiveOfType(state.buildings, type);
 }
 
 /** Le plafond commun aux trois matériaux (bois, pierre, planches). */
 export function materialCapacity(state: GameState): number {
   const rules = state.rules.storage;
-  return rules.materialBaseCapacity + operationalDepots(state) * rules.materialPerDepot;
+  return (
+    rules.materialBaseCapacity +
+    operationalDepots(state, "depot") * rules.materialPerDepot +
+    operationalDepots(state, "largeDepot") * rules.materialPerLargeDepot
+  );
 }
 
 export function foodCapacity(state: GameState): number {

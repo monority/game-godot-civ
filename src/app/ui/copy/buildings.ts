@@ -6,6 +6,7 @@ import {
   BASE_WATER_CAPACITY,
   FOOD_PER_WAREHOUSE,
   MATERIAL_PER_DEPOT,
+  MATERIAL_PER_LARGE_DEPOT,
   WATER_PER_WAREHOUSE,
 } from "@/domain/storage/storage.js";
 import {
@@ -75,6 +76,7 @@ export const BUILDING_DETAIL: Record<BuildingType, string> = {
   quarry: `+${String(STONE_PER_QUARRY_PER_TICK)} pierre/tick depuis les gisements adjacents (avec un ouvrier ; la technologie ajoute) · émet de la pollution`,
   park: `Absorbe ${String(-pollutionContributionPerTick("park"))} pollution/tick, régénère ${String(WOOD_REGROWTH_PER_PARK_PER_TICK)} bois adjacent/tick`,
   depot: `+${String(MATERIAL_PER_DEPOT)} de plafond pour le bois, la pierre et les planches (base ${String(BASE_MATERIAL_CAPACITY)}) · sans ouvrier`,
+  largeDepot: `+${String(MATERIAL_PER_LARGE_DEPOT)} de plafond pour le bois, la pierre et les planches (base ${String(BASE_MATERIAL_CAPACITY)}) · sans ouvrier`,
   warehouse: `+${String(FOOD_PER_WAREHOUSE)} nourriture / +${String(WATER_PER_WAREHOUSE)} eau de stockage (base ${String(BASE_FOOD_CAPACITY)} / ${String(BASE_WATER_CAPACITY)}) · sans ouvrier`,
   colonyCenter: `+${String(WOOD_PER_COLONY_CENTER_PER_TICK)} bois/tick · toujours actif · ne peut être retiré ni mis au repos`,
 };

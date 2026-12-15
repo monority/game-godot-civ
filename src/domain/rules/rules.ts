@@ -31,6 +31,8 @@ interface StorageRules {
    */
   materialBaseCapacity: number;
   materialPerDepot: number;
+  /** Step189 : ce qu'un grand dépôt (âge 2) ajoute au même plafond. */
+  materialPerLargeDepot: number;
 }
 
 /** La jauge de satisfaction : sa pente, son seuil, son délai de départ. */
