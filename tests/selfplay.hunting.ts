@@ -21,6 +21,20 @@ export function liveGameHomes(state: GameState): Deposits {
   return homes;
 }
 
+/** L'aire d'un camp : l'aire d'un troupeau voisine du camp, ou `null`. */
+export function campHome(
+  state: GameState,
+  camp: { x: number; y: number },
+): string | null {
+  for (const [key, deposit] of Object.entries(state.foodDeposits)) {
+    if (deposit.kind !== "game") continue;
+    const home = deposit.home ?? key;
+    const { x, y } = parseCellKey(home);
+    if (Math.abs(camp.x - x) + Math.abs(camp.y - y) === 1) return home;
+  }
+  return null;
+}
+
 /** Les aires encore sans camp voisin : le placement d'un camp y est neuf. */
 export function unservedGameHomes(state: GameState): Deposits {
   const camps = Object.values(state.buildings).filter((b) => b.type === "huntingCamp");

@@ -10,8 +10,14 @@ import {
 } from "@/content/gathering.js";
 import { serialize } from "@/application/persistence/save-format.js";
 import { parseSave } from "@/application/persistence/save.js";
-import { playGame, SHIPPED_TUNING } from "./selfplay.governor.js";
+import {
+  playGame,
+  relocateEmptyHuntingCamp,
+  SHIPPED_TUNING,
+} from "./selfplay.governor.js";
+import { campHome, liveGameHomes, unservedGameHomes } from "./selfplay.hunting.js";
 import { SHIPPED_WORLD_CONFIG } from "@/content/world.js";
+import { foodPostsBuilt } from "./selfplay.stoneage.js";
 
 /**
  * Le gibier mobile (Step191, propriétaire 2026-12-15 : « le gibier bouge »).
@@ -152,6 +158,48 @@ describe("mobile game herds (Step191)", () => {
       expect(served.has(home!)).toBe(false);
       served.add(home!);
     }
+  });
+
+  it("moves a hunting camp whose herd is gone to a live home, and retires it when none is left", () => {
+    const state = herdState();
+    state.foodDeposits = {
+      [cellKey(5, 5)]: { remaining: 0, capacity: 800, kind: "game", home: cellKey(5, 5) },
+      [cellKey(9, 9)]: { remaining: 800, capacity: 800, kind: "game", home: cellKey(9, 9) },
+    };
+    state.resources.wood = 20;
+    state.resources.stone = 20;
+    state.buildings["hunt-1"] = {
+      id: "hunt-1",
+      type: "huntingCamp",
+      x: 4,
+      y: 5,
+      status: "operational",
+      constructionTicksLeft: 0,
+      staffed: true,
+      active: true,
+      level: 1,
+      wood: 0,
+    };
+    expect(campHome(state, { x: 4, y: 5 })).toBe(cellKey(5, 5));
+    expect(Object.keys(liveGameHomes(state))).toEqual([cellKey(9, 9)]);
+    expect(Object.keys(unservedGameHomes(state))).toEqual([cellKey(9, 9)]);
+
+    expect(relocateEmptyHuntingCamp(state, "first")).toBe(true);
+    expect(state.buildings["hunt-1"]).toBeUndefined();
+    const moved = Object.values(state.buildings).filter((b) => b.type === "huntingCamp");
+    expect(moved).toHaveLength(1);
+    expect(campHome(state, moved[0]!)).toBe(cellKey(9, 9));
+
+    // Le nouveau camp sort de chantier, puis son aire meurt aussi : il
+    // s'éteint au lieu de garder une main pour rien.
+    moved[0]!.status = "operational";
+    moved[0]!.active = true;
+    state.foodDeposits[cellKey(9, 9)]!.remaining = 0;
+    expect(relocateEmptyHuntingCamp(state, "first")).toBe(true);
+    const all = Object.values(state.buildings).filter((b) => b.type === "huntingCamp");
+    expect(all).toHaveLength(1);
+    expect(all[0]!.active).toBe(false);
+    expect(foodPostsBuilt(state)).toBe(0);
   });
 
   it("continues identically after a save and reload in the middle of a move", () => {

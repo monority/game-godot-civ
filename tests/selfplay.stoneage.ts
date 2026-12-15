@@ -11,6 +11,7 @@ import {
   groundInReach,
 } from "@/domain/production/gathering.js";
 import { moneyExists } from "@/domain/economy/economy.js";
+import { isActive } from "@/domain/building/building.js";
 import { foodCapacity } from "@/domain/storage/storage.js";
 import { foodEquilibriumStock } from "@/domain/storage/spoilage.js";
 import { FOOD_SPOILAGE_RATE_PER_TICK } from "@/content/conservation.js";
@@ -44,7 +45,10 @@ export function farmsNeeded(state: GameState, population: number): number {
  */
 export function foodPostsBuilt(state: GameState): number {
   if (state.age >= 2) return countOf(state, "farm");
-  return countOf(state, "gatheringHut") + countOf(state, "huntingCamp");
+  const camps = Object.values(state.buildings).filter(
+    (b) => b.type === "huntingCamp" && isActive(b),
+  ).length;
+  return countOf(state, "gatheringHut") + camps;
 }
 
 /** Rendement nominal d'un poste de nourriture de l'âge (hutte 8, ferme 12+). */

@@ -21,6 +21,7 @@ import { housingCapacity } from "@/domain/population/population.js";
 import { isActive } from "@/domain/building/building.js";
 import { maxResidenceLevel, residenceLevelDefinition } from "@/content/residence.js";
 import { canPay, retireDeadHuts } from "./selfplay.stoneage.js";
+import { campHome, liveGameHomes, unservedGameHomes } from "./selfplay.hunting.js";
 import { applyMothballBands, type MothballReport } from "./selfplay.mothballs.js";
 import { growthGroups, groupOf, planOrder, type GrowthDeps } from "./selfplay.growth.js";
 
@@ -1175,6 +1176,38 @@ function placeNearDeposit(
 }
 
 /**
+ * Step191 — un camp de chasseurs dont l'aire est morte (troupeau vidé) est
+ * déplacé vers une aire de troupeau vivant encore sans camp ; s'il n'y en a
+ * plus, le camp s'éteint. La même forme que `relocateEmptyCamp` : on essaie
+ * d'abord sur une copie pour ne jamais perdre le camp sans nouveau toit, puis
+ * on retire l'ancien. Le camp ne suit PAS un troupeau qui sort de sa portée :
+ * l'aire est le point fixe où il revient, et un déplacement coûterait deux fois
+ * le prix pour un troupeau qui revient au pas suivant.
+ */
+export function relocateEmptyHuntingCamp(
+  state: GameState,
+  depositPolicy: DepositPolicy,
+): boolean {
+  const live = liveGameHomes(state);
+  const dead = Object.values(state.buildings).find((b) => {
+    if (b.type !== "huntingCamp" || !isActive(b)) return false;
+    const home = campHome(state, b);
+    return home !== null && live[home] === undefined;
+  });
+  if (!dead) return false;
+  const unserved = unservedGameHomes(state);
+  if (Object.keys(unserved).length === 0) {
+    return applyCommand(state, { kind: "setBuildingActive", id: dead.id, active: false }).ok;
+  }
+  const probe = structuredClone(state);
+  if (!tryBuildNearDeposit(probe, "huntingCamp", unserved, true, 0, depositPolicy)) {
+    return false;
+  }
+  if (!applyCommand(state, { kind: "removeBuilding", id: dead.id }).ok) return false;
+  return tryBuildNearDeposit(state, "huntingCamp", unserved, true, 0, depositPolicy);
+}
+
+/**
  * P0 (2026-12-04) — the stone-age gesture the bench was missing: **move the
  * camp to the wood**.
  *
@@ -1680,6 +1713,9 @@ function buildActions(
   // pierre reste sur une pile morte — ce que le banc des Steps 032–151
   // faisait, et ce que §9.1.5 du dossier Step151 a mesuré.
   if (o.relocateCamp) relocateEmptyCamp(state, o.depositPolicy);
+  // Step191 : un camp de chasseurs dont l'aire est vidée suit le gibier vivant,
+  // ou s'éteint quand il n'y en a plus — sinon il garde une main pour rien.
+  if (o.opening === "village") relocateEmptyHuntingCamp(state, o.depositPolicy);
   // Step153 (P3) : les mains rendues par une hutte morte vont à la chaîne.
   retireDeadHuts(state);
   return [...coreActions(state, r, o), ...growthActions(state, r, o)];
