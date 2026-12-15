@@ -20,8 +20,16 @@ export function createTooltip(root: HTMLElement): (
       return;
     }
     tooltip.textContent = text;
-    tooltip.style.left = `${clientX + 14}px`;
-    tooltip.style.top = `${clientY + 14}px`;
     tooltip.hidden = false;
+    // Step191 bis (lisibilité) : le survol restait collé au pointeur et
+    // sortait de la fenêtre près du bord droit. On le mesure et on le ramène
+    // dans la fenêtre, marge de 8 px.
+    const margin = 8;
+    const width = tooltip.offsetWidth;
+    const height = tooltip.offsetHeight;
+    const left = Math.max(margin, Math.min(clientX + 14, window.innerWidth - width - margin));
+    const top = Math.max(margin, Math.min(clientY + 14, window.innerHeight - height - margin));
+    tooltip.style.left = `${left}px`;
+    tooltip.style.top = `${top}px`;
   };
 }

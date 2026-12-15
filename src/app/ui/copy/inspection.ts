@@ -124,20 +124,32 @@ export function loadBearingClause(ticks: number): string {
   return ` · porteur : le mettre au repos ferme l'admission dans ${ticks} ticks`;
 }
 
+/**
+ * L'état d'un bâtiment dans les mots de l'écran (Step191 bis, lisibilité) :
+ * l'inspecteur affichait `building-1 — huntingCamp · underConstruction`, les
+ * mots du modèle au lieu des mots du joueur.
+ */
+export function buildingStatusLabel(status: "underConstruction" | "operational"): string {
+  return status === "operational" ? "opérationnel" : "en construction";
+}
+
 export function buildingLabel(input: {
-  id: string;
-  type: string;
-  status: string;
+  displayName: string;
+  status: "underConstruction" | "operational";
   active: boolean;
   levelLine: string;
 }): string {
-  return `${input.id} — ${input.type} · ${input.status}${input.active ? "" : " · au repos"}${
+  const status = buildingStatusLabel(input.status);
+  return `${input.displayName} · ${status}${input.active ? "" : " · au repos"}${
     input.levelLine === "" ? "" : ` · ${input.levelLine}`
   }`;
 }
 
-export function buildingStatusLine(id: string, type: string, status: string): string {
-  return `${id} : ${type} · ${status}`;
+export function buildingStatusLine(
+  displayName: string,
+  status: "underConstruction" | "operational",
+): string {
+  return `${displayName} : ${buildingStatusLabel(status)}`;
 }
 
 export function roadLabelLine(key: string): string {

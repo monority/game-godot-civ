@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { cellKey, parseCellKey } from "@/domain/shared/cells.js";
 import { createInitialState, type GameState } from "@/domain/simulation/state.js";
 import { stepTicks } from "@/domain/simulation/tick.js";
-import { moveGameHerds } from "@/domain/world/herds.js";
+import { herdRangeCells, moveGameHerds } from "@/domain/world/herds.js";
 import {
   GAME_HERD_MOVE_CHANCE,
   GAME_HERD_MOVE_EVERY,
@@ -128,6 +128,25 @@ describe("mobile game herds (Step191)", () => {
     const [key] = readHerd(state);
     const cell = parseCellKey(key);
     expect(Math.abs(cell.x - 5) + Math.abs(cell.y - 5)).toBeLessThanOrEqual(GAME_HERD_RANGE);
+  });
+
+  it("shows the herd's whole range around its home, not around where it stands", () => {
+    const state = herdState();
+    state.foodDeposits = {
+      [cellKey(8, 5)]: { remaining: 800, capacity: 800, kind: "game", home: cellKey(5, 5) },
+      [cellKey(2, 2)]: { remaining: 2000, capacity: 2000 },
+      [cellKey(9, 9)]: { remaining: 0, capacity: 800, kind: "game", home: cellKey(9, 9) },
+    };
+    const cells = herdRangeCells(state, cellKey(8, 5));
+    expect(cells).toHaveLength(12);
+    for (const c of cells) {
+      const d = Math.abs(c.x - 5) + Math.abs(c.y - 5);
+      expect(d).toBeGreaterThanOrEqual(1);
+      expect(d).toBeLessThanOrEqual(GAME_HERD_RANGE);
+    }
+    expect(cells).not.toContainEqual({ x: 5, y: 5 });
+    expect(herdRangeCells(state, cellKey(2, 2))).toBeNull();
+    expect(herdRangeCells(state, cellKey(9, 9))).toBeNull();
   });
 
   it("makes the village player build hunting camps next to herd homes, one per home", () => {

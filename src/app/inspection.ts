@@ -45,6 +45,7 @@ import { BUILDING_DEFINITIONS } from "@/content/buildings.js";
 import { houseChestCapacity } from "@/domain/building/heating.js";
 import {
   buildingLabel,
+  buildingStatusLabel,
   buildingStatusLine,
   foodGroundHoverLine,
   houseChestLine,
@@ -144,7 +145,7 @@ export function describeCell(state: GameState, x: number, y: number): string | n
     // three states in French, so the tooltip cannot stay English under a
     // French panel.
     const flags = [
-      building.status === "operational" ? "opérationnel" : "en construction",
+      buildingStatusLabel(building.status),
       building.staffed ? "avec ouvrier" : null,
       building.active ? null : "au repos",
     ].filter((flag): flag is string => Boolean(flag));
@@ -191,8 +192,7 @@ export function inspectionFor(state: GameState, x: number, y: number): Inspectio
       kind: "building",
       id: building.id,
       label: buildingLabel({
-        id: building.id,
-        type: building.type,
+        displayName: BUILDING_DEFINITIONS[building.type].displayName,
         status: building.status,
         active: building.active,
         levelLine,
@@ -212,7 +212,7 @@ export function inspectionFor(state: GameState, x: number, y: number): Inspectio
     };
     return {
       info,
-      status: buildingStatusLine(building.id, building.type, building.status),
+      status: buildingStatusLine(BUILDING_DEFINITIONS[building.type].displayName, building.status),
     };
   }
   const key = cellKey(x, y);

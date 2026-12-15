@@ -1,5 +1,11 @@
 import type { GameState } from "@/domain/simulation/state.js";
-import { cellKey, orthogonalNeighbors, parseCellKey, sortedCellKeys } from "@/domain/shared/cells.js";
+import {
+  cellKey,
+  diamondCells,
+  orthogonalNeighbors,
+  parseCellKey,
+  sortedCellKeys,
+} from "@/domain/shared/cells.js";
 import { createRng, hashString } from "@/domain/shared/rng.js";
 import { inBounds, isBlocked } from "@/domain/world/world.js";
 import { allRoadCells } from "@/domain/road/road.js";
@@ -81,4 +87,20 @@ function herdTargets(state: GameState, fromKey: string, home: string): string[] 
     targets.push(key);
   }
   return targets;
+}
+
+/**
+ * La zone où un troupeau peut se trouver (Step191 bis, lisibilité) : le
+ * losange de rayon `GAME_HERD_RANGE` autour de son AIRE, sans l'aire
+ * elle-même — le troupeau y revient, la case est le centre du losange.
+ * `null` si la case n'est pas un terrain de gibier vivant.
+ */
+export function herdRangeCells(
+  state: GameState,
+  key: string,
+): Array<{ x: number; y: number }> | null {
+  const deposit = state.foodDeposits[key];
+  if (!deposit || deposit.kind !== "game" || deposit.remaining <= 0) return null;
+  const home = parseCellKey(deposit.home ?? key);
+  return diamondCells(home.x, home.y, GAME_HERD_RANGE);
 }

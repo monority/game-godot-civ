@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BUILDING_DETAIL } from "@/app/ui/copy/buildings.js";
+import { buildingLabel, buildingStatusLine } from "@/app/ui/copy/inspection.js";
 import { RESIDENCE_LEVELS } from "@/content/residence.js";
 import {
   FOOD_PER_COLONIST_PER_TICK,
@@ -93,6 +94,30 @@ describe("the building copy reads the law, it does not copy it", () => {
     expect(BUILDING_DETAIL.workshop).toContain(
       String(pollutionContributionPerTick("workshop")),
     );
+  });
+
+  it("names a building in the player's words, never the model's", () => {
+    // Step191 bis : l'inspecteur affichait `building-1 — huntingCamp ·
+    // underConstruction`. Le nom vient du catalogue, l'état est en français.
+    expect(
+      buildingLabel({
+        displayName: "Camp de chasseurs",
+        status: "underConstruction",
+        active: true,
+        levelLine: "",
+      }),
+    ).toBe("Camp de chasseurs · en construction");
+    expect(buildingStatusLine("Camp de chasseurs", "underConstruction")).toBe(
+      "Camp de chasseurs : en construction",
+    );
+    expect(
+      buildingLabel({
+        displayName: "Maison",
+        status: "operational",
+        active: false,
+        levelLine: "niveau 1",
+      }),
+    ).toBe("Maison · opérationnel · au repos · niveau 1");
   });
 
   it("says the park's absorption and regrowth, and the warehouses' storage", () => {
