@@ -41,9 +41,9 @@ Chaque fiche de lot répond à ces cinq questions avant d'être codée.
 - [ ] Terrain vide → Centre : choisir un emplacement lisible.
 - [ ] Chaîne âge 1 : maison, puits, cueillette, camp de chasse, carrière,
       camp de bûcherons, dépôt, routes — chaque effet se voit.
-- [ ] Inspecteur et survols en français du joueur, tenus dans la fenêtre.
-- [ ] Troupeau mobile : aire et rayon visibles au survol.
-- [ ] Chantier visible : le bâtiment posé montre son chantier, un ouvrier
+- [x] Inspecteur et survols en français du joueur, tenus dans la fenêtre.
+- [x] Troupeau mobile : aire et rayon visibles au survol.
+- [x] Chantier visible : le bâtiment posé montre son chantier, un ouvrier
       vient le construire (visuel d'abord, loi inchangée).
 - [ ] Nourriture, eau, satisfaction, logement : lecture immédiate de l'état
       et de la cause.
@@ -54,8 +54,8 @@ Chaque fiche de lot répond à ces cinq questions avant d'être codée.
 
 | Lot | Contenu | Règle | Playtest |
 | --- | --- | --- | --- |
-| 1 Lisibilité | Inspecteur en français (nom du catalogue, état traduit), survol tenu dans la fenêtre, aire/rayon du troupeau au survol | inchangée | « Où est l'aire d'un troupeau, que fait ce bâtiment, que dit ce survol ? » |
-| 2 Chantier visible | Chantier + ouvrier animé sur un bâtiment en construction | inchangée | « Qu'est-ce qui se construit ici, et qui le construit ? » |
+| 1 Lisibilité | Inspecteur en français (nom du catalogue, état traduit), survol tenu dans la fenêtre, aire/rayon du troupeau au survol — **livré** | inchangée | « Où est l'aire d'un troupeau, que fait ce bâtiment, que dit ce survol ? » |
+| 2 Chantier visible | Chantier + ouvrier animé sur un bâtiment en construction — **livré** (`docs/roadmap/Step191bis-lot2-chantier-visible.md`) | inchangée | « Qu'est-ce qui se construit ici, et qui le construit ? » |
 | 3 Trajet de l'ouvrier | Un ouvrier marche jusqu'au chantier ; temps = distance ; dates remesurées | change (à mesurer) | « Pourquoi ce chantier avance lentement ? » |
 | suite | Extension de la cueillette aléatoire, montagne (forêt + pierre), etc. | à décider | à décider |
 
