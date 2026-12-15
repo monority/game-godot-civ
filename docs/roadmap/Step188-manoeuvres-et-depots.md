@@ -42,6 +42,11 @@ transporteurs** — les « emplois fillers ».
 2. **Le joueur peut poser un dépôt pour toutes les ressources.** Un bâtiment
    simple à l'âge 1 ; des dépôts plus avancés viendront plus tard.
 3. **Constructeur et transporteur sont un seul rôle** : le **manœuvre**.
+4. **Le manœuvre reste un pool automatique** (façon A, propriétaire 2026-12-15 :
+   « ok je penche pour A ») : les mains sans poste deviennent manœuvres sans
+   bâtiment à poser. Pas de centre de constructeurs ; un bâtiment plus avancé
+   qui élèverait le plafond du pool reste une piste pour plus tard, pas une
+   règle.
 
 ## 4. Les étapes, dans l'ordre
 
