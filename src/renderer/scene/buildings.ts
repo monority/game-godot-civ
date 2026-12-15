@@ -13,7 +13,9 @@ import {
   BUILDING_PALETTE,
   type BuildingMaterialCache,
 } from "../shapes.js";
+import { mannedSiteIds } from "@/domain/jobs/manoeuvres.js";
 import { TILE } from "./grid.js";
+import { siteScaffold, siteWorker } from "./site.js";
 
 const OVERLAY_TINTS: Record<OverlayTint, number> = {
   ok: 0x51cf66,
@@ -134,6 +136,7 @@ export function buildBuildings(
   const causeWarnings = new Map(
     (overlayMode === "causes" ? computeCauseWarnings(state) : []).map((mark) => [mark.key, mark.cause]),
   );
+  const manned = mannedSiteIds(state);
   for (const building of Object.values(state.buildings)) {
     const key = `${building.x},${building.y}`;
     const tint = tints.get(key);
@@ -149,6 +152,19 @@ export function buildBuildings(
     );
     meshes.position.set((building.x + 0.5) * TILE, 0, (building.y + 0.5) * TILE);
     applySiteStyle(meshes, tint, underConstruction);
+    if (underConstruction) {
+      // Lot 2 « chantier visible » : l'échafaudage et l'ouvrier restent opaques
+      // (ajoutés APRÈS applySiteStyle, qui ne rend que le bâtiment fantôme
+      // translucide). Un ouvrier n'apparaît que sur un chantier tenu par un
+      // manœuvre : la même liste que le tick.
+      meshes.add(siteScaffold());
+      if (manned.has(building.id)) {
+        const worker = siteWorker((building.x * 0.7 + building.y * 1.3) % 6.28);
+        worker.position.set(0.44, 0, 0.4);
+        worker.rotation.y = -0.65;
+        meshes.add(worker);
+      }
+    }
     const cause = causeWarnings.get(key);
     if (cause === "disconnected") {
       // The causes mode already draws the road sign for this one; drawing the

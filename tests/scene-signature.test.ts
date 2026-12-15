@@ -3,7 +3,7 @@ import type { GameState } from "@/domain/simulation/state.js";
 import { createInitialState } from "@/domain/simulation/state.js";
 import { applyCommand } from "@/domain/simulation/commands.js";
 import { sceneSignatures } from "@/renderer/scene/signature.js";
-import { freeCell, mustOk, stockedState } from "./helpers.js";
+import { freeCell, mustOk, stockedState, stripToAnchor } from "./helpers.js";
 
 /**
  * The renderer's rebuild cache (Step105) is only as safe as this signature: a
@@ -100,6 +100,23 @@ describe("scene signature (rebuild cache)", () => {
     mustOk(applyCommand(state, { kind: "placeRoads", cells: [`${String(spot.x)},${String(spot.y)}`] }));
 
     expect(sceneSignatures(state, "none").buildings).not.toBe(before);
+  });
+
+  it("changes when a construction site gains or loses its worker", () => {
+    // Lot 2 « chantier visible » : un ouvrier animé n'est dessiné que sur un
+    // chantier tenu par un manœuvre ; si la main libre disparaît, le rendu doit
+    // reconstruire le groupe pour retirer l'ouvrier.
+    const state = stockedState(CONFIG);
+    stripToAnchor(state);
+    state.population = 1;
+    for (let i = 0; i < 2; i += 1) {
+      const spot = freeCell(state);
+      mustOk(applyCommand(state, { kind: "placeBuilding", type: "residence", x: spot.x, y: spot.y }));
+    }
+    const one = sceneSignatures(state, "none").buildings;
+    state.population = 2;
+    const two = sceneSignatures(state, "none").buildings;
+    expect(two).not.toBe(one);
   });
 
   it("reads the shipped opening the same way twice", () => {

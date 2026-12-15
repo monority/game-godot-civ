@@ -7,7 +7,7 @@ import { payCrowding, payMaintenance, payWaterEmergency } from "@/domain/economy
 import { resolveEvents } from "@/domain/events/events.js";
 import { advanceWaterCrisis, updateWaterPressure } from "@/domain/water/water.js";
 import { maintainWorkplaces } from "@/domain/building/tools.js";
-import { manoeuvreCount } from "@/domain/jobs/manoeuvres.js";
+import { mannedSiteIds } from "@/domain/jobs/manoeuvres.js";
 import { BUILDING_DEFINITIONS } from "@/content/buildings.js";
 import { payResidenceUpkeep, writeResidenceLevels } from "@/domain/building/residence.js";
 
@@ -43,17 +43,15 @@ export interface Harvest {
 }
 
 function advanceConstruction(state: GameState): void {
-  // Step188 étape 5 : un chantier n'avance que sous un manœuvre (pool lu une
-  // fois, borné, dans `manoeuvres.ts`). Il porte d'abord les matériaux (−1 tant
-  // que le travail dépasse `constructionTicks`), puis construit à la cadence
-  // doublée (−2). Sans manœuvre, le chantier attend.
-  let builders = manoeuvreCount(state);
+  // Step188 étape 5 : un chantier n'avance que sous un manœuvre (liste lue
+  // dans `manoeuvres.ts`, la même que le rendu dessine). Il porte d'abord les
+  // matériaux (−1 tant que le travail dépasse `constructionTicks`), puis
+  // construit à la cadence doublée (−2). Sans manœuvre, le chantier attend.
+  const manned = mannedSiteIds(state);
   const ids = Object.keys(state.buildings).sort();
   for (const id of ids) {
     const building = state.buildings[id];
-    if (!building || building.status !== "underConstruction") continue;
-    if (builders <= 0) continue;
-    builders -= 1;
+    if (!building || building.status !== "underConstruction" || !manned.has(id)) continue;
     const buildTicks = BUILDING_DEFINITIONS[building.type].constructionTicks;
     const pace = building.constructionTicksLeft > buildTicks ? 1 : 2;
     building.constructionTicksLeft -= pace;

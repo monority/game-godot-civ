@@ -138,6 +138,7 @@ describe("mobile game herds (Step191)", () => {
       [cellKey(9, 9)]: { remaining: 0, capacity: 800, kind: "game", home: cellKey(9, 9) },
     };
     const cells = herdRangeCells(state, cellKey(8, 5));
+    if (!cells) throw new Error("no herd range");
     expect(cells).toHaveLength(12);
     for (const c of cells) {
       const d = Math.abs(c.x - 5) + Math.abs(c.y - 5);

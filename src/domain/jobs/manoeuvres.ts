@@ -52,3 +52,14 @@ export function manoeuvreCount(state: GameState): number {
   if (sites === 0) return 0;
   return Math.min(freeHands(state), sites, MANOEUVRE_POOL_MAX);
 }
+
+/**
+ * Les chantiers tenus par un manœuvre ce tick : les `manoeuvreCount(state)`
+ * premiers dans l'ordre canonique. Le tick et le rendu lisent la même liste
+ * (lot 2 « chantier visible ») : un ouvrier n'est dessiné que là où la loi
+ * donne vraiment un bras.
+ */
+export function mannedSiteIds(state: GameState): Set<string> {
+  const count = manoeuvreCount(state);
+  return new Set(constructionSites(state).slice(0, count).map((site) => site.id));
+}
