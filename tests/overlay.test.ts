@@ -11,7 +11,7 @@ import {
   type OverlayMode,
 } from "@/renderer/overlay.js";
 import { getResourceContributors } from "@/application/queries/analysis.js";
-import { stockedState, freeCell, mustOk, stripToAnchor } from "./helpers.js";
+import { finishConstruction, stockedState, freeCell, mustOk, stripToAnchor } from "./helpers.js";
 
 const CONFIG = { seed: "overlay-test", width: 16, height: 16 };
 
@@ -34,7 +34,11 @@ function staffedColony(): GameState {
     const home = freeCell(state);
     mustOk(applyCommand(state, { kind: "placeBuilding", type: "residence", x: home.x, y: home.y }));
   }
-  stepTicks(state, 6); // operational + admissions to pop 2
+  // Step188 étape 5 : le chantier finit au tick 2 (helper, fixture sans
+  // population), puis les admissions font comme avant.
+  stepTicks(state, 1);
+  finishConstruction(state);
+  stepTicks(state, 5); // operational + admissions to pop 2
   return state;
 }
 

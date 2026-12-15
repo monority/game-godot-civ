@@ -7,6 +7,7 @@ import { assignJobs, staffingDecision } from "@/domain/jobs/jobs.js";
 import { villageAccessCells } from "@/domain/jobs/jobs.access.js";
 import { buildingActivity } from "@/domain/building/activity.js";
 import { getStaffingOverview } from "@/application/queries/staffing.js";
+import { finishConstruction } from "./helpers.js";
 import {
   adjacentFree,
   freeCell,
@@ -71,7 +72,7 @@ function roadAndSpot(state: GameState): { spot: { x: number; y: number } } {
 function place(state: GameState, type: "workshop" | "lumberCamp" | "quarry" | "farm" | "well"): string {
   const { spot } = roadAndSpot(state);
   mustOk(applyCommand(state, { kind: "placeBuilding", type, x: spot.x, y: spot.y }));
-  stepTicks(state, 2);
+  finishConstruction(state);
   // By CELL, not by type: a second workshop of the same type must not answer
   // with the first one's id (that would report one post as two).
   const id = Object.values(state.buildings).find((b) => b.x === spot.x && b.y === spot.y)?.id;
@@ -138,7 +139,7 @@ describe("W1 inactivity reasons", () => {
 
     // The shell finishes: NOW the allocation can judge it, and it says the
     // cause is the missing worker, not the (present) wood.
-    stepTicks(state, 2);
+    finishConstruction(state);
     state.population = 0;
     state.resources.wood = 10;
     assignJobs(state);
@@ -178,7 +179,7 @@ describe("W1 inactivity reasons", () => {
     state.resources.stone = 200;
     const remote = isolatedSpot(state);
     mustOk(applyCommand(state, { kind: "placeBuilding", type: "workshop", x: remote.x, y: remote.y }));
-    stepTicks(state, 2); // it must be FINISHED before a cause applies
+    finishConstruction(state); // it must be FINISHED before a cause applies
     const remoteId = Object.values(state.buildings).find(
       (b) => b.x === remote.x && b.y === remote.y,
     )?.id;

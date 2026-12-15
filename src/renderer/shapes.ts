@@ -44,6 +44,7 @@ export const BUILDING_PALETTE: Record<BuildingType, BuildingPalette> = {
   quarry: { body: 0x7c828c, accent: 0xb0b8c4 },
   park: { body: 0x3f7a44, accent: 0x6dbf6a },
   warehouse: { body: 0x6b5a8a, accent: 0xa890c8 },
+  depot: { body: 0x8a7f63, accent: 0xc9b98f },
   colonyCenter: { body: 0x8a9455, accent: 0xd6e07a },
 };
 
@@ -104,6 +105,17 @@ function residence(parts: Parts, level: number): void {
 
 const BUILDERS: Record<BuildingType, (parts: Parts, level: number) => void> = {
   residence,
+  // Step188 : un dépôt est un TAS — deux rangs de rondins et une caisse ouverte
+  // par-dessus. Il ne doit pas se lire comme un atelier (rien n'y est fabriqué)
+  // ni comme un entrepôt (il est bas et incomplet).
+  depot: (parts) => {
+    parts.add(new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.14, 0.6), parts.body), 0, 0.07, 0);
+    parts.add(new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.16, 0.46), parts.accent), 0, 0.22, 0);
+    for (const side of [-1, 1]) {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.3, 0.06), parts.body);
+      parts.add(post, side * 0.26, 0.15, -0.2);
+    }
+  },
   farm: (parts) => {
     parts.add(new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.18, 0.55), parts.body), -0.05, 0.09, 0.08);
     const silo = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.42, 8), parts.accent);

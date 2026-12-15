@@ -50,6 +50,8 @@ function placeExtractor(
   if (type === "quarry") state.resources.planks = Math.max(state.resources.planks, 5);
   mustOk(applyCommand(state, { kind: "placeBuilding", type, x: spot.x, y: spot.y }));
   state.population = 1; // staffs the workplace at end of tick 2
+  // Step188 étape 5 : portage (tick 1) puis construction (tick 2) — le poste est
+  // opérationnel et doté à la fin du tick 2, sans avoir coupé.
   stepTicks(state, 2);
   const id = Object.keys(state.buildings).find((k) => state.buildings[k]?.type === type);
   if (!id) throw new Error("extractor missing");
@@ -59,6 +61,9 @@ function placeExtractor(
 describe("wood extraction (Step003 contract)", () => {
   it("a staffed camp extracts +2 and drains the deposit, capped at the remaining stock", () => {
     const state = freshState();
+    // Step188 : ce test mesure l'EXTRACTION, pas le plafond du dépôt. Le
+    // plafond de matériaux est donc relevé pour que rien ne soit écrêté ici.
+    state.rules.storage.materialBaseCapacity = 100_000;
     const id = placeExtractor(state, "lumberCamp", 3, 3);
     // The stocked fixture carries 200 timber, and this test reads the EXACT
     // stock after one tick: start from nothing so the reading is the law's.
@@ -122,6 +127,8 @@ describe("lumber camp reach (Step167-sexies)", () => {
     mustOk(applyCommand(state, { kind: "placeRoads", cells: [cellKey(7, 8)] }));
     mustOk(applyCommand(state, { kind: "placeBuilding", type: "lumberCamp", x: 8, y: 8 }));
     state.population = 1;
+    // Step188 étape 5 : portage + construction prennent 2 ticks, le camp coupe
+    // donc dès le tick 3 : trois ticks pour la même coupe de 2.
     stepTicks(state, 3);
     // The adjacent pile paid its two units per tick and ran dry; the pile two
     // cells away is untouched, which is exactly what the preview promises.

@@ -2,6 +2,7 @@ import type { GameState } from "@/domain/simulation/state.js";
 import type { Building } from "@/domain/building/building.js";
 import { currentSeason } from "@/domain/season/season.js";
 import { isActive } from "./building.js";
+import { housingOf } from "./residence.js";
 import { isAdjacentToCells } from "@/domain/network/network.js";
 import { villageAccessCells } from "@/domain/jobs/jobs.access.js";
 import { BUILDING_DEFINITIONS } from "@/content/buildings.js";
@@ -13,8 +14,8 @@ import {
 } from "@/content/heating.js";
 
 /**
- * Le chauffage au bois, par MAISON (Step176) — une loi pure, un coffre par
- * foyer.
+ * Le chauffage au bois, par HABITANT dans un coffre par MAISON (Step176,
+ * compté par lit depuis Step186) — une loi pure.
  *
  * Step173 avait donné aux maisons un feu global : une facture de saison, prise
  * dans la pile commune. Step175 a mesuré ce que la règle valait encore (le feu
@@ -32,12 +33,13 @@ import {
  *    le staffage des postes (`carrierCount`, lu par `jobs.ts`) : une colonie
  *    qui livre beaucoup travaille un peu moins. La livraison n'est ni gratuite
  *    ni instantanée : `WOOD_PER_CARRIER_PER_TICK` par porteur.
- * 3. **Chaque maison brûle UNE bûche à son tour.** Le taux de la saison
- *    (0,25 / maison / tick) est un rythme, pas une fraction : une maison qui
- *    brûle un quart de bûche n'existe pas, mais quatre maisons qui brûlent
- *    chacune une bûche tous les quatre ticks, oui. Le rang de la maison décale
- *    sa phase (`(tick + rang) % période`), donc la facture par tick reste
- *    lisse au lieu de tomber en bloc une fois sur quatre.
+ * 3. **Le feu se compte par HABITANT** (Step186, propriétaire : « le bois =
+ *    comment se chauffent les habitants »). Le taux de la saison (0,25 par lit
+ *    et par tick) donne la demande du village : 24 habitants = 6 bûches par
+ *    tick en hiver. Une bûche reste entière (un quart de bûche ne brûle pas) :
+ *    la fraction non brûlée attend le tick suivant, et la rotation du tour de
+ *    départ répartit la facture sur les foyers au lieu de la laisser tomber en
+ *    bloc sur les mêmes toits.
  * 4. **Aucune punition.** Une maison froide ne perd rien : elle ne donne pas le
  *    bonus de satisfaction (Step176). Le feu reste un coût matériel.
  *
@@ -90,35 +92,41 @@ export function houseChestCapacity(state: GameState): number {
   return HOUSE_CHEST_WOOD_BY_AGE[index] ?? 0;
 }
 
-/** Le taux de la saison courante, bûches par maison et par tick. */
+/** Le taux de la saison courante, bûches par HABITANT et par tick. */
 function heatingRate(state: GameState): number {
-  return currentSeason(state).heatingWoodPerHousePerTick;
+  return currentSeason(state).heatingWoodPerBedPerTick;
 }
 
 /**
- * Ticks entre deux bûches d'une même maison (4 pour le taux d'hiver 0,25).
- * Zéro quand la saison ne demande pas de feu : aucune période à définir.
+ * Lits des maisons actives : ce que la saison a réellement à chauffer.
+ *
+ * Step186 (propriétaire, 2026-12-13) : « le bois = comment se chauffent les
+ * habitants ». Un lit vide ne brûle pas, une maison au repos non plus, et une
+ * maison qui monte d'un palier demande ce que ses nouveaux lits demandent.
  */
-function heatingTickPeriod(state: GameState): number {
-  const rate = heatingRate(state);
-  return rate > 0 ? Math.max(1, Math.round(1 / rate)) : 0;
+function activeBeds(state: GameState): number {
+  return activeHouses(state).reduce((sum, house) => sum + housingOf(house), 0);
 }
 
-/** La maison de rang `rank` brûle-t-elle ce tick ? (déterministe) */
-function burnsThisTick(state: GameState, rank: number, period: number): boolean {
-  return period > 0 && (state.tick + rank) % period === 0;
+/**
+ * Bûches ENTIÈRES dues ce tick — la fraction attend le tick suivant.
+ *
+ * Une demi-bûche n'existe pas (le feu prend des bûches, et une sauvegarde
+ * retouchée ne doit pas brûler 0,3 bûche). Le compte reste donc entier sans
+ * état : la part fractionnaire de chaque tick est conservée par la différence
+ * de deux planchers sur l'horloge, qui ne dépend que de `tick`.
+ */
+function wholeLogsDue(tick: number, perTick: number): number {
+  const scaled = Math.round(perTick * 1e6) / 1e6;
+  if (scaled <= 0) return 0;
+  return Math.floor(tick * scaled) - Math.floor((tick - 1) * scaled);
 }
 
-/** Bûches que la saison réclame CE tick : les maisons dont c'est le tour. */
+/** Bûches que la saison réclame CE tick : un quart par habitant, en hiver. */
 export function heatingDemand(state: GameState): number {
-  const period = heatingTickPeriod(state);
-  if (period === 0) return 0;
-  let demand = 0;
-  const houses = activeHouses(state);
-  for (let rank = 0; rank < houses.length; rank += 1) {
-    if (burnsThisTick(state, rank, period)) demand += 1;
-  }
-  return demand;
+  const rate = heatingRate(state);
+  if (rate <= 0) return 0;
+  return wholeLogsDue(state.tick, activeBeds(state) * rate);
 }
 
 /**
@@ -235,25 +243,22 @@ export function deliverWood(state: GameState): DeliveryRun {
  */
 export function burnHeatingWood(state: GameState): HeatingBurn {
   const houses = activeHouses(state);
-  const period = heatingTickPeriod(state);
-  if (period === 0 || houses.length === 0) {
+  const demand = heatingDemand(state);
+  if (demand === 0 || houses.length === 0) {
     return { houses: houses.length, demand: 0, burned: 0, warmth: null };
   }
-  let demand = 0;
   let burned = 0;
-  for (let rank = 0; rank < houses.length; rank += 1) {
-    if (!burnsThisTick(state, rank, period)) continue;
-    demand += 1;
-    const house = houses[rank];
+  // Rotation déterministe : le tour de départ glisse d'un tick à l'autre, donc
+  // aucune maison n'est servie toujours la première quand le bois manque.
+  for (let i = 0; i < demand; i += 1) {
+    const house = houses[(state.tick + i) % houses.length];
     if (!house) continue;
-    // A partial log is not a log: only a whole one burns (a hand-edited save
-    // cannot put 0,3 bûche in a chest and have it count).
-    if (house.wood >= 1) {
-      house.wood -= 1;
-      burned += 1;
-    }
+    // Une bûche entière brûle ; 0,3 bûche ne compte pas.
+    if (house.wood < 1) continue;
+    house.wood -= 1;
+    burned += 1;
   }
-  return { houses: houses.length, demand, burned, warmth: demand === 0 ? null : burned / demand };
+  return { houses: houses.length, demand, burned, warmth: burned / demand };
 }
 
 /**

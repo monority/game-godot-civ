@@ -93,17 +93,30 @@ describe("building placement", () => {
 });
 
 describe("construction progress", () => {
-  it("buildings become operational after exactly 2 ticks", () => {
+  it("waits with no manœuvre, and takes 2 ticks (carry then build) with one (Step188 étape 5)", () => {
+    // Sans main libre (population 0), le chantier attend : rien n'avance, même
+    // après plusieurs ticks.
     const state = freshState();
+    state.population = 0;
     const spot = freeCell(state);
     mustOk(applyCommand(state, { kind: "placeBuilding", type: "farm", x: spot.x, y: spot.y }));
     const id = `building-${state.buildingCounter - 1}`;
-    stepTicks(state, 1);
+    expect(buildingOf(state, id).constructionTicksLeft).toBe(3);
+    stepTicks(state, 4);
     expect(buildingOf(state, id).status).toBe("underConstruction");
-    stepTicks(state, 1);
-    expect(buildingOf(state, id).status).toBe("operational");
-    stepTicks(state, 3);
-    expect(buildingOf(state, id).status).toBe("operational");
+    expect(buildingOf(state, id).constructionTicksLeft).toBe(3);
+
+    // Une main libre devient manœuvre : tick 1 portage des matériaux, tick 2
+    // construction (cadence doublée) — opérationnel en 2 ticks.
+    const manned = freshState();
+    const other = freeCell(manned);
+    mustOk(applyCommand(manned, { kind: "placeBuilding", type: "farm", x: other.x, y: other.y }));
+    const fast = `building-${manned.buildingCounter - 1}`;
+    stepTicks(manned, 1);
+    expect(buildingOf(manned, fast).status).toBe("underConstruction");
+    expect(buildingOf(manned, fast).constructionTicksLeft).toBe(2);
+    stepTicks(manned, 1);
+    expect(buildingOf(manned, fast).status).toBe("operational");
   });
 
 });

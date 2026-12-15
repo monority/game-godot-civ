@@ -8,7 +8,7 @@ import { getAlerts } from "@/application/queries/analysis.js";
 import { getColonyStats } from "@/application/queries/stats.js";
 import { idleLine, workforceLine } from "@/app/ui/copy/workforce.js";
 import { assignJobs } from "@/domain/jobs/jobs.js";
-import { stockedState, mustOk, stripToAnchor } from "./helpers.js";
+import { finishConstruction, stockedState, mustOk, stripToAnchor } from "./helpers.js";
 
 const CONFIG = { seed: "staffing-test", width: 16, height: 16 };
 
@@ -35,7 +35,7 @@ function workplaceRow(
   types.forEach((type, i) => {
     mustOk(applyCommand(state, { kind: "placeBuilding", type, x: i, y: 2 }));
   });
-  stepTicks(state, 2); // operational; staffing runs at the end of tick 2
+  finishConstruction(state);
 }
 
 describe("getStaffingOverview (Step025)", () => {
@@ -46,7 +46,7 @@ describe("getStaffingOverview (Step025)", () => {
     mustOk(applyCommand(ranked, { kind: "placeBuilding", type: "farm", x: 0, y: 2 }));
     mustOk(applyCommand(ranked, { kind: "placeBuilding", type: "farm", x: 1, y: 2 }));
     mustOk(applyCommand(ranked, { kind: "placeBuilding", type: "farm", x: 0, y: 1 }));
-    stepTicks(ranked, 2);
+    finishConstruction(ranked);
     ranked.population = 10;
     const overview = getStaffingOverview(ranked);
     expect(overview.eligible).toBe(3);
@@ -77,7 +77,7 @@ describe("getStaffingOverview (Step025)", () => {
     const unconnected = bare();
     unconnected.resources.money = 500;
     mustOk(applyCommand(unconnected, { kind: "placeBuilding", type: "farm", x: 3, y: 3 }));
-    stepTicks(unconnected, 2);
+    finishConstruction(unconnected);
     unconnected.population = 5;
     const road1 = getStaffingOverview(unconnected);
     expect(road1).toMatchObject({ eligible: 0, unconnected: 1 });
@@ -109,7 +109,7 @@ describe("getStaffingOverview (Step025)", () => {
     homes.resources.money = 500;
     mustOk(applyCommand(homes, { kind: "placeRoads", cells: [cellKey(1, 1)] }));
     mustOk(applyCommand(homes, { kind: "placeBuilding", type: "residence", x: 1, y: 2 }));
-    stepTicks(homes, 2);
+    finishConstruction(homes);
     // "lists no non-workplace" stated as a count: the colony has no workplace
     // at all, so an empty list is the claim — and `.every` over an empty list
     // would have said the same thing about any implementation.
@@ -126,7 +126,7 @@ describe("getStaffingOverview (Step025)", () => {
     mustOk(applyCommand(state, { kind: "placeRoads", cells: [cellKey(0, 3), cellKey(1, 3), cellKey(2, 3)] }));
     mustOk(applyCommand(state, { kind: "placeBuilding", type: "well", x: 0, y: 2 }));
     mustOk(applyCommand(state, { kind: "placeBuilding", type: "farm", x: 2, y: 2 }));
-    stepTicks(state, 2);
+    finishConstruction(state);
 
     // One free colonist: the granary before the cistern.
     state.population = 1;
@@ -152,7 +152,7 @@ describe("getStaffingOverview (Step025)", () => {
     mustOk(applyCommand(state, { kind: "placeRoads", cells: [cellKey(0, 3), cellKey(1, 3)] }));
     mustOk(applyCommand(state, { kind: "placeBuilding", type: "farm", x: 0, y: 2 }));
     mustOk(applyCommand(state, { kind: "placeBuilding", type: "well", x: 1, y: 2 }));
-    stepTicks(state, 2);
+    finishConstruction(state);
 
     state.population = 1;
     state.waterReserveLatched = true;
@@ -236,7 +236,7 @@ describe("workforce alerts (Step025, reworked Step057 F5, reopened Step156)", ()
     ] as const) {
       mustOk(applyCommand(repeated, { kind: "placeBuilding", type, x, y: 2 }));
     }
-    stepTicks(repeated, 2);
+    finishConstruction(repeated);
     repeated.population = 1; // the farm takes the only hand: two shops and the well are vacant
     expect(getAlerts(repeated).find((a) => a.message.startsWith("Postes :"))).toEqual({
       severity: "info",
@@ -249,7 +249,7 @@ describe("workforce alerts (Step025, reworked Step057 F5, reopened Step156)", ()
     const stranded = bare();
     stranded.resources.money = 500;
     mustOk(applyCommand(stranded, { kind: "placeBuilding", type: "farm", x: 3, y: 3 }));
-    stepTicks(stranded, 2);
+    finishConstruction(stranded);
     stranded.population = 5;
     expect(getAlerts(stranded).find((a) => a.message.startsWith("Postes :"))).toEqual({
       severity: "info",
@@ -293,7 +293,7 @@ describe("the ceiling's cost, by kind (Step095)", () => {
     ] as const) {
       mustOk(applyCommand(two, { kind: "placeBuilding", type, x, y: 2 }));
     }
-    stepTicks(two, 2);
+    finishConstruction(two);
     two.population = 1;
     expect(getColonyStats(two).idleWorkplaces).toEqual([
       {
@@ -352,7 +352,7 @@ describe("the ceiling's cost, by kind (Step095)", () => {
     mustOk(applyCommand(colony, { kind: "placeBuilding", type: "farm", x: 0, y: 2 }));
     mustOk(applyCommand(colony, { kind: "placeBuilding", type: "well", x: 5, y: 2 }));
     mustOk(applyCommand(colony, { kind: "placeBuilding", type: "workshop", x: 1, y: 2 }));
-    stepTicks(colony, 2);
+    finishConstruction(colony);
     const camp = Object.values(colony.buildings).find((b) => b.type === "workshop");
     if (!camp) throw new Error("workshop not placed");
     // The player's own act: a post that exists and holds nobody.
@@ -396,7 +396,7 @@ describe("the ceiling's cost, by kind (Step095)", () => {
     mustOk(applyCommand(colony, { kind: "placeBuilding", type: "workshop", x: 2, y: 2 }));
     mustOk(applyCommand(colony, { kind: "placeBuilding", type: "lumberCamp", x: 3, y: 2 }));
     mustOk(applyCommand(colony, { kind: "placeBuilding", type: "workshop", x: 4, y: 2 }));
-    stepTicks(colony, 2);
+    finishConstruction(colony);
     colony.population = 3;
     colony.resources.wood = 0;
 

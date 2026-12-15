@@ -65,7 +65,10 @@ test.describe("NOVA onboarding", () => {
     expect(start.housing).toBe(0);
     // Age 1 is moneyless: the opening ships no timber either (Step169).
     expect(start.money).toBe(0);
-    expect(start.wood).toBe(0);
+    // Re-daté le 2026-12-15 avec sa cause : depuis Step188 étape 2-bis, le kit
+    // porte 30 bois EN STOCK (propriétaire : « il faut 30 dès le départ dans le
+    // dépôt »), la pose du Centre crée le dépôt gratuit à côté.
+    expect(start.wood).toBe(30);
 
     /** Click canvas spots until the placed status line names the building. */
     const placeAt = async (

@@ -3,7 +3,7 @@ import { cellKey } from "@/domain/shared/cells.js";
 import { type GameState } from "@/domain/simulation/state.js";
 import { applyCommand } from "@/domain/simulation/commands.js";
 import { stepTicks } from "@/domain/simulation/tick.js";
-import { stockedState, freeCell, mustOk, stripToAnchor } from "./helpers.js";
+import { finishConstruction, stockedState, freeCell, mustOk, stripToAnchor } from "./helpers.js";
 
 const CONFIG = { seed: "removal-test", width: 16, height: 16 };
 
@@ -23,7 +23,11 @@ function settledState(): { state: GameState; ids: { residence: string; farm: str
   const residence = `building-${state.buildingCounter - 1}`;
   mustOk(applyCommand(state, { kind: "placeBuilding", type: "farm", x: 1, y: 0 }));
   const farm = `building-${state.buildingCounter - 1}`;
-  stepTicks(state, 3); // operational + bootstrap admission
+  // Step188 étape 5 : le chanier finit au tick 2 (helper, fixture sans
+  // population), puis l'admission part comme avant.
+  stepTicks(state, 1);
+  finishConstruction(state);
+  stepTicks(state, 2); // operational + bootstrap admission
   return { state, ids: { residence, farm } };
 }
 

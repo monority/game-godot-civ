@@ -14,7 +14,8 @@ import {
 } from "@/domain/population/satisfaction.js";
 import { satisfactionTarget, type NeedInputs } from "@/domain/population/needs.js";
 import { parseSaveString, saveToString } from "@/application/persistence/save.js";
-import { freeCell, mustOk, stockedState, stripToAnchor } from "./helpers.js";
+import { START_KIT } from "@/content/openings.js";
+import { finishConstruction, freeCell, mustOk, stockedState, stripToAnchor } from "./helpers.js";
 
 /**
  * The satisfaction law (Step167 P3), measured without a browser and without the
@@ -47,8 +48,9 @@ function settlement(houses: number, parks = 0): GameState {
     mustOk(applyCommand(state, { kind: "placeBuilding", type, x: spot.x, y: spot.y }));
   }
   state.age = 1;
-  stepSimulation(state);
-  stepSimulation(state);
+  // Step188 étape 5 : un chantier attend sans main libre ; ce fixture ne mesure
+  // pas la construction, il termine donc les maisons par le helper.
+  finishConstruction(state);
   return state;
 }
 
@@ -158,6 +160,10 @@ describe("satisfaction — the bands", () => {
 describe("satisfaction — the departure", () => {
   it("leaves on the ninetieth tick under the threshold, never the eighty-ninth", () => {
     const state = village();
+    // 2026-12-14 : une colonie sans Centre ne juge personne ; le départ ne
+    // s'arme qu'une fois le village installé.
+    const spot = freeCell(state);
+    mustOk(applyCommand(state, { kind: "placeBuilding", type: "colonyCenter", x: spot.x, y: spot.y }));
     // Step169: the gauge glides, so the band is stated before the counter runs.
     state.satisfaction = 0;
     // Rien n'est servi (ni repas, ni eau, ni lit) : la cible reste à zéro et la
@@ -213,6 +219,43 @@ describe("satisfaction — the departure", () => {
 });
 
 describe("satisfaction — the tick and the save", () => {
+  it("does not move while nobody lives there: the gauge starts with an inhabitant", () => {
+    // Décision du propriétaire (2026-12-14) : « la satisfaction commence à
+    // partir du moment où il y a des habitants ». Une colonie vide n'a pas de
+    // besoins, donc la jauge, l'ancienneté de bande et le compte de départ ne
+    // bougent pas tant que la première bouche n'existe pas.
+    const state = settlement(2);
+    state.population = 0;
+    state.satisfaction = 100;
+    for (let tick = 0; tick < 5; tick++) updateSatisfaction(state, 0, 0);
+    expect(state.satisfaction).toBe(100);
+    expect(state.satisfactionPalierTicks).toBe(0);
+    expect(state.mecontentementTicks).toBe(0);
+    // The first inhabitant revives the law, on the same state.
+    state.population = 1;
+    updateSatisfaction(state, 0, 0);
+    expect(state.satisfaction).toBe(98);
+  });
+
+  it("holds the gauge until the Center stands, then lets it fall (owner, 2026-12-14)", () => {
+    // Le joueur n'a pas encore choisi où il s'installe : la jauge ne peut pas
+    // lui reprocher de ne rien avoir construit. Mesuré avant la règle sur le
+    // départ livré : 100 → 98 → 96 pendant la pose du Centre.
+    const state = village();
+    expect(state.population).toBe(START_KIT.population);
+
+    state.satisfaction = 100;
+    state.satisfactionPalierTicks = 4;
+    for (let tick = 0; tick < 3; tick++) updateSatisfaction(state, 0, 0);
+    expect(state.satisfaction).toBe(100);
+    expect(state.satisfactionPalierTicks).toBe(0);
+
+    const spot = freeCell(state);
+    mustOk(applyCommand(state, { kind: "placeBuilding", type: "colonyCenter", x: spot.x, y: spot.y }));
+    updateSatisfaction(state, 0, 0);
+    expect(state.satisfaction).toBe(98);
+  });
+
   it("the bar glides toward the house's target, two points down and one up (Step169)", () => {
     const state = village();
     // Step169: the village start ships no material at all, so the fixture funds

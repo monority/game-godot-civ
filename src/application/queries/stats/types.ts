@@ -136,6 +136,13 @@ export interface ColonyStats {
    */
   spareWorkers: number;
   /**
+   * Step188 étape 4-bis : les mains libres que l'affectation laisse et qui
+   * travaillent comme manœuvres ce tick (`manoeuvreCount`, la loi du tick,
+   * jamais une seconde lecture). Le reste des mains libres est
+   * `spareWorkers - manoeuvres`.
+   */
+  manoeuvres: number;
+  /**
    * The ceiling's cost, by kind (Step095): workplaces the assignment left
    * without a worker, counted from its OWN verdict, so the panel cannot list a
    * post the tick staffed. "22 / 25 staffed" says a ratio; this says 2

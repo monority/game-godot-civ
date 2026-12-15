@@ -16,7 +16,15 @@ import type { ColonyStats } from "@/application/queries/stats.js";
  */
 export function workforceLine(stats: ColonyStats): string {
   const ratio = `${stats.staffedWorkplaces} / ${stats.eligibleWorkplaces} occupés`;
-  return stats.spareWorkers > 0 ? `${ratio} · ${stats.spareWorkers} sans poste` : ratio;
+  // Step188 étape 4-bis : des mains libres qui travaillent sont des manœuvres,
+  // pas des oisifs. Le reste des mains libres garde son nom.
+  const parts: string[] = [];
+  if (stats.manoeuvres > 0) {
+    parts.push(`${stats.manoeuvres} manœuvre${stats.manoeuvres > 1 ? "s" : ""}`);
+  }
+  const idle = Math.max(0, stats.spareWorkers - stats.manoeuvres);
+  if (idle > 0) parts.push(`${idle} sans poste`);
+  return parts.length > 0 ? `${ratio} · ${parts.join(" · ")}` : ratio;
 }
 
 /**

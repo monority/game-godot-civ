@@ -3,8 +3,8 @@
  * Costs are materials first (D3, 2026-11-20): housing and production buildings
  * are paid in materials, heavy buildings add stone, and money pays
  * infrastructure and civic buildings only. Material costs stay alongside the
- * unchanged contract: 2-tick construction, capacity-1 workplaces, capacity-1
- * residences, Workshop placement costs 1 Water.
+ * contract: 2-tick construction (1 tick with a free manœuvre, Step188 étape 4),
+ * capacity-1 workplaces, capacity-1 residences, Workshop placement costs 1 Water.
  *
  * AGE 1 IS THE STONE AGE (owner, 2026-12-04: « le fait d'avoir une usine n'a pas
  * de sens, l'âge 1 devrait être l'âge de pierre »). The primitive age builds
@@ -242,6 +242,24 @@ export const BUILDING_DEFINITIONS: Record<BuildingType, BuildingDefinition> = {
     stoneCost: 0,
     waterCost: 0,
     // absorbs pollution (environment system, Step014)
+    jobCapacity: 0,
+    housingCapacity: 0,
+  },
+  depot: {
+    type: "depot",
+    displayName: "Dépôt",
+    displayNamePlural: "Dépôts",
+    constructionTicks: 2,
+    // Step188 : « un dépôt pour les ressources (toutes les ressources) ». Âge 1
+    // (un tas de bois ne demande aucune technique), ne produit rien, n'emploie
+    // personne, ÉLÈVE le plafond des matériaux (`materialCapacity`). 5 bois,
+    // sans pierre : jamais devant la carrière (8) ni le camp (2 pierre).
+    requiredAge: 1,
+    moneyCost: 0,
+    woodCost: 5,
+    plankCost: 0,
+    stoneCost: 0,
+    waterCost: 0,
     jobCapacity: 0,
     housingCapacity: 0,
   },

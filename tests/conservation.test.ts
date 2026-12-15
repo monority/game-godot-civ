@@ -124,6 +124,10 @@ describe("conservation law (Step067)", () => {
     // granary, so nothing is lost until the first colonist moves in — the
     // player used to meet a drain before meeting a colonist.
     const state = createInitialState(CONFIG, { opening: "empty" });
+    // Step188 étape 5 (2026-12-15) : l'ouverture vide livre un colon fondateur ;
+    // la loi du grenier s'éprouve sur une colonie sans habitant, donc on le
+    // retire pour ce cas.
+    state.population = 0;
     expect(state.population).toBe(0);
     expect(state.foodSpoilCarry).toBe(0);
     const flows = emptyTickFlows();

@@ -16,7 +16,7 @@ import {
 import { TECH_DEFINITIONS } from "@/content/techs.js";
 import { canAdvanceAge } from "@/domain/progression/progression.js";
 import { moneyExists } from "@/domain/economy/economy.js";
-import { foodCapacity, waterCapacity } from "@/domain/storage/storage.js";
+import { foodCapacity, materialCapacity, waterCapacity } from "@/domain/storage/storage.js";
 import { housingCapacity } from "@/domain/population/population.js";
 import { isActive } from "@/domain/building/building.js";
 import { maxResidenceLevel, residenceLevelDefinition } from "@/content/residence.js";
@@ -1545,6 +1545,8 @@ interface TurnReadings {
   banking: boolean;
   foodPinned: boolean;
   waterPinned: boolean;
+  /** Step188 : un matériau touche son plafond, donc le bois déborde. */
+  materialPinned: boolean;
   reserve: ReturnType<typeof planFoodReserve>;
   structuralFoodGap: boolean;
   farmHeadroom: boolean;
@@ -1566,8 +1568,14 @@ function readTurn(state: GameState, o: TurnOptions): TurnReadings {
     capNow: readHousingCap(o),
     banking: readBanking(state, o),
     ...readFoodPressure(state),
+    // 2026-12-15 (propriétaire) : « il faudrait qu'un camp de bûcherons puisse
+    // tenir l'âge 1 entièrement », sans accélérer le jeu (choix : rendement
+    // inchangé 2/tick, un seul camp, porte vers t120). Le cap qui suit la
+    // population ne s'applique donc qu'à partir de l'âge 2.
     campCapNow:
-      o.opening === "village" ? Math.max(o.campCap, Math.ceil(state.population / 10)) : o.campCap,
+      o.opening === "village" && state.age >= 2
+        ? Math.max(o.campCap, Math.ceil(state.population / 10))
+        : o.campCap,
   };
 }
 
@@ -1597,12 +1605,18 @@ function readHousingCap(o: TurnOptions): number {
  */
 function readFoodPressure(
   state: GameState,
-): Pick<TurnReadings, "foodPinned" | "waterPinned" | "reserve" | "structuralFoodGap" | "farmHeadroom"> {
+): Pick<
+  TurnReadings,
+  "foodPinned" | "waterPinned" | "materialPinned" | "reserve" | "structuralFoodGap" | "farmHeadroom"
+> {
   const pop = state.population;
   const reserve = planFoodReserve(state);
   return {
     foodPinned: state.resources.food >= foodCapacity(state) - 1,
     waterPinned: state.resources.water >= waterCapacity(state) - 1,
+    // Step188 : le plafond des matériaux est commun aux trois, et c'est le BOIS
+    // qui déborde le premier dans toutes les lignes mesurées.
+    materialPinned: state.resources.wood >= materialCapacity(state) - 1,
     reserve,
     structuralFoodGap: state.resources.food < reserve.triageFloor && foodProductionPerTick(state) < pop,
     farmHeadroom:
@@ -1680,7 +1694,7 @@ function coreActions(
   r: TurnReadings,
   o: TurnContext,
 ): Array<[boolean, () => boolean]> {
-  const { banking, foodPinned, waterPinned, reserve, structuralFoodGap, farmHeadroom } = r;
+  const { banking, foodPinned, waterPinned, materialPinned, reserve, structuralFoodGap, farmHeadroom } = r;
   return [
     [banking && structuralFoodGap && farmHeadroom, () => tryBuild(state, "farm", true, 0)],
     [
@@ -1707,6 +1721,13 @@ function coreActions(
         countType(state, "workshop") < o.workshopCap &&
         canPay(state, "workshop", { moneyFloor: 50 }),
       () => tryBuild(state, "workshop", true, 0),
+    ],
+    // Step188 : le bois déborde au plafond des matériaux. Le dépôt est la
+    // réponse, et il passe AVANT l'entrepôt : il coûte 5 bois, ne demande ni
+    // planche ni pierre, et sans lui la colonie perd sa production.
+    [
+      !banking && materialPinned && countType(state, "depot") < 20 && canPay(state, "depot", { reserve: false }),
+      () => tryBuild(state, "depot", false, 0),
     ],
     [
       !banking &&
@@ -1856,6 +1877,40 @@ function growthFront(
   });
 }
 
+/**
+ * Combien de parcs la CARTE peut encore porter (2026-12-14).
+ *
+ * Un parc se pose sur une case libre collée à une pile de bois
+ * (`parkBuildOrder`), donc le nombre de parcs possibles est borné par la forêt,
+ * pas par la loi du confort. Mesuré avec un kit de départ de 30 bois : la
+ * colonie arrive à 24 maisons (144 lits à venir), la loi demande **15 parcs**
+ * pour 10 habitants chacun, la carte n'en offre pas autant, et le joueur refuse
+ * la porte de l'âge 3 **pour toujours** — 120 bouches, 6 technologies, 1 500
+ * ticks sans avancer. En neutralisant cette seule condition, l'âge 3 arrive au
+ * tick 116 avec 144 bouches et 8 technologies.
+ *
+ * La règle du joueur est donc la même, lue dans la bonne unité : « je ne
+ * franchis pas une porte que je ne peux pas tenir » devient « je la franchis
+ * quand j'ai posé TOUS les parcs que la carte accepte », et pas un de moins.
+ */
+function placeableParks(state: GameState): number {
+  const taken = new Set(Object.values(state.buildings).map((b) => cellKey(b.x, b.y)));
+  // Une route occupe la case aussi (`buildable`) : l'oublier surestime le
+  // nombre de parcs possibles, et la porte resterait fermée — mesuré.
+  for (const key of allRoadCells(state.roads ?? {})) taken.add(key);
+  const cells = new Set<string>();
+  for (const key of Object.keys(state.woodDeposits)) {
+    const [x = 0, y = 0] = key.split(",").map(Number) as [number, number];
+    for (const cell of orthogonalNeighbors(x, y)) {
+      const k = cellKey(cell.x, cell.y);
+      if (state.world.blockedCells[k] || state.woodDeposits[k] || state.stoneDeposits[k]) continue;
+      if (state.foodDeposits[k] || taken.has(k)) continue;
+      cells.add(k);
+    }
+  }
+  return cells.size + countType(state, "park");
+}
+
 /** La porte d'âge, si le joueur peut la tenir : rend les marques, dans l'ordre. */
 function advanceDoor(state: GameState, o: TurnContext): string[] {
   const mayAdvance =
@@ -1876,9 +1931,15 @@ function advanceDoor(state: GameState, o: TurnContext): string[] {
   // village franchit la porte au tick 79 avec trois parcs pour 84 bouches et
   // sa barre tombe à 0 % au tick suivant.
   const parks = countType(state, "park");
+  // 2026-12-14 : la loi du confort lit ce que la CARTE peut porter. Sans ce
+  // plafond, une colonie de 24 maisons exige 15 parcs là où la forêt n'en
+  // accepte pas, et la porte de l'âge 3 ne s'ouvre jamais (mesuré).
+  const parksNeeded = Math.ceil(
+    nextAgeBeds / state.rules.needs.comfortPopulationPerPark,
+  );
   const parksHoldNextAge =
     state.age + 1 < 3 ||
-    parks * state.rules.needs.comfortPopulationPerPark >= nextAgeBeds;
+    parks >= Math.min(parksNeeded, placeableParks(state));
   if (!canAdvanceAge(state) || !mayAdvance || !waterHoldsNextAge || !parksHoldNextAge) {
     return [];
   }

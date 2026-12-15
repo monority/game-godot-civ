@@ -19,6 +19,20 @@ export function mustOk(result: { ok: boolean; reason?: string }): void {
 }
 
 /**
+ * Termine les chantiers d'un fixture qui ne mesure pas la construction.
+ * Step188 étape 5 : un chantier attend sans main libre, donc un fixture à
+ * population 0 ne voit jamais ses bâtiments finir. La loi de construction est
+ * gardée par `buildings.test.ts` et `manoeuvres.test.ts`.
+ */
+export function finishConstruction(state: GameState): void {
+  for (const building of Object.values(state.buildings)) {
+    if (building.status !== "underConstruction") continue;
+    building.constructionTicksLeft = 0;
+    building.status = "operational";
+  }
+}
+
+/**
  * Acquiert une techno pour de bon (2026-12-11) : la commande paie et ouvre le
  * projet, les ticks le livrent. Un test qui mesurait l'EFFET d'une techno n'a
  * pas à recalculer la durée du catalogue — il demande l'état final.
@@ -121,9 +135,14 @@ export function stockedState(config: Parameters<typeof createInitialState>[0]): 
   // (opening, milestones, stone-age loop) set `state.age = 1` themselves and say
   // so.
   state.age = 2;
-  state.resources.wood += 200;
-  state.resources.planks += 200;
-  state.resources.stone += 200;
+  // Step188 : les matériaux ont désormais un plafond (base 150). Le fixture
+  // garnit donc SOUS ce plafond (100 de chaque, + le stock du jour 0 = 112 de
+  // bois) : au-delà, le tick écrête et le test mesurerait le plafond au lieu de
+  // la loi qu'il vise. Les tests qui parlent du plafond le disent eux-mêmes
+  // (`storage.test.ts`).
+  state.resources.wood += 100;
+  state.resources.planks += 100;
+  state.resources.stone += 100;
   // The treasury ships empty (2026-12-04) and roads are paid from Age 2 on, so
   // a fixture that builds freely needs money as soon as it steps past the
   // stone age — otherwise every road is refused with `insufficientMoney` and

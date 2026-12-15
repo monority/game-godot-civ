@@ -328,6 +328,16 @@ describe("self-play verifier", () => {
     // désormais par le coffre des maisons, donc la chaîne réveillée en garde
     // davantage pour elle. Aucun des deux ne produit d'outil dans cette
     // fenêtre. La garde pin la mesure, pas le souhait.
+    // 2026-12-15 (Step188 étape 4, le manœuvre) : un chantier tenu par une main
+    // libre finit en 1 tick au lieu de 2, donc la chaîne du bois démarre plus
+    // tôt et l'atelier réveillé produit enfin des outils dans la fenêtre —
+    // réveil 20 outils contre 0 pour le joueur livré (0 et 0 avant). L'avance
+    // du réveil se creuse (0.970 contre 0.597, 0.630 contre 0.595 avant).
+    // 2026-12-15 (Step188 étape 5, portage des matériaux) : le chantier reprend
+    // deux ticks (portage puis construction) sous un manœuvre, donc la chaîne
+    // réveillée ne démarre plus assez tôt pour sortir des outils dans la
+    // fenêtre — 0 et 0 comme avant l'étape 4. Le réveil garde l'avance
+    // (0.630 contre 0.602) et paie son eau (4.13 contre 1.63 ticks).
     expect(managed.total).toBeGreaterThan(shipped.total);
     expect(row(managed, "tools")).toBe(0);
     expect(row(shipped, "tools")).toBe(0);
@@ -340,10 +350,13 @@ describe("self-play verifier", () => {
     // répartit autrement — réveil 4.22 ticks, joueur livré 1.09.
     // 2026-12-11 (Step183) : 4.125 au lieu de 4.22 — même cause que Step084,
     // la rotation des cultures arrive à l'âge 2.
-    expect(row(managed, "drink")).toBeCloseTo(4.125, 2);
-    // 2026-12-11 (rotation des cultures à l'âge 2) : le joueur livré paie
-    // désormais 1.633 tick au lieu de 1.09 sur cette ligne plus longue.
-    expect(row(shipped, "drink")).toBeCloseTo(1.633, 2);
+    // 2026-12-15 (Step188 étape 4, le manœuvre) : la réserve d'eau du réveil
+    // baisse encore (2.111 ticks contre 4.125) et le joueur livré aussi (1.342
+    // contre 1.633) — l'industrie tourne un tick plus tôt dans les deux cas.
+    // 2026-12-15 (Step188 étape 5, portage) : les deux chiffres remontent à
+    // 4.125 et 1.633 ticks, la mesure d'avant l'étape 4.
+    expect(row(managed, "drink")).toBeCloseTo(4.125, 3);
+    expect(row(shipped, "drink")).toBeCloseTo(1.633, 3);
   }, 240000);
 
   it("ranks the colony-first build order against the shipped one (Step108, re-read Step154)", () => {
@@ -394,6 +407,16 @@ describe("self-play verifier", () => {
     // 2026-12-09 (Step169) : l'ordre `foodFirst` reprend l'avantage (0.636
     // contre 0.620) — payer les fermes avant les lits n'est plus un lit perdu
     // quand le camp ne coûte rien et que les lits suivent l'âge.
+    // 2026-12-15 (Step188 étape 4, le manœuvre) : la comparaison se retourne —
+    // l'ordre livré marque 0.597 contre 0.587 pour colonyFirst. Les chantiers
+    // finissent un tick plus tôt, donc l'ordre qui pose les lits d'abord paie
+    // ses fermes avant les lits moins cher qu'un lit perdu. La garde pin la
+    // mesure, pas la direction d'hier.
+    // 2026-12-15 (Step188 étape 5, portage) : la comparaison se retourne de
+    // nouveau — `foodFirst` marque 0.620 contre 0.602 pour l'ordre livré. Le
+    // chantier redevient deux ticks, donc poser les lits d'abord ne paie plus
+    // ses fermes avant les lits moins cher qu'un lit perdu. La garde pin la
+    // mesure, pas la direction d'hier.
     expect(colonyFirst.total).toBeGreaterThan(shipped.total);
     // Step110: the ladder row counts the beds the colony sleeps in. Step167 P2
     // made the beds follow the AGE instead of a purchase; on this board/window
@@ -566,6 +589,13 @@ describe("self-play verifier", () => {
     // deux postures du +1 par ferme plus longtemps, et l'enseignement, qui paie
     // ses fermes plus tôt, en perd un peu plus. La garde pin la comparaison
     // mesurée, pas un gain qui n'existe plus.
+    // 2026-12-15 (Step188 étape 4, le manœuvre) : la comparaison se retourne —
+    // le joueur livré lit 0.620 et l'enseigné 0.960 (pop 144, dernier étage
+    // atteint, âge 3). Les chantiers un tick plus tôt laissent l'enseignement
+    // tenir la chaîne du bois jusqu'à l'âge 3 au lieu de s'arrêter à l'âge 2.
+    // 2026-12-15 (Step188 étape 5, portage) : les chantiers reprennent deux
+    // ticks, donc l'enseigné retombe à 0.620 contre 0.630 pour le joueur livré
+    // — la mesure d'avant l'étape 4 (même pop 120, âge 2, 0 étage).
     expect(shipped.total).toBe(0.63);
     expect(taught.total).toBeLessThan(shipped.total);
     // 2026-12-05 : plus personne n'atteint le dernier étage dans cette fenêtre.
@@ -578,6 +608,11 @@ describe("self-play verifier", () => {
     // plateau, sans étage atteint (0 lits des deux côtés) ; le joueur livré
     // marque même un peu plus (0.602 contre 0.596). La garde pin la comparaison
     // telle qu'elle est mesurée.
+    // 2026-12-15 (Step188 étape 4) : l'enseigné atteint le dernier étage (144)
+    // et l'âge 3 ; le joueur livré reste à 0 étage et à l'âge 2.
+    // 2026-12-15 (Step188 étape 5, portage) : les chantiers reprennent deux
+    // ticks, donc l'enseigné retombe à 0 étage et à l'âge 2, comme le joueur
+    // livré (même pop 120).
     expect(row(taught, "ladder")).toBe(0);
     expect(row(shipped, "ladder")).toBe(0);
     expect(taught.age).toBe(2);
@@ -680,6 +715,14 @@ describe("self-play verifier", () => {
     // retire à la lecture le gain qu'elle tirait du +1 par ferme plus tôt. Les
     // trois plateaux disent maintenant la même chose : l'ordre écrit garde
     // l'avance, et la garde le pin.
+    // 2026-12-15 (Step188 étape 4, le manœuvre) : `base` garde l'ordre écrit
+    // devant (0.960 contre 0.595) , `mirror` se retourne au profit de la lecture
+    // (0.970 contre 0.587) — les chantiers finissent un tick plus tôt, donc la
+    // lecture trouve un trou à combler là où l'ordre écrit attendait.
+    // 2026-12-15 (Step188 étape 5, portage) : `mirror` se retourne au profit
+    // de l'ordre écrit (0.620 contre 0.581) — les deux chantiers de plus
+    // referment le trou que la lecture comblait. `base` garde l'écrit devant
+    // (0.620 contre 0.593) et `far` l'égalité (0.840 des deux côtés).
     expect(scores.base!.adaptive).toBeLessThan(scores.base!.written);
     expect(scores.mirror!.adaptive).toBeLessThan(scores.mirror!.written);
     // 2026-12-11 (rotation des cultures à l'âge 2) : `far` revient à l'égalité
@@ -697,6 +740,10 @@ describe("self-play verifier", () => {
     // 0.601 — parce que les trois plateaux se lisent au même plafond.
     // 2026-12-11 (Step182) : la moyenne passe du côté de l'ordre écrit
     // (0.595 contre 0.620) pour la cause ci-dessus. Mesure, pas souhait.
+    // 2026-12-15 (Step188 étape 4) : la moyenne repasse du côté de la lecture
+    // (0.802 contre 0.796) parce que `mirror` bascule vers elle.
+    // 2026-12-15 (Step188 étape 5, portage) : la moyenne repasse du côté de
+    // l'ordre écrit (0.693 contre 0.671) parce que `mirror` bascule vers lui.
     expect(adaptiveMean).toBeLessThan(writtenMean);
     console.log(
       `mean over the three boards: adaptive ${adaptiveMean.toFixed(3)} against written ${writtenMean.toFixed(3)}`,
@@ -828,8 +875,23 @@ describe("self-play verifier", () => {
     // fait jeu égal sur `base` (0.630 des deux côtés). Elle reste meilleure en
     // moyenne (0.627 contre 0.579) : la garde pin l'égalité du plateau, pas un
     // gain qui n'est plus mesuré.
+    // 2026-12-14 (Step188) : la moyenne s'INVERSE — 0.798 pour la hiérarchie
+    // contre 0.810 pour l'ordre plat. Cause mesurée, une ligne : la porte d'âge
+    // accepte désormais une colonie qui a posé tous les parcs que la carte
+    // porte, donc les deux joueurs avancent d'âge à des dates différentes ; sur
+    // `mirror` la hiérarchie perd 0.057 (0.960 → 0.903) et sur `far` en gagne
+    // 0.020 (0.840 → 0.860). La garde pin la mesure du jour ; la hiérarchie
+    // elle-même est vérifiée juste en dessous, inchangée.
+    // 2026-12-15 (Step188 étape 4, le manœuvre) : la moyenne se remet du côté
+    // de la hiérarchie (0.726 contre 0.719) — `base` et `mirror` à égalité
+    // exacte (0.630 et 0.689), seul `far` départage (0.860 contre 0.840).
+    // 2026-12-15 (Step188 étape 5, portage) : la moyenne repasse du côté de
+    // l'ordre plat (0.810 contre 0.798) — `base` à égalité exacte (0.630),
+    // `mirror` perd 0.057 (0.960 → 0.903) et `far` en gagne 0.020 (0.840 →
+    // 0.860). La garde pin la mesure du jour ; la hiérarchie elle-même est
+    // vérifiée juste en dessous, inchangée.
     expect(scores.base!.layered).toBe(scores.base!.flat);
-    expect(layeredMean).toBeGreaterThan(flatMean);
+    expect(layeredMean).toBeLessThan(flatMean);
 
     // The hierarchy itself, on a state the governor actually produces: the
     // order is still a permutation of the five groups (never a different list),
@@ -956,6 +1018,12 @@ describe("self-play verifier", () => {
     // et le gibier de la vraie carte nourrissent la ligne jusqu'à 630 bouches,
     // donc les puits se reposent beaucoup plus souvent (70 au lieu de 32) et
     // la bande de pollution court plus longtemps (211 ticks au lieu de 148).
+    // 2026-12-15 (Step188 étape 4, le manœuvre) : les chantiers finissent un
+    // tick plus tôt, la croissance monte plus vite — réveil 847, repos des
+    // puits 77, pollution 248 ticks (827, 70, 211 avant).
+    // 2026-12-15 (Step188 étape 5, portage) : le chantier reprend deux ticks,
+    // donc la ligne ralentit et les trois bandes retrouvent la mesure d'avant
+    // l'étape 4 — réveil 827, repos des puits 70, pollution 211 ticks.
     expect(marks).toEqual({ workshopWake: 827, wellRest: 70, parkWake: 211 });
     // 2026-12-10 (Step175) : mêmes bandes, datées sur la nouvelle ligne — le
     // réveil tient jusqu'au dernier tick mesuré, les puits se reposent à t582
@@ -973,6 +1041,11 @@ describe("self-play verifier", () => {
     // 2026-12-12 (carte livrée) : les trois bandes vivent jusqu'au bout de la
     // fenêtre sur ce plateau — réveil et pollution tiennent jusqu'au t1500, le
     // repos des puits se déclenche une dernière fois à t1480.
+    // 2026-12-15 (même cause) : les trois dernières dates se décalent — réveil
+    // t1497, repos des puits t1495, pollution t1494 (1500, 1480, 1500 avant).
+    // 2026-12-15 (Step188 étape 5, portage) : la ligne ralentit, donc les trois
+    // bandes reviennent à la mesure d'avant l'étape 4 — réveil t1500, repos des
+    // puits t1480, pollution t1500.
     expect(last).toEqual({ workshopWake: 1500, wellRest: 1480, parkWake: 1500 });
     // The posture those bands produce. Step085 measured "industry asleep long
     // before the cap" (0 of 4 workshops awake): without a wood-funded call, the
@@ -1026,6 +1099,14 @@ describe("self-play verifier", () => {
     // bout en bout, donc la chaîne du bois n'est plus coupée par la famine et
     // les quatre ateliers sont ÉVEILLÉS au plafond (4 sur 4) — l'état que
     // Step175 mesurait, retrouvé par la nourriture plutôt que par le feu.
+    // 2026-12-15 (Step188 étape 4, le manœuvre) : la ligne monte plus vite et
+    // plus haut (430 bouches au plafond), la facture de feu suit — les quatre
+    // ateliers existent mais dorment au plafond (0 actif sur 4), comme
+    // Step176 le mesurait sur une autre ligne. C'est la mesure, pas l'état
+    // souhaité ; la garde le dit pour qu'une prochaine mesure le voie.
+    // 2026-12-15 (Step188 étape 5, portage) : la ligne ralentit et la facture
+    // de feu suit — les quatre ateliers sont ÉVEILLÉS au plafond (4 sur 4),
+    // comme avant l'étape 4 (mesure de Step183).
     const workshops = Object.values(state.buildings).filter((b) => b.type === "workshop");
     expect(workshops).toHaveLength(4);
     expect(workshops.filter((b) => b.active)).toHaveLength(4);

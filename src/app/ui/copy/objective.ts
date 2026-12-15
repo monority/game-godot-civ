@@ -1,4 +1,5 @@
 import type { MilestoneStatus } from "@/domain/progression/progression.js";
+import { BUILDING_DEFINITIONS } from "@/content/buildings.js";
 
 /**
  * Objective copy (Step155 lot A — `docs/game/12-SESSION-CONTRACT.md` §1, §7 P2).
@@ -21,14 +22,19 @@ const PROMISES: Record<number, string> = {
 };
 
 /**
- * The first action that actually matters. Age 1's line is the measured opening
- * (`tools/agent/scenarios/balanced.jsonl`): a farm replaces two gathering huts
- * — nearly the same food for one hand instead of two — and the freed hand works
- * the lumber camp. Without that hand the camp cuts nothing, and the gate cannot
- * be paid in money: Age 1 has no money.
+ * The first action that actually matters.
+ *
+ * 2026-12-15 (rendu visuel) : la ligne de l'âge 1 disait encore « Une ferme
+ * libère une main : ouvre le camp de bûcherons » — la ferme est une découverte
+ * de l'âge 2 depuis Step182, et le camp se paie en pierre que la carrière paie
+ * en bois. La ligne lit donc la chaîne réelle ET ses prix dans le contenu
+ * (`BUILDING_DEFINITIONS`), comme les cartes de bâtiment.
  */
+const QUARRY_WOOD = BUILDING_DEFINITIONS.quarry.woodCost;
+const CAMP_STONE = BUILDING_DEFINITIONS.lumberCamp.stoneCost;
+
 const FIRST_MOVES: Record<number, string> = {
-  1: "Une ferme libère une main : ouvre le camp de bûcherons.",
+  1: `La carrière ouvre la chaîne : ${String(QUARRY_WOOD)} bois, puis ${String(CAMP_STONE)} pierres pour le camp de bûcherons.`,
   2: "Deux parcs par camp, un atelier pour les planches.",
   3: "Maisons niveau 3 (6 pierre, 2 outils), grenier plein.",
 };

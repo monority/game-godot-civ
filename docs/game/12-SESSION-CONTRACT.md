@@ -35,9 +35,22 @@ One session is **50 to 120 ticks — 25 to 60 seconds of simulation at 1×**, an
 longer only because a player reads and thinks (wall-clock time is not measured;
 no human playtest has happened). The measured minimum is executable:
 `tests/session-contract.test.ts` plays the shipped board with the repository's
-player, and the gate is open at **tick 57** — inside the first season (60
-ticks) — with **24 colonists, 32 beds, 200 food, one technology and 100 % of
-satisfaction**. Since Step184 (2026-12-12) the Age-1 door asks a colony that
+player, and the gate is open at **tick 120** (2026-12-15, un seul camp de
+bûcherons à l'âge 1) with the 24-mouth door met. The reference player builds
+ONE lumber camp in Age 1 (owner : « un camp de bûcherons puisse tenir l'âge 1
+entièrement », without making the game faster), and the camp cap that follows
+the population now starts at Age 2. That moved the gate to **t120** (60
+colonists, wood 68), so the test's deadline is dated 120 with that cause;
+the promise of "one season" (60 ticks) no longer holds since Step188 étape 5.
+Step188 étape 5 made the manœuvre carry the materials first: a worksite is 1
+tick of carry plus 2 ticks of construction, finished in 2 ticks by its manœuvre,
+and it waits without one (gate at t95 with the reference's eight camps).
+Step188 étape 4 had briefly moved it to t48 (1-tick buildings); that measure
+belongs to its step and is superseded here. The kit
+still carries **30 logs in the stock** (owner: "il faut 30 dès le départ dans le
+dépôt") and the starting depot beside the Center is unchanged. Before those
+steps the kit had pushed the gate to t95 (t56 with 8 logs; 12 logs opened at
+t78, 16 at t84, 20 at t119). Since Step184 (2026-12-12) the Age-1 door asks a colony that
 FEEDS itself: 24 mouths and 200 of larder, next to the held satisfaction band and
 one technology. The numbers this page carried until 2026-12-12 (tick 37, 14
 colonists, 2 technologies, 100 food) belonged to the Step154 door and are

@@ -29,6 +29,7 @@ import { foodCapacity, waterCapacity } from "@/domain/storage/storage.js";
 import { hasKeepers, projectFoodTick } from "@/domain/storage/spoilage.js";
 import { currentSeason, ticksLeftInSeason } from "@/domain/season/season.js";
 import { heatingDemand } from "@/domain/building/heating.js";
+import { manoeuvreCount } from "@/domain/jobs/manoeuvres.js";
 import { waterProductionPerTick, workingFarms } from "@/domain/production/production.js";
 import {
   workingGatheringHuts,
@@ -203,6 +204,7 @@ type PeopleStats = Pick<
   | "staffedWorkplaces"
   | "eligibleWorkplaces"
   | "spareWorkers"
+  | "manoeuvres"
   | "idleWorkplaces"
 >;
 
@@ -221,6 +223,7 @@ export function readPeople(state: GameState, inputs: StatsInputs): PeopleStats {
     staffedWorkplaces: overview.staffed,
     eligibleWorkplaces: overview.eligible,
     spareWorkers: Math.max(0, state.population - overview.staffed),
+    manoeuvres: manoeuvreCount(state),
     idleWorkplaces: inputs.idleWorkplaces,
   };
 }

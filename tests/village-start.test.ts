@@ -80,10 +80,12 @@ describe("village start (step 167)", () => {
     expect(Object.keys(state.buildings)).toHaveLength(0);
     expect(state.population).toBe(START_KIT.population);
     expect(state.population).toBe(5);
-    // Step169 : le kit est 0 / 0 / 0 — « au début on a rien ». Le camp de
-    // bûcherons est gratuit, et le Centre rend 1 bois/tick : la colonie peut
-    // toujours repartir.
-    expect(state.resources.wood).toBe(0);
+    // 2026-12-14 : la nourriture et l'eau restent à 0 (« on part de rien »), mais
+    // le bois du kit (30, propriétaire : « il faut 30 dès le départ dans le
+    // dépôt ») est DANS le stock : payable au premier tick. La pose du Centre y
+    // ajoute le dépôt qui le porte (test suivant : « que ça rentre disponible
+    // tout de suite »).
+    expect(state.resources.wood).toBe(30);
     expect(state.resources.food).toBe(0);
     expect(state.resources.water).toBe(0);
     // Nothing is wasted at the first tick: the caps are wider than the kit.
@@ -96,9 +98,12 @@ describe("village start (step 167)", () => {
     expect(Object.keys(state.foodDeposits).length).toBeGreaterThan(0);
   });
 
-  it("places the Center for free, operational at once, and plants nothing", () => {
+  it("places the Center for free, operational at once, with a depot beside it", () => {
     const state = village();
-    const before = { foodDeposits: structuredClone(state.foodDeposits) };
+    const before = {
+      foodDeposits: structuredClone(state.foodDeposits),
+      woodKeys: Object.keys(state.woodDeposits).sort(),
+    };
     const spot = freeCellFor(state);
     mustOk(applyCommand(state, { kind: "placeBuilding", type: "colonyCenter", x: spot.x, y: spot.y }));
 
@@ -107,10 +112,23 @@ describe("village start (step 167)", () => {
     expect(center.y).toBe(spot.y);
     expect(center.status).toBe("operational");
     expect(center.constructionTicksLeft).toBe(0);
-    // Free: the kit and the land are untouched by the pose.
-    expect(state.resources.wood).toBe(0);
+    // Free: the stock and the foraging grounds are untouched by the pose.
+    expect(state.resources.wood).toBe(30);
     expect(state.resources.food).toBe(0);
     expect(state.foodDeposits).toEqual(before.foodDeposits);
+
+    // 2026-12-14 (propriétaire) : « quand on place le centre de colonie, il
+    // faudrait qu'un dépôt se crée juste à côté et qu'il boive directement
+    // dedans [...] que ça rentre disponible tout de suite ». UN dépôt, gratuit,
+    // déjà opérationnel, sur une case ORTHOGONALE du Centre — et AUCUN gisement
+    // nouveau sur la carte : le bois du kit est déjà dans le stock.
+    const depots = Object.values(state.buildings).filter((b) => b.type === "depot");
+    expect(depots).toHaveLength(1);
+    const depot = depots[0]!;
+    expect(Math.abs(depot.x - spot.x) + Math.abs(depot.y - spot.y)).toBe(1);
+    expect(depot.status).toBe("operational");
+    expect(depot.constructionTicksLeft).toBe(0);
+    expect(Object.keys(state.woodDeposits).sort()).toEqual(before.woodKeys);
   });
 
   it("refuses a SECOND Center, and every illegal cell", () => {

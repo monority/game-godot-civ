@@ -14,20 +14,26 @@
  */
 
 /**
- * Bûches qu'une maison garde, par âge (Step176).
+ * Bûches qu'un habitant garde chez lui, et donc qu'une maison garde selon ses
+ * lits (Step176, rouvert Step186).
  *
  * La référence est la SAISON, comme la réserve de nourriture de Step169 : un
- * hiver demande `SEASON_LENGTH_TICKS × 0.25 = 7,5` bûches par maison. Huit
- * bûches, c'est donc exactement un hiver au premier âge — un coffre plein tient
- * la mauvaise saison sans un seul voyage, et c'est ce qui rend l'automne
- * lisible : ce qui n'est pas rentré avant le froid ne sera pas brûlé.
+ * hiver demande `SEASON_LENGTH_TICKS × 0.25 = 7,5` bûches par HABITANT. Huit
+ * bûches par habitant, c'est donc un hiver sans un seul voyage — un coffre
+ * plein tient la mauvaise saison, et c'est ce qui rend l'automne lisible : ce
+ * qui n'est pas rentré avant le froid ne sera pas brûlé.
  *
- * Les âges suivants ne brûlent pas plus (le taux est une donnée de SAISON) :
- * ils gardent plus, donc ils voyagent moins. La maison qui évolue ne devient
- * pas plus gourmande, elle devient plus autonome — ce qui est le sens d'un
- * foyer qui s'équipe.
+ * Step186 : le coffre est compté par LIT, plus par toit. La table reste indexée
+ * par âge parce que les lits suivent l'âge (4 / 5 / 6) : 32 = 4 × 8, 40 = 5 × 8,
+ * 48 = 6 × 8. Une maison qui évolue loge plus de monde, donc elle garde plus —
+ * elle ne devient pas plus gourmande par tête.
  */
-export const HOUSE_CHEST_WOOD_BY_AGE: readonly number[] = [8, 10, 12];
+const HOUSE_CHEST_WOOD_PER_BED = 8;
+export const HOUSE_CHEST_WOOD_BY_AGE: readonly number[] = [
+  4 * HOUSE_CHEST_WOOD_PER_BED,
+  5 * HOUSE_CHEST_WOOD_PER_BED,
+  6 * HOUSE_CHEST_WOOD_PER_BED,
+];
 
 /**
  * Bûches qu'un porteur rentre dans les coffres en un tick.

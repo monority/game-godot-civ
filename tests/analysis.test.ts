@@ -7,7 +7,7 @@ import { addWater } from "@/domain/resource/resource.js";
 import { consumeWater, waterProductionPerTick } from "@/domain/production/production.js";
 import { getResourceSummaries, getAlerts } from "@/application/queries/analysis.js";
 import { foodCapacity } from "@/domain/storage/storage.js";
-import { stockedState, mustOk, stripToAnchor, freeCell } from "./helpers.js";
+import { finishConstruction, stockedState, mustOk, stripToAnchor, freeCell } from "./helpers.js";
 import { WEAR_INTERVAL_TICKS } from "@/domain/building/tools.js";
 
 const CONFIG = { seed: "analysis-test", width: 16, height: 16 };
@@ -26,6 +26,9 @@ function fedColony(): GameState {
   mustOk(applyCommand(state, { kind: "placeRoads", cells: [cellKey(0, 0)] }));
   mustOk(applyCommand(state, { kind: "placeBuilding", type: "farm", x: 1, y: 0 }));
   mustOk(applyCommand(state, { kind: "placeBuilding", type: "residence", x: 2, y: 0 }));
+  // Fixture sans population : les chantiers sont finis par le helper, puis les
+  // mêmes trois ticks qu'avant passent (construction hors sujet).
+  finishConstruction(state);
   stepTicks(state, 3);
   return state;
 }
@@ -80,6 +83,9 @@ function strainedColony(): GameState {
   // workforce defects the stream reports, and the only rule that speaks after
   // the air rules.
   mustOk(applyCommand(state, { kind: "placeBuilding", type: "farm", x: 8, y: 8 }));
+  // Fixture : les quatre chantiers sont finis par le helper (le sujet est
+  // l'ordre des alertes), puis les quatre ticks passent comme avant.
+  finishConstruction(state);
   stepTicks(state, 4);
   state.age = 3;
   state.wearEnabled = true;
@@ -199,7 +205,10 @@ describe("alerts (states, not instructions)", () => {
     for (const x of [4, 6, 8]) {
       mustOk(applyCommand(state, { kind: "placeBuilding", type: "well", x, y: 0 }));
     }
-    stepTicks(state, 2); // wells operational: upkeep farm + wells = 4
+    // Fixture sans population : les puits sont terminés par le helper ; les deux
+    // ticks passent pour l'entretien comme avant.
+    finishConstruction(state);
+    stepTicks(state, 2); // upkeep farm + wells = 4
     // Step167-bis : la colonie du fixture a grandi pendant les deux ticks de
     // chantier (les maisons dorment quatre) ; le sujet est la trésorerie, donc
     // la taille qu'elle lit est fixée.

@@ -13,7 +13,7 @@ import {
 } from "@/domain/environment/environment.js";
 import { getColonyStats } from "@/application/queries/stats.js";
 import { parseSave, serialize } from "@/application/persistence/save.js";
-import { stockedState, adjacentFree, freeCell, mustOk, stripToAnchor } from "./helpers.js";
+import { finishConstruction, stockedState, adjacentFree, freeCell, mustOk, stripToAnchor } from "./helpers.js";
 
 const CONFIG = { seed: "env-test", width: 16, height: 16 };
 
@@ -26,7 +26,9 @@ function pollutingColony(): GameState {
   const state = freshState();
   state.resources.money = 300;
   stripToAnchor(state);
-  state.population = 0;
+  // Step188 étape 5 : une main libre pour finir les deux chantiers, puis la
+  // population revient à 0 (le sujet est l'émission d'un atelier non doté).
+  state.population = 1;
   state.resources.water = 2;
   const road = freeCell(state);
   mustOk(applyCommand(state, { kind: "placeRoads", cells: [cellKey(road.x, road.y)] }));
@@ -36,6 +38,7 @@ function pollutingColony(): GameState {
   const home = freeCell(state, used);
   mustOk(applyCommand(state, { kind: "placeBuilding", type: "residence", x: home.x, y: home.y }));
   stepTicks(state, 3);
+  state.population = 0;
   return state;
 }
 
@@ -117,7 +120,7 @@ describe("pollution flows", () => {
     // foraging grounds, and a hard-coded 12,12 can be one of them).
     const spot = freeCell(dirty);
     mustOk(applyCommand(dirty, { kind: "placeBuilding", type: "park", x: spot.x, y: spot.y }));
-    stepTicks(dirty, 3);
+    finishConstruction(dirty);
     const bearing = Object.values(dirty.buildings).find((b) => b.x === spot.x && b.y === spot.y);
     if (!bearing) throw new Error("park missing");
     const loadBearing = pollutionIfMothballed(dirty, bearing.id);
@@ -137,7 +140,7 @@ describe("pollution flows", () => {
       const spot = freeCell(state);
       mustOk(applyCommand(state, { kind: "placeBuilding", type: "park", x: spot.x, y: spot.y }));
     }
-    stepTicks(state, 2); // parks mature
+    finishConstruction(state); // les parcs sont opérationnels (fixture)
     state.pollution = 10;
     stepTicks(state, 1); // 10 − 3·2 = 4
     expect(state.pollution).toBe(4);
@@ -169,6 +172,7 @@ describe("environmental admission gate", () => {
     const road = adjacentFree(state, farmSpot.x, farmSpot.y);
     mustOk(applyCommand(state, { kind: "placeRoads", cells: [cellKey(road.x, road.y)] }));
     mustOk(applyCommand(state, { kind: "placeBuilding", type: "farm", x: farmSpot.x, y: farmSpot.y }));
+    finishConstruction(state); // chantiers finis (fixture), puis 5 ticks comme avant
     state.pollution = 90; // quality 10 < 25
     stepTicks(state, 5);
     expect(state.population).toBe(1); // first colonist admitted (pop 0 exempt)
@@ -215,7 +219,7 @@ describe("admission-block forecast (Step056 F1)", () => {
     const state = pollutingColony();
     const spot = freeCell(state);
     mustOk(applyCommand(state, { kind: "placeBuilding", type: "park", x: spot.x, y: spot.y }));
-    stepTicks(state, 2);
+    finishConstruction(state);
     expect(pollutionFlows(state).net).toBe(-1);
     expect(pollutionTicksToAdmissionBlock(state)).toBeNull();
   });

@@ -1,5 +1,5 @@
 import type { GameState } from "@/domain/simulation/state.js";
-import { isActive } from "@/domain/building/building.js";
+import { COLONY_CENTER_ID, isActive } from "@/domain/building/building.js";
 import {
   environmentalQuality,
   MIN_QUALITY_FOR_ADMISSION,
@@ -124,6 +124,22 @@ export function satisfactionPercent(state: GameState, fed: number, served: numbe
  */
 export function updateSatisfaction(state: GameState, fed: number, served: number): number {
   const rules = state.rules.satisfaction;
+  // 2026-12-14 (propriétaire) : « la satisfaction commence à partir du moment
+  // où il y a des habitants. Pas au début du jeu. » Puis, le même jour :
+  // « oui ça c'est bien, tant que le Centre n'est pas posé ».
+  //
+  // Deux conditions, une seule garde : la colonie doit avoir des habitants ET un
+  // Centre debout. Avant la pose, le joueur choisit encore où il s'installe — la
+  // jauge ne peut pas lui reprocher de ne rien avoir construit. Après la pose,
+  // elle vit, même à zéro bouche (l'ouverture `empty` attend son premier colon
+  // sans perdre de points). L'ancienneté de bande et le compte de départ sont
+  // remis à zéro : une porte n'est pas créditée de ticks que personne n'a vécus.
+  const anchored = state.buildings[COLONY_CENTER_ID] !== undefined;
+  if (state.population === 0 || !anchored) {
+    state.satisfactionPalierTicks = 0;
+    state.mecontentementTicks = 0;
+    return 0;
+  }
   const previousPalier = satisfactionPalier(state.satisfaction, rules.discontentThreshold);
   const target = satisfactionPercent(state, fed, served);
   state.satisfaction =

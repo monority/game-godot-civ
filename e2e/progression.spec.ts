@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { pause, research, tickOnce } from "./helpers.js";
+import { pause, placeCenter, research, tickOnce } from "./helpers.js";
 
 /**
  * Age progression through the real UI, from the shipped village start.
@@ -19,6 +19,12 @@ test.describe("NOVA progression", () => {
   test("age progression loop: Age 1 → 2 → 3 through the progression panel", async ({ page }) => {
     await page.goto("/");
     await pause(page);
+
+    // 2026-12-15 : depuis le 2026-12-14, la jauge de satisfaction ne vit que
+    // derrière un Centre posé (`updateSatisfaction` : sans Centre, elle revient
+    // à 0 et le compteur de palier à 0). Le fixture en pose donc un, comme le
+    // joueur au premier geste, avant d'écrire ses valeurs.
+    await placeCenter(page);
 
     const panel = page.locator("#progression");
     const objective = page.locator("#objective");

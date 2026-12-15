@@ -64,6 +64,9 @@ function colony(types: Array<"farm" | "well" | "workshop">, tools: number): Game
     mustOk(applyCommand(state, { kind: "placeRoads", cells: [cellKey(2 + i, 9)] }));
     mustOk(applyCommand(state, { kind: "placeBuilding", type, x: 2 + i, y: 10 }));
   });
+  // Step188 étape 5 : un chantier demande 1 tick de portage puis 1 tick de
+  // construction (cadence doublée) — opérationnels et dotés à la fin du tick 2,
+  // sans avoir encore produit (même état qu'après deux ticks avant).
   stepTicks(state, 2);
   return state;
 }
@@ -301,7 +304,11 @@ describe("determinism (Step120)", () => {
         housingCap: 20,
         growthCap: 24,
         config: SHIPPED_WORLD_CONFIG,
-        tickBudget: 200,
+        // 2026-12-14 (Step188) : 200 → 260 ticks. Le kit de départ passe à 30
+        // bois (« il faut 30 dès le départ dans le dépôt »), donc cette ligne
+        // atteint l'âge 3 au tick **216** et non plus dans les 200 premiers. La
+        // fenêtre suit la mesure ; la comparaison qu'elle sert ne bouge pas.
+        tickBudget: 260,
         tuning: LAYERED_TUNING,
         toolPolicy: "guard",
       });

@@ -23,7 +23,7 @@ function seasonAt(tick: number): SeasonDefinition {
       ticks: SEASON_LENGTH_TICKS,
       lean: false,
       // A malformed table must not invent a cost: no season, no fire.
-      heatingWoodPerHousePerTick: 0,
+      heatingWoodPerBedPerTick: 0,
     }
   );
 }

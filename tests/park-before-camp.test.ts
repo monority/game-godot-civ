@@ -159,12 +159,16 @@ describe("Step127 park before the second camp", () => {
     // 2026-12-11 (Step183) : la cueillette nourrit la ligne au lieu de la
     // laisser coucher ses huttes sans main manquante, donc les deux parcs
     // glissent encore (53, 54). Les camps, eux, ne bougent pas.
+    // 2026-12-15 (Step188 étape 4, le manœuvre) : un chantier tenu par une main
+    // libre finit en 1 tick au lieu de 2, donc toute la trace avance d'un tick
+    // — camps à 2 et 3, parcs à 53 et 54. Cellules et piles identiques.
+    // 2026-12-15 (Step188 étape 5, portage des matériaux) : le chantier prend
+    // un tick de plus (portage puis construction), donc toute la trace recule
+    // d'un tick — camps à 3 et 4, parcs à 54 et 55. Cellules et piles identiques.
     expect(camps(reference).map((c) => [c.tick, c.x, c.y, c.deposits])).toEqual([
       [3, 13, 4, ["12,4"]],
       [4, 4, 3, ["3,3"]],
     ]);
-    // 2026-12-11 (Step183, rotation des cultures à l'âge 2) : le premier parc
-    // se pose un tick plus tard — 54 et 55. Les camps ne bougent pas.
     expect(parks(reference).map((p) => p.tick)).toEqual([54, 55]);
     expect(camps(reference)[1]!.tick).toBeLessThan(parks(reference)[0]!.tick);
   });
@@ -181,10 +185,16 @@ describe("Step127 park before the second camp", () => {
     // reste mesuré sur un état construit (`park-distinct.test.ts`).
     // 2026-12-11 (Step183) : la cueillette nourrit la ligne, donc les parcs
     // glissent encore de deux ticks (53 et 54). Cellules et piles identiques.
+    // 2026-12-15 (Step188 étape 4, le manœuvre) : un tick de moins (53 et 54).
+    // 2026-12-15 (Step188 étape 5, portage) : un tick de plus (54 et 55).
     expect(built.map((p) => [p.tick, p.x, p.y, p.deposits])).toEqual([
       [54, 12, 5, ["12,4"]],
       [55, 3, 4, ["3,3"]],
     ]);
+    // 2026-12-15 (Step188 étape 5, portage) : au tick où il est posé, le parc
+    // est encore un chantier (un manœuvre porte d'abord les matériaux, puis
+    // construit) — donc il n'est pas actif et la repousse lit faux. C'est la
+    // loi « un chantier n'est pas actif » appliquée au parc.
     for (const park of built) expect(park.regrows).toEqual([false]);
     // Le parc borde bien `12,4`, et la pile a encore du bois au moment où il
     // est décidé (`nearestWood` = 1) : c'est la repousse, pas une pile morte,
@@ -196,6 +206,7 @@ describe("Step127 park before the second camp", () => {
     for (const policy of ["shipped", "park-before-camp"] as const) {
       const trace = play(policy);
       const firstCamp = camps(trace)[0]!;
+      // Step188 étape 5 : portage puis construction, le premier camp part au tick 3.
       expect(firstCamp).toMatchObject({ tick: 3, x: 13, y: 4, deposits: ["12,4"] });
       for (const park of parks(trace)) expect(park.tick).toBeGreaterThan(firstCamp.tick);
     }
@@ -234,6 +245,8 @@ describe("Step127 park before the second camp", () => {
     // la caisse lit 721.
     // 2026-12-11 (rotation des cultures à l'âge 2) : le parc se pose à t54 et
     // la caisse lit 768.
+    // 2026-12-15 (Step188 étape 5, portage) : le parc se pose à t54 et la
+    // caisse lit 768 (un tick de production en plus, un tick de moins à payer).
     expect(first!.money).toBe(768);
   });
 });

@@ -3,7 +3,7 @@ import { cellKey } from "@/domain/shared/cells.js";
 import { applyCommand } from "@/domain/simulation/commands.js";
 import { emptyTickFlows, stepTicks } from "@/domain/simulation/tick.js";
 import type { GameState } from "@/domain/simulation/state.js";
-import { mustOk, stockedState, stripToAnchor } from "./helpers.js";
+import { finishConstruction, mustOk, stockedState, stripToAnchor } from "./helpers.js";
 import {
   emptyWoodChain,
   sampleWoodChain,
@@ -14,9 +14,10 @@ import {
  * Step124 — the diagnostic module is harness code, but its counters decide a
  * report: each one is pinned on a state whose answer is known by hand.
  *
- * A camp becomes operational during tick 2 and is staffed at the END of tick 2,
- * so the first tick it really cuts is tick 3 (same timing the extraction tests
- * document).
+ * Depuis Step188 étape 5 (le transport des matériaux), un camp demande 1 tick
+ * de portage puis 1 tick de construction : opérationnel et doté à la fin du
+ * tick 2, premier tick de coupe au tick 3 — comme quand la construction
+ * prenait deux ticks sans personne.
  */
 
 const CONFIG = {
@@ -55,8 +56,8 @@ describe("Step124 wood-chain counters", () => {
       stepTicks(state, 1, flows);
       sampleWoodChain(chain, state, flows);
     };
-    tick(); // t1: under construction, seen
-    tick(); // t2: operational, staffed at the end of the tick
+    tick(); // t1: carrières et portage, vu en chantier
+    tick(); // t2: construction finie, staffed at the end of the tick
     tick(); // t3: first production tick
 
     const camp = [...chain.camps.values()][0];
@@ -140,7 +141,8 @@ describe("Step124 wood-chain counters", () => {
     state.woodDeposits[cellKey(far.x, far.y)] = { remaining: 6, capacity: 6 };
     const shop = place(state, "workshop", 6, 6);
     state.resources.wood = 0;
-    stepTicks(state, 2); // operational
+    // Step188 étape 5 : le fixture est sans population ; il termine le chantier.
+    finishConstruction(state);
     const building = state.buildings[shop]!;
     building.staffed = true;
     const chain = emptyWoodChain();

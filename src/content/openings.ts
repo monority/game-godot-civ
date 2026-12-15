@@ -57,10 +57,28 @@ export const D2_OPENING = {
 // sous 50 % avant le premier départ. Le joueur a donc le temps de poser le
 // camp, la route, la première hutte et le premier puits — la découverte se fait
 // dans la jauge, pas dans une mort instantanée.
+//
+// 2026-12-14 (propriétaire) : « quand on place le centre de colonie, il faudrait
+// qu'un dépôt se crée juste à côté et qu'il boive directement dedans [...] le
+// dépôt est relié à notre inventaire global [...] que ça rentre disponible tout
+// de suite, pas que je dois attendre que le bois se charge ».
+//
+// Le bois du kit est donc DANS LE STOCK (payable au premier tick) et la pose du
+// Centre crée à côté un dépôt gratuit et déjà monté. Mesuré le 14/12 : 8 bois
+// garde la porte à t56 ; 30 la pousse à t95 (le bois libre fait bâtir des
+// maisons avant la nourriture). Le kit reste donc à 8 — le prix exact de la
+// carrière — et le dépôt à côté du Centre est ce qui évite le blocage.
+//
+// Pourquoi il en faut : le Centre ne ramasse que sur un gisement ADJACENT, et
+// sur la carte livrée 32 cases libres sur 540 (5,9 %) touchent une pile de bois
+// — mesuré le 14/12. Sans bois au départ, 94 % des placements n'ont donc AUCUNE
+// action payable (carrière 8 bois, camp 2 pierre, maison 3 bois) : la partie
+// est morte à la pose du Centre.
 export const START_KIT = {
   population: 5,
   food: 0,
   water: 0,
-  wood: 0,
+  wood: 30,
   planks: 0,
 } as const;
+

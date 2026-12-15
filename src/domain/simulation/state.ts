@@ -152,7 +152,9 @@ export interface GameState {
 }
 
 /** Opening choice: "d2" is the shipped day-0 colony (Step021); "empty" is the
- * Colony Center alone, so the first move can be tested from nothing; "village"
+ * Colony Center alone with one founder colonist (the manœuvre needed to build
+ * the first residence, Step188 étape 5), so the first move can be tested from
+ * almost nothing; "village"
  * is the Step167 start — an empty board, five colonists and the measured kit,
  * with the Center left for the player to place. */
 export type Opening = "d2" | "empty" | "village";
