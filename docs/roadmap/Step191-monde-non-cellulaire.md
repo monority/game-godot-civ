@@ -109,3 +109,37 @@ Lots 2–4 : cueillette qui s'étend, montagne (bois + pierre sur la même aire)
 entité de monde générale. Un camp ne poursuit pas un troupeau qui sort de sa
 portée : il attend son retour (l'aire est le point fixe). Le joueur ne chasse
 qu'à l'âge 1, et pas sur le plateau D2.
+
+## 8. Inspection visuelle (2026-12-15)
+
+Navigateur sans tête (Chromium), `/?view=full` (cockpit) et `/` (vue joueur), carte
+livrée du village, simulation en pause. Captures regardées : carte, survol,
+aperçu, pose et inspecteur.
+
+**Vérifié à l'écran**
+- **Marqueurs** : sphères **ambre** pour le gibier, distinctes des baies rouges
+  de la cueillette. Au battement de t10 (capture t9 puis t14), 4 troupeaux sur 6
+  changent de case (`13,6 → 13,7`, `19,15 → 18,15`, `3,6 → 3,7`, `6,17 → 7,17`),
+  2 restent à leur aire ; les marqueurs suivent le déplacement. Aucune erreur
+  console.
+- **Survol d'une case de gibier** : « Gibier · 800/800 · repousse (seuil 200) ».
+- **Carte du camp de chasseurs** : « 2 bois + 1 pierre » ; son texte : « 12
+  nourriture/tick depuis le gibier à portée · plus qu'une hutte par main ; le
+  gibier repousse s'il en reste 25 % et se déplace dans un rayon de 2 cases ».
+- **Sélection du camp** : cases de portée surlignées autour du curseur ; survol
+  « Camp de chasseurs · 2 bois + 1 pierre — pas assez de pierre · 1 gibier à
+  portée · 800 nourriture ».
+- **Inspecteur d'un camp posé** (cockpit et vue joueur) : « 1 gibier à portée ·
+  800 nourriture », « affectation · en construction », boutons « Mettre au
+  repos » / « Retirer ».
+
+**Observé, préexistant et hors du lot (non corrigé ici)**
+- L'inspecteur d'un bâtiment affiche ses mots techniques : « building-1 —
+  huntingCamp · underConstruction » et « building-1 : huntingCamp ·
+  underConstruction » (libellé `buildingLabel`, tel quel depuis avant Step191).
+- Un survol long près du bord droit dépasse la largeur de la fenêtre (texte
+  tronqué à 1280 px).
+
+**Non regardé à l'écran** : les survols « ne repousse plus (seuil 200) » et
+« disparu » après épuisement d'un troupeau, et l'inspecteur d'un camp terminé et
+staffé (couverts par les tests unitaires).
