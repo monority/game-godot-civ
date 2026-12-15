@@ -21,11 +21,11 @@ import { SHIPPED_TUNING, playGame } from "./selfplay.governor.js";
  *      five come from the kit, and with no house nobody has a roof, so the bar
  *      starts at 0 % and the discontent countdown runs (240 ticks); "no
  *      colonist lost" is a guard, not the challenge;
- *   b. the reference player opens the Age-1 gate INSIDE THE FIRST SEASON (one
- *      tick past it since Step188 — the gate's deadline says why). The
- *      door asks 20 colonists and the 70 % band held for 30 ticks (Step167 P4)
- *      — no technology, no treasury. Measured on this board: `ready@35`, with
- *      27 colonists at 100 % and the reserve intact;
+ *   b. the reference player opens the Age-1 gate INSIDE THE FIRST SEASON. The
+ *      door asks 24 colonists, 200 of larder and the 70 % band held for 30
+ *      ticks (Step184) plus one technology — never a treasury. Measured on
+ *      this board on 2026-12-15 (Step188 étape 4, le manœuvre): `ready@48`,
+ *      with 43 colonists and the reserve intact (t95 before the manœuvre);
  *   c. the passive line does NOT open the gate: with no house the village also
  *      never grows, so `canAdvanceAge` stays false and the command is refused;
  *   d. research alone never opens it either: the village ships timber, so the
@@ -37,28 +37,23 @@ import { SHIPPED_TUNING, playGame } from "./selfplay.governor.js";
  * age's own economy. This file follows the law, not the other way round.
  *
  * The board is `SHIPPED_WORLD_CONFIG`, the one the game boots, not a fixture.
- * The guard on the tick used to be one season (60). Since Step188 the kit
- * carries thirty logs and the promise moved to t95 — re-dated, with its cause,
- * below.
+ * The guard on the tick is one season (60): the kit of thirty logs had moved it
+ * to t95, and the manœuvre brought it back to t48 — dated with its cause below.
  */
 
 const SESSION_TICKS = 120;
 /**
- * L'échéance de la porte, re-datée le 2026-12-14 AVEC SA CAUSE — et elle n'est
- * plus « une saison ».
+ * L'échéance de la porte : de nouveau « une saison » (60 ticks), re-datée le
+ * 2026-12-15 AVEC SA CAUSE.
  *
- * Step188 donne **30 bois en stock** au départ (propriétaire : « il faut 30 dès
- * le départ dans le dépôt »), sur la carte livrée, avec le joueur de référence.
- * Le bois libre fait bâtir des maisons avant les huttes, donc la réserve de 200
- * nourriture que la porte demande arrive plus tard : mesuré **t95**, contre t56
- * avec 8 bois. Le balayage du montant donne 12 → t78, 16 → t84, 20 → t119 ; le
- * prix est écrit ici, pas caché : la promesse « dans la première saison » ne
- * tient plus avec un kit de 30, et c'est le choix assumé du propriétaire.
- *
- * Pourquoi le dépôt de départ ne paie pas le retard : il ne change rien aux
- * dates (mesuré avec et sans, t95 dans les deux cas).
+ * Step188 étape 4 (le manœuvre) : une main libre double la cadence de son
+ * chantier, donc les bâtiments finissent en 1 tick au lieu de 2 et la colonie
+ * monte plus vite — mesuré **t48** sur la carte livrée, avec 43 bouches, contre
+ * **t95** avant (Step188 étape 2-bis, kit de 30 bois en stock). La promesse
+ * « dans la première saison » tient de nouveau sur cette mesure, et l'échéance
+ * redescend avec elle au lieu de rester élargie.
  */
-const GATE_DEADLINE = 100;
+const GATE_DEADLINE = 60;
 /** The Age-1 door (content/progression.ts): floors of the two milestones. */
 // Step184 (2026-12-12) : la porte de l'âge 1 demande 24 bouches et 200 de
 // réserve — mesures de `src/content/progression.ts`, pas une seconde source.

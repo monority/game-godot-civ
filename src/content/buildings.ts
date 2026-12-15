@@ -3,8 +3,8 @@
  * Costs are materials first (D3, 2026-11-20): housing and production buildings
  * are paid in materials, heavy buildings add stone, and money pays
  * infrastructure and civic buildings only. Material costs stay alongside the
- * unchanged contract: 2-tick construction, capacity-1 workplaces, capacity-1
- * residences, Workshop placement costs 1 Water.
+ * contract: 2-tick construction (1 tick with a free manœuvre, Step188 étape 4),
+ * capacity-1 workplaces, capacity-1 residences, Workshop placement costs 1 Water.
  *
  * AGE 1 IS THE STONE AGE (owner, 2026-12-04: « le fait d'avoir une usine n'a pas
  * de sens, l'âge 1 devrait être l'âge de pierre »). The primitive age builds

@@ -64,7 +64,10 @@ function colony(types: Array<"farm" | "well" | "workshop">, tools: number): Game
     mustOk(applyCommand(state, { kind: "placeRoads", cells: [cellKey(2 + i, 9)] }));
     mustOk(applyCommand(state, { kind: "placeBuilding", type, x: 2 + i, y: 10 }));
   });
-  stepTicks(state, 2);
+  // Step188 étape 4 : les manœuvres libres doublent la cadence, donc les
+  // postes sont opérationnels et dotés dès la fin du tick 1, sans avoir encore
+  // produit (même état qu'après deux ticks avant : rien n'était sorti).
+  stepTicks(state, 1);
   return state;
 }
 

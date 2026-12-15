@@ -258,14 +258,60 @@ Ce que le contrôle ne dit PAS : à quoi ressemblent la carte de palette, l'icô
 et la forme 3D du dépôt. Aucun œil ne les a vus, et le plafond ne s'affiche
 peut-être nulle part dans le HUD — à vérifier à l'écran.
 
-### Étape 4 — le manœuvre
+### Étape 4 — le manœuvre — **LIVRÉE (2026-12-15)**
 
-- Les mains non assignées forment un pool de manœuvres, **lu une seule fois**
-  (`staffingDecision`), comme les porteurs aujourd'hui.
-- Le pool fait, dans cet ordre : porter ce qui manque à un chantier, puis
-  construire (un chantier accélère).
-- Mesure : ticks de chantier avant/après, mains libres consommées, porte de
-  l'âge 1 datée à nouveau.
+- Les mains que l'affectation laisse sans poste (et que les porteurs ne prennent
+  pas) forment un pool de manœuvres : `domain/jobs/manoeuvres.ts`.
+- **Une seule loi, aucun état neuf** : `freeHands` lit les drapeaux `staffed`
+  que `staffingDecision` (via `assignJobs`) a écrits au tick précédent, comme
+  `spareWorkers` du HUD. Il n'y a pas de seconde affectation.
+- **Le pool est borné** : un chantier prend **un** manœuvre, et le pool entier
+  s'arrête à `MANOEUVRE_POOL_MAX = 4`. Zéro chantier → zéro manœuvre.
+- **Effet** : un manœuvre double la cadence de son chantier (1 → 2 ticks par
+  tick). Un chantier de 2 ticks tenu par un manœuvre finit en **1 tick** ; sans
+  manœuvre, rien ne change (1 tick par tick, 2 ticks au total).
+- L'ordre des chantiers servis est l'ordre canonique des identifiants, déjà
+  celui de `advanceConstruction` : le résultat est déterministe.
+
+**Mesuré le 15/12 :**
+
+| Question | Réponse mesurée |
+|---|---|
+| Chantier sans main libre | **2 ticks** (inchangé) |
+| Chantier avec une main libre | **1 tick** |
+| 4 chantiers, 5 mains libres | pool **4** (un par chantier) |
+| 6 chantiers, 20 mains libres | pool **4** (plafond) |
+| 4 chantiers, 2 mains libres | pool **2** |
+| Zéro chantier | pool **0** (aucun bras immobilisé) |
+
+**Ce que le jeu donne, re-daté :**
+
+| Ligne | Avant | Après |
+|---|---|---|
+| Contrat de session, porte de l'âge 1 (carte livrée) | t95 | **t48** (43 bouches) |
+| Contrat de session, échéance | 100 (promesse d'une saison abandonnée) | **60** (la promesse d'une saison tient de nouveau) |
+| Banc `ai-age1` | porte t41 | **porte t39** (24 bouches, satisfaction min 88 %, bois 26 → 143) |
+| Sonde `after-door --houses 32` | âge 1 t1→t56, âge 2 t57→t144, âge 3 t145 | **t1→t48, t49→t133, t134→t1500** (192 bouches, 103 bâtiments, 44 postes staffés, satisfaction min 90 % à l'âge 3) |
+| Scénarios (`test:scenarios`) | 9/9, `balanced` t50, `age2` t107, `age3` t187 | **9/9, mêmes dates** (scripts à tick fixe) |
+| Unités | 492 passés / 10 sautés | **497 passés / 10 sautés** (+5 gardes du pool) |
+
+**Gardes de banc re-datées avec leur cause (toutes : un chantier finit un tick
+plus tôt) :**
+
+| Garde | Mesure avant | Mesure après |
+|---|---|---|
+| Step107 (réveil de la chaîne) | outils 0 / 0, réveil 0.630, eau 4.125 / 1.633 | **outils 20 / 0**, réveil 0.970 contre livré 0.597, eau 2.111 / 1.342 |
+| Step108 (colony-first) | colonyFirst devant (0.636 > 0.620) | **colonyFirst derrière** (0.587 < 0.597), même ladder 0 / 0 |
+| Step113 (joueur enseigné) | 0.620 livré, enseigné derrière, âge 2, 0 étage | **livré 0.620, enseigné devant 0.960**, âge 3, 144 étages |
+| Step114 (lecture) | lecture derrière sur `mirror`, moyenne 0.593 < 0.62 | **`mirror` bascule vers la lecture** (0.970 > 0.587), moyenne 0.802 > 0.796, `base` et `far` inchangés |
+| Step115 (hiérarchie) | moyenne 0.798 < 0.810 | **moyenne 0.726 > 0.719** (`base` et `mirror` à égalité, `far` 0.860 contre 0.840) |
+| Step085 (bandes) | 827 / 70 / 211, dernier 1500 / 1480 / 1500, 4 ateliers éveillés | **847 / 77 / 248**, dernier 1497 / 1495 / 1494, **0 atelier éveillé sur 4** au plafond (430 bouches) |
+
+**Limites dites :** l'étape 5 (le transport des matériaux vers le chantier)
+reste à faire et demande une décision du propriétaire sur la règle D3 ; le
+« porter ce qui manque » n'existe donc pas encore, seul le construire existe.
+Le HUD dit toujours « N sans poste » et ne nomme pas les manœuvres. Le rendu à
+l'écran n'a pas été vu.
 
 ### Étape 5 — le transport des matériaux
 

@@ -49,8 +49,10 @@ function placeExtractor(
   mustOk(applyCommand(state, { kind: "placeRoads", cells: [cellKey(spot.x + 1, spot.y)] }));
   if (type === "quarry") state.resources.planks = Math.max(state.resources.planks, 5);
   mustOk(applyCommand(state, { kind: "placeBuilding", type, x: spot.x, y: spot.y }));
-  state.population = 1; // staffs the workplace at end of tick 2
-  stepTicks(state, 2);
+  state.population = 1; // staffs the workplace at end of tick 1
+  // Step188 étape 4 : le manœuvre libre double la cadence — opérationnel au
+  // tick 1 et doté à sa fin, sans avoir coupé (comme au tick 2 avant).
+  stepTicks(state, 1);
   const id = Object.keys(state.buildings).find((k) => state.buildings[k]?.type === type);
   if (!id) throw new Error("extractor missing");
   return id;
@@ -125,7 +127,9 @@ describe("lumber camp reach (Step167-sexies)", () => {
     mustOk(applyCommand(state, { kind: "placeRoads", cells: [cellKey(7, 8)] }));
     mustOk(applyCommand(state, { kind: "placeBuilding", type: "lumberCamp", x: 8, y: 8 }));
     state.population = 1;
-    stepTicks(state, 3);
+    // Step188 étape 4 : le camp est opérationnel au tick 1 (manœuvre), donc il
+    // coupe dès le tick 2 : deux ticks suffisent pour la même coupe de 2.
+    stepTicks(state, 2);
     // The adjacent pile paid its two units per tick and ran dry; the pile two
     // cells away is untouched, which is exactly what the preview promises.
     expect(state.woodDeposits[cellKey(8, 9)]?.remaining).toBe(3);

@@ -7,6 +7,7 @@ import { payCrowding, payMaintenance, payWaterEmergency } from "@/domain/economy
 import { resolveEvents } from "@/domain/events/events.js";
 import { advanceWaterCrisis, updateWaterPressure } from "@/domain/water/water.js";
 import { maintainWorkplaces } from "@/domain/building/tools.js";
+import { manoeuvreCount } from "@/domain/jobs/manoeuvres.js";
 import { payResidenceUpkeep, writeResidenceLevels } from "@/domain/building/residence.js";
 
 /**
@@ -41,11 +42,16 @@ export interface Harvest {
 }
 
 function advanceConstruction(state: GameState): void {
+  // Step188 : un manœuvre double la cadence de son chantier (le pool est lu
+  // une seule fois, borné, dans `manoeuvres.ts`). Sans manœuvre, 1 tick/tick.
+  let builders = manoeuvreCount(state);
   const ids = Object.keys(state.buildings).sort();
   for (const id of ids) {
     const building = state.buildings[id];
     if (!building || building.status !== "underConstruction") continue;
-    building.constructionTicksLeft -= 1;
+    const pace = builders > 0 ? 2 : 1;
+    if (builders > 0) builders -= 1;
+    building.constructionTicksLeft -= pace;
     if (building.constructionTicksLeft <= 0) {
       building.status = "operational";
       building.constructionTicksLeft = 0;

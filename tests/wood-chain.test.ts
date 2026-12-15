@@ -14,9 +14,9 @@ import {
  * Step124 — the diagnostic module is harness code, but its counters decide a
  * report: each one is pinned on a state whose answer is known by hand.
  *
- * A camp becomes operational during tick 2 and is staffed at the END of tick 2,
- * so the first tick it really cuts is tick 3 (same timing the extraction tests
- * document).
+ * Depuis Step188 étape 4 (le manœuvre), un camp libre est opérationnel au
+ * tick 1 et doté à sa fin : son premier tick de coupe est le tick 2 (il était
+ * le tick 3 avant, quand la construction prenait deux ticks sans personne).
  */
 
 const CONFIG = {
@@ -55,13 +55,12 @@ describe("Step124 wood-chain counters", () => {
       stepTicks(state, 1, flows);
       sampleWoodChain(chain, state, flows);
     };
-    tick(); // t1: under construction, seen
-    tick(); // t2: operational, staffed at the end of the tick
-    tick(); // t3: first production tick
+    tick(); // t1: operational (manœuvre), staffed at the end of the tick
+    tick(); // t2: first production tick
 
     const camp = [...chain.camps.values()][0];
     expect(chain.firstCampBuiltTick).toBe(1);
-    expect(camp?.firstCutTick).toBe(3);
+    expect(camp?.firstCutTick).toBe(2);
     expect(camp?.extracted).toBe(2);
     expect(chain.extractedByCamps).toBe(2);
     expect(chain.flowGap).toBe(0);
@@ -81,11 +80,10 @@ describe("Step124 wood-chain counters", () => {
       sampleWoodChain(chain, state, flows);
     };
     tick();
-    tick();
     tick(); // cuts the last 2
     tick(); // staffed, deposit empty
     const camp = [...chain.camps.values()][0];
-    expect(camp?.lastCutTick).toBe(3);
+    expect(camp?.lastCutTick).toBe(2);
     expect(camp?.noCutTicks).toBe(1);
     expect(camp?.noDepositTicks).toBe(1);
     expect(state.woodDeposits[cellKey(3, 3)]?.remaining).toBe(0);

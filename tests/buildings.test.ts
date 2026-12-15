@@ -93,8 +93,11 @@ describe("building placement", () => {
 });
 
 describe("construction progress", () => {
-  it("buildings become operational after exactly 2 ticks", () => {
+  it("takes 2 ticks with no manœuvre, 1 tick with a free hand (Step188 étape 4)", () => {
+    // Sans main libre (population 0), le chantier avance d'un tick par tick :
+    // la loi d'avant, inchangée.
     const state = freshState();
+    state.population = 0;
     const spot = freeCell(state);
     mustOk(applyCommand(state, { kind: "placeBuilding", type: "farm", x: spot.x, y: spot.y }));
     const id = `building-${state.buildingCounter - 1}`;
@@ -104,6 +107,14 @@ describe("construction progress", () => {
     expect(buildingOf(state, id).status).toBe("operational");
     stepTicks(state, 3);
     expect(buildingOf(state, id).status).toBe("operational");
+
+    // Une main libre devient manœuvre : le même chantier finit en 1 tick.
+    const manned = freshState();
+    const other = freeCell(manned);
+    mustOk(applyCommand(manned, { kind: "placeBuilding", type: "farm", x: other.x, y: other.y }));
+    const fast = `building-${manned.buildingCounter - 1}`;
+    stepTicks(manned, 1);
+    expect(buildingOf(manned, fast).status).toBe("operational");
   });
 
 });

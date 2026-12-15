@@ -207,9 +207,11 @@ describe("Step128 park placement", () => {
     // bouches de plus et les deux parcs glissent encore (53 et 54).
     // 2026-12-11 (rotation des cultures à l'âge 2) : les deux parcs glissent
     // d'un tick de plus (54 et 55) ; cellules et piles identiques.
+    // 2026-12-15 (Step188 étape 4, le manœuvre) : un tick de moins (53 et 54) ;
+    // cellules et piles identiques.
     expect(referenceParks.map((p) => [p.tick, p.x, p.y, p.deposits])).toEqual([
-      [54, 12, 5, ["12,4"]],
-      [55, 3, 4, ["3,3"]],
+      [53, 12, 5, ["12,4"]],
+      [54, 3, 4, ["3,3"]],
     ]);
     expect(candidateParks).toEqual(referenceParks);
     // The first camp is decided before any park and cannot move.
