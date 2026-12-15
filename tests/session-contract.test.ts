@@ -21,11 +21,11 @@ import { SHIPPED_TUNING, playGame } from "./selfplay.governor.js";
  *      five come from the kit, and with no house nobody has a roof, so the bar
  *      starts at 0 % and the discontent countdown runs (240 ticks); "no
  *      colonist lost" is a guard, not the challenge;
- *   b. the reference player opens the Age-1 gate INSIDE THE FIRST SEASON. The
+ *   b. the reference player opens the Age-1 gate within the deadline. The
  *      door asks 24 colonists, 200 of larder and the 70 % band held for 30
  *      ticks (Step184) plus one technology — never a treasury. Measured on
- *      this board on 2026-12-15 (Step188 étape 4, le manœuvre): `ready@48`,
- *      with 43 colonists and the reserve intact (t95 before the manœuvre);
+ *      this board on 2026-12-15 (un seul camp de bûcherons à l'âge 1) :
+ *      `ready@120`, 60 colonists (t95 with the reference's eight camps);
  *   c. the passive line does NOT open the gate: with no house the village also
  *      never grows, so `canAdvanceAge` stays false and the command is refused;
  *   d. research alone never opens it either: the village ships timber, so the
@@ -37,8 +37,8 @@ import { SHIPPED_TUNING, playGame } from "./selfplay.governor.js";
  * age's own economy. This file follows the law, not the other way round.
  *
  * The board is `SHIPPED_WORLD_CONFIG`, the one the game boots, not a fixture.
- * The guard on the tick is one season (60): the kit of thirty logs had moved it
- * to t95, and the manœuvre brought it back to t48 — dated with its cause below.
+ * The guard on the tick is dated with its cause below : 120 since the reference
+ * player builds ONE lumber camp in Age 1 (2026-12-15).
  */
 
 const SESSION_TICKS = 120;
@@ -55,11 +55,17 @@ const SESSION_TICKS = 120;
  *
  * Step188 étape 5 (portage des matériaux, 2026-12-15) : le chantier reprend
  * portage + construction (deux ticks sous un manœuvre), donc la porte rouvre à
- * **t95** comme avant l'étape 4. L'échéance est re-datée à 95 avec sa cause :
- * la promesse « dans la première saison » (60 ticks) ne tient plus sur cette
- * mesure, et ce fichier le dit au lieu d'élargir en silence.
+ * **t95** comme avant l'étape 4.
+ *
+ * 2026-12-15 (propriétaire : « un camp de bûcherons puisse tenir l'âge 1
+ * entièrement », sans rendre le jeu plus rapide) : le joueur de référence ne
+ * pose plus qu'**un** camp à l'âge 1 (le plafond qui suit la population ne
+ * s'applique qu'à partir de l'âge 2, `selfplay.governor.ts`). La porte s'ouvre
+ * à **t120**, avec 60 bouches — datée avec sa cause : le jeu ne s'accélère pas,
+ * il ralentit de 25 ticks, et la promesse « dans la première saison » (60 ticks)
+ * ne tient plus depuis Step188 étape 5.
  */
-const GATE_DEADLINE = 95;
+const GATE_DEADLINE = 120;
 /** The Age-1 door (content/progression.ts): floors of the two milestones. */
 // Step184 (2026-12-12) : la porte de l'âge 1 demande 24 bouches et 200 de
 // réserve — mesures de `src/content/progression.ts`, pas une seconde source.
@@ -135,7 +141,7 @@ describe("session contract (docs/game/12-SESSION-CONTRACT.md)", () => {
     expect(state.resources.food).toBe(0);
   });
 
-  it("active line: the player opens the Age-1 gate within the first season", () => {
+  it("active line: the player opens the Age-1 gate within the deadline", () => {
     // The gate is read at the tick it opens, before the player's advance: the
     // end of a 120-tick run is an Age-2 colony with more research and a lower
     // granary, which is not what the door asks.

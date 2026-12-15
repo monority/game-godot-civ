@@ -1568,8 +1568,14 @@ function readTurn(state: GameState, o: TurnOptions): TurnReadings {
     capNow: readHousingCap(o),
     banking: readBanking(state, o),
     ...readFoodPressure(state),
+    // 2026-12-15 (propriétaire) : « il faudrait qu'un camp de bûcherons puisse
+    // tenir l'âge 1 entièrement », sans accélérer le jeu (choix : rendement
+    // inchangé 2/tick, un seul camp, porte vers t120). Le cap qui suit la
+    // population ne s'applique donc qu'à partir de l'âge 2.
     campCapNow:
-      o.opening === "village" ? Math.max(o.campCap, Math.ceil(state.population / 10)) : o.campCap,
+      o.opening === "village" && state.age >= 2
+        ? Math.max(o.campCap, Math.ceil(state.population / 10))
+        : o.campCap,
   };
 }
 
