@@ -15,6 +15,7 @@ import { FOOD_PER_FARM_PER_TICK } from "@/domain/production/production.js";
 import {
   FOOD_PER_HUNTING_CAMP_PER_TICK,
   GAME_GROUND_AMOUNT_PER_CELL,
+  GAME_REPRODUCTION_MIN_SHARE,
   type FoodGroundKind,
 } from "@/content/gathering.js";
 import { serialize } from "@/application/persistence/save-format.js";
@@ -23,10 +24,11 @@ import { mustOk, neighborsOf } from "./helpers.js";
 
 /**
  * Step183 (propriétaire, 2026-12-11 : « ok chasseurs »). Le camp de chasseurs
- * est le deuxième poste de nourriture de l'âge 1, et sa loi tient en trois
- * phrases : il ne mange que le GIBIER, il en rapporte plus qu'une hutte, et ce
- * gibier ne revient pas. Ces pins mesurent les trois — sans quoi le camp serait
- * une hutte qui rapporte plus, ou un puits de nourriture infini.
+ * est le deuxième poste de nourriture de l'âge 1 : il ne mange que le GIBIER
+ * et il en rapporte plus qu'une hutte. Step190 (propriétaire, 2026-12-15 :
+ * « sur les animaux il faut en laisser pour qu'il se reproduise ») : le gibier
+ * repousse comme la cueillette, mais seulement s'il en reste la part de
+ * reproduction ; vidé, il ne revient pas.
  */
 
 const CONFIG = { seed: "hunting-bench", width: 12, height: 12 } as const;
@@ -138,7 +140,7 @@ describe("hunting camp (step 183)", () => {
     expect(buildingActivity(state, hut)).toBe("insufficient_input");
   });
 
-  it("keeps the game gone: only the foraging ground comes back", () => {
+  it("grows the herd back only when enough is left to breed (Step190)", () => {
     const state = emptyColony();
     wipeGrounds(state);
     state.tick = 0;
@@ -146,17 +148,37 @@ describe("hunting camp (step 183)", () => {
     state.foodDeposits[cellKey(6, 2)]!.capacity = GAME_GROUND_AMOUNT_PER_CELL;
     seedGround(state, 6, 4, "forage", 0);
     state.foodDeposits[cellKey(6, 4)]!.capacity = 10;
-    // Regrowth beat: even tick, outside the lean season.
+    const herd = state.foodDeposits[cellKey(6, 2)]!;
+    // Un troupeau vidé ne revient pas, quel que soit le nombre de battements.
     expect(regrowFoodGrounds(state)).toBe(1);
     expect(state.foodDeposits[cellKey(6, 4)]?.remaining).toBe(1);
-    expect(state.foodDeposits[cellKey(6, 2)]?.remaining).toBe(0);
-    // And it never comes back, however many beats pass.
+    expect(herd.remaining).toBe(0);
     for (const tick of [2, 4, 6, 8, 10]) {
       state.tick = tick;
       regrowFoodGrounds(state);
     }
-    expect(state.foodDeposits[cellKey(6, 2)]?.remaining).toBe(0);
+    expect(herd.remaining).toBe(0);
     expect(state.foodDeposits[cellKey(6, 4)]?.remaining).toBe(6);
+
+    // Le seuil : la part laissée pour la reproduction (un quart de 800 = 200).
+    const threshold = Math.ceil(GAME_GROUND_AMOUNT_PER_CELL * GAME_REPRODUCTION_MIN_SHARE);
+    expect(threshold).toBe(200);
+    herd.remaining = threshold - 1;
+    state.tick = 12;
+    expect(regrowFoodGrounds(state)).toBe(1); // la cueillette seule repousse
+    expect(herd.remaining).toBe(threshold - 1);
+    // Au seuil, le troupeau reprend le rythme de la cueillette.
+    herd.remaining = threshold;
+    state.tick = 14;
+    expect(regrowFoodGrounds(state)).toBe(2);
+    expect(herd.remaining).toBe(threshold + 1);
+    // Et il s'arrête à la capacité de sa cellule (la cueillette repousse aussi : 2).
+    herd.remaining = herd.capacity - 1;
+    state.tick = 16;
+    expect(regrowFoodGrounds(state)).toBe(2);
+    expect(herd.remaining).toBe(herd.capacity);
+    state.tick = 18;
+    expect(regrowFoodGrounds(state)).toBe(1); // le troupeau est plein, la cueillette seule
   });
 
   it("survives a save round-trip with its ground still marked as game", () => {

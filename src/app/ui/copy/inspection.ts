@@ -1,5 +1,5 @@
 import { BUILDING_DEFINITIONS, type BuildingType } from "@/content/buildings.js";
-import type { FoodGroundKind } from "@/content/gathering.js";
+import { GAME_REPRODUCTION_MIN_SHARE, type FoodGroundKind } from "@/content/gathering.js";
 
 /**
  * What a cell says when pointed at or inspected (Step163, out of
@@ -16,10 +16,12 @@ export function stoneDepositLine(remaining: number): string {
 }
 
 /**
- * Un terrain de nourriture, et ce qu'il a de particulier (Step183). Le gibier
- * et la cueillette se ressemblent sur la carte mais ne se valent pas : l'un
- * repousse, l'autre non, et un chasseur ne mange pas les baies. Le survol le
- * dit, au lieu de laisser le joueur placer un camp sur un coin de cueillette.
+ * Un terrain de nourriture, et ce qu'il a de particulier (Step183, Step190).
+ * Le gibier et la cueillette se ressemblent sur la carte mais ne se valent
+ * pas : la cueillette repousse toujours, le gibier seulement s'il en reste
+ * assez pour se reproduire, et un chasseur ne mange pas les baies. Le survol
+ * le dit, au lieu de laisser le joueur placer un camp sur un coin de
+ * cueillette ou vider un troupeau sans le savoir.
  */
 export function foodGroundHoverLine(
   remaining: number,
@@ -27,8 +29,18 @@ export function foodGroundHoverLine(
   kind: FoodGroundKind,
 ): string {
   const name = kind === "game" ? "Gibier" : "Terrain de cueillette";
-  const fate = kind === "game" ? "ne revient pas" : "repousse";
+  const fate = foodGroundFate(remaining, capacity, kind);
   return `${name} · ${remaining}/${capacity} · ${fate}`;
+}
+
+/** Le sort du terrain : le seuil du gibier est lu sur la constante (Step190). */
+function foodGroundFate(remaining: number, capacity: number, kind: FoodGroundKind): string {
+  if (kind !== "game") return "repousse";
+  const threshold = Math.ceil(capacity * GAME_REPRODUCTION_MIN_SHARE);
+  if (remaining <= 0) return "disparu";
+  return remaining < threshold
+    ? `ne repousse plus (seuil ${String(threshold)})`
+    : `repousse (seuil ${String(threshold)})`;
 }
 
 export function roadHoverLine(): string {

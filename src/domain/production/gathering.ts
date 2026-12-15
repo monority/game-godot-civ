@@ -8,6 +8,7 @@ import { isLeanSeason } from "@/domain/season/season.js";
 import {
   FOOD_GROUND_REGROWTH_TICKS,
   FOOD_GROUND_WINTER_REGROWTH_TICKS,
+  GAME_REPRODUCTION_MIN_SHARE,
 } from "@/content/gathering.js";
 import {
   foodPostProfile,
@@ -249,9 +250,12 @@ export function produceGatheredFood(state: GameState): number {
  * fertile" costs in the model. Nothing is ever removed from a patch by the
  * weather — the harvest's winter loss is the granary surcharge, not the bush.
  *
- * Step183: the GAME never returns. A herd that has been hunted out is gone —
- * that is the price of 12 food per hand against a hut's 8, and it is why the
- * hunting camp is a push toward the door and not a way of life.
+ * Step190 (propriétaire 2026-12-15 : « sur les animaux il faut en laisser pour
+ * qu'il se reproduise ») : le GIBIER repousse comme la cueillette, au même
+ * rythme, MAIS seulement s'il en reste au moins la part de reproduction
+ * (`GAME_REPRODUCTION_MIN_SHARE` de la capacité). Sous ce seuil le troupeau a
+ * été vidé : il ne revient pas. C'est la différence avec la cueillette, dont
+ * les buissons repoussent quel que soit ce qu'il en reste.
  */
 export function regrowFoodGrounds(state: GameState): number {
   const interval = isLeanSeason(state.tick)
@@ -260,11 +264,16 @@ export function regrowFoodGrounds(state: GameState): number {
   if (state.tick % interval !== 0) return 0;
   let grown = 0;
   for (const deposit of Object.values(state.foodDeposits)) {
-    if (groundKind(deposit) === "game") continue;
     if (deposit.remaining >= deposit.capacity) continue;
+    if (groundKind(deposit) === "game" && !herdReproduces(deposit)) continue;
     deposit.remaining += 1;
     grown += 1;
   }
   return grown;
+}
+
+/** Un troupeau ne se reproduit que s'il en reste assez (Step190). */
+function herdReproduces(deposit: { remaining: number; capacity: number }): boolean {
+  return deposit.remaining >= Math.ceil(deposit.capacity * GAME_REPRODUCTION_MIN_SHARE);
 }
 
