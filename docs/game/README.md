@@ -50,6 +50,7 @@ If implementation conflicts with a higher-level rule, implementation is wrong un
 - `10-VISUAL-DIRECTION.md` — art, rendering and presentation.
 - `11-ROADMAP.md` — implementation sequence and gates.
 - `12-SESSION-CONTRACT.md` — the first playable session: its promise, the three decisions it asks, and how completion is judged.
+- `13-VERTICAL-SLICE-AGE1.md` — the Age-1 vertical slice (Centre → porte): agreed scope, lots and playtest protocol (2026-12-15).
 - `12-AGENT-WORKFLOW.md` and `AGENTS.md` — agent workflow and contract, both superseded by the repository root `AGENTS.md` on 2026-11-04 and archived under `../archive/superseded/`.
 
 ## MVP north star

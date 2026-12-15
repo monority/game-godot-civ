@@ -140,3 +140,14 @@ faute que D1 a corrigée : le paragraphe §10.7 de
 | D5 — destination de la partie | définit ce qu'est « gagner » ; aucune mesure ne peut décider à la place du design |
 | O5 — premier besoin non vital | définit ce que le MVP doit contenir en plus de survivre |
 | Prix indexés (R10) | rendrait toutes les mesures du dossier incomparables |
+
+## 8. Processus de jeu — décisions du propriétaire (2026-12-15)
+
+| Question | Décision | Pourquoi |
+|---|---|---|
+| Périmètre du vertical slice âge 1 | **Centre → porte** : une partie d'âge 1 jouée à la main, du terrain vide à la porte de l'âge 2 ; pas de nouveau contenu avant qu'elle soit lisible | la tranche de qualité finale avant d'empiler les lots Step191 |
+| Chantier habité | **Visuel d'abord** : chantier + ouvrier animé, loi inchangée (portage + construction, main libre) ; le trajet de l'ouvrier vient dans un lot séparé | montre le travail sans déplacer les dates de référence ; le trajet est une loi, il se décide avec sa mesure |
+| Validation | **Playtest après chaque lot** : 10 minutes, une question écrite, 3 observations, décision garder / ajuster / refaire | avancer à deux en vérifiant le bon sens |
+
+Fiche : `docs/game/13-VERTICAL-SLICE-AGE1.md`. Piliers existants repris sans
+changement (`00-GAME-DESIGN-CONTRACT.md` §4).
