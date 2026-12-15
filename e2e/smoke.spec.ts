@@ -28,9 +28,9 @@ test.describe("NOVA smoke", () => {
     expect(state.tick).toBeGreaterThanOrEqual(3);
     expect(Object.keys(state.buildings)).toHaveLength(0);
     expect(state.population).toBe(5);
-    // Step169 : le kit ne ships plus de bois — le camp de bûcherons est gratuit,
-    // et le Centre ramasse la première bûche de sa clairière.
-    expect(state.resources.wood).toBe(0);
+    // Re-daté le 2026-12-15 avec sa cause : Step188 étape 2-bis remet 30 bois
+    // EN STOCK dans le kit de départ (le dépôt créé à côté du Centre le porte).
+    expect(state.resources.wood).toBe(30);
     // Age 1 is the stone age (owner, 2026-12-04): no treasury, no taxes and no
     // upkeep — money starts at 0 and the opening neither earns nor spends any.
     // Re-pinned 2026-12-04 (Step153): this asserted "10 taxes beat upkeep" from
@@ -111,6 +111,7 @@ test.describe("NOVA smoke", () => {
       "park",
       "lumberCamp",
       "quarry",
+      "depot",
       "workshop",
       "warehouse",
       "road",

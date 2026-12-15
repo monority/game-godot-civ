@@ -24,13 +24,22 @@ export function seasonCopy(stats: ColonyStats): string {
  * demande quelque chose. C'est la ligne que le joueur lit avant l'hiver — le
  * bois n'est plus une pile morte, c'est une dépense annoncée.
  */
+/** `1 hutte`, `2 huttes` — le nom compte, comme « N manœuvres » (2026-12-15, rendu visuel). */
+function counted(count: number, one: string, many: string): string {
+  return `${String(count)} ${count > 1 ? many : one}`;
+}
+
 export function leanSeasonCopy(stats: ColonyStats): string {
   const posts = [
-    stats.workingFarms > 0 ? `${stats.workingFarms} fermes` : "",
-    stats.workingGatheringHuts > 0 ? `${stats.workingGatheringHuts} huttes` : "",
+    stats.workingFarms > 0 ? counted(stats.workingFarms, "ferme", "fermes") : "",
+    stats.workingGatheringHuts > 0
+      ? counted(stats.workingGatheringHuts, "hutte", "huttes")
+      : "",
     // Step183 : un camp de chasseurs nourrit aussi, et une ligne qui l'omettrait
     // afficherait une récolte morte au-dessus d'un camp qui rapporte.
-    stats.workingHuntingCamps > 0 ? `${stats.workingHuntingCamps} chasseurs` : "",
+    stats.workingHuntingCamps > 0
+      ? counted(stats.workingHuntingCamps, "chasseur", "chasseurs")
+      : "",
   ].filter((part) => part !== "");
   const fire =
     stats.heatingWoodPerTick > 0 ? `feu ${stats.heatingWoodPerTick} bois/tick` : "";

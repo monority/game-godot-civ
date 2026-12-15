@@ -42,11 +42,12 @@ test.describe("NOVA village start", () => {
     expect(start.grounds).toBe(16);
     expect(start.game).toBe(6);
     expect(start.population).toBe(5);
-    // Step169 : on part de RIEN. Pas un bois, pas une nourriture, pas une
-    // goutte : le camp de bûcherons est gratuit, et les 600 de grenier et de
-    // citerne sont des plafonds (une saison à la population de la porte), pas
-    // un stock.
-    expect(start.wood).toBe(0);
+    // Step169 : on part de RIEN pour la nourriture et l'eau — les 600 de
+    // grenier et de citerne sont des plafonds (une saison à la population de la
+    // porte), pas un stock. Re-daté le 2026-12-15 avec sa cause : Step188
+    // étape 2-bis met 30 bois EN STOCK dans le kit (le dépôt de départ à côté
+    // du Centre le porte).
+    expect(start.wood).toBe(30);
     expect(start.food).toBe(0);
     expect(start.water).toBe(0);
 
@@ -97,9 +98,11 @@ test.describe("NOVA village start", () => {
     // cell decides is which grounds a hut placed around the square can reach.
     expect(after.status).toBe("operational");
     expect(after.grounds).toBe(16);
-    // La pose du Centre ne coûte rien et le kit n'apporte pas de bois : le
-    // stock reste à zéro (Step169).
-    expect(after.wood).toBe(0);
+    // La pose du Centre ne coûte rien. Re-daté le 2026-12-15 avec sa cause :
+    // Step188 étape 2-bis laisse les 30 bois du kit dans le stock et la pose
+    // crée le dépôt gratuit à côté (aucun tick n'est passé ici, donc le stock
+    // reste à 30).
+    expect(after.wood).toBe(30);
     // One anchor per colony: the offer leaves the palette, and the note goes.
     expect(after.centerOffered).toBe(false);
     expect(after.noteHidden).toBe(true);
