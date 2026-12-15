@@ -16,6 +16,11 @@ export function seasonCopy(stats: ColonyStats): string {
   return `${stats.seasonLabel} · ${stats.seasonTicksLeft} ticks restants`;
 }
 
+/** `1 hutte`, `2 huttes` — le nom compte, comme « N manœuvres » (2026-12-15, rendu visuel). */
+function counted(count: number, one: string, many: string): string {
+  return `${String(count)} ${count > 1 ? many : one}`;
+}
+
 /**
  * The lean-season sub-row: what the coming winter will cost, then the posts that
  * will be working — farms, huts, or both, never an empty tail.
@@ -24,11 +29,6 @@ export function seasonCopy(stats: ColonyStats): string {
  * demande quelque chose. C'est la ligne que le joueur lit avant l'hiver — le
  * bois n'est plus une pile morte, c'est une dépense annoncée.
  */
-/** `1 hutte`, `2 huttes` — le nom compte, comme « N manœuvres » (2026-12-15, rendu visuel). */
-function counted(count: number, one: string, many: string): string {
-  return `${String(count)} ${count > 1 ? many : one}`;
-}
-
 export function leanSeasonCopy(stats: ColonyStats): string {
   const posts = [
     stats.workingFarms > 0 ? counted(stats.workingFarms, "ferme", "fermes") : "",

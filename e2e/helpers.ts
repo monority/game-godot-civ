@@ -52,3 +52,23 @@ export async function research(page: Page, techId: string): Promise<void> {
   await pause(page);
 }
 
+/**
+ * Pose le Centre comme le joueur : la carte de la palette, puis un clic sur le
+ * canevas. Les positions essayées sont les mêmes que dans les autres voyages
+ * (village, onboarding).
+ */
+export async function placeCenter(page: Page): Promise<void> {
+  await page.locator("button[data-build-type='colonyCenter']").click();
+  const canvas = page.locator("#app canvas");
+  for (const position of [
+    { x: 620, y: 180 },
+    { x: 680, y: 220 },
+    { x: 560, y: 260 },
+    { x: 720, y: 300 },
+  ]) {
+    await canvas.click({ position });
+    if (await page.evaluate(() => "colony-center" in window.__nova!.getState().buildings)) return;
+  }
+  throw new Error("the Center could not be placed on any tried spot");
+}
+

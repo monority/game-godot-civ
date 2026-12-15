@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { pause, research, tickOnce } from "./helpers.js";
+import { pause, placeCenter, research, tickOnce } from "./helpers.js";
 
 /**
  * Age progression through the real UI, from the shipped village start.
@@ -24,21 +24,7 @@ test.describe("NOVA progression", () => {
     // derrière un Centre posé (`updateSatisfaction` : sans Centre, elle revient
     // à 0 et le compteur de palier à 0). Le fixture en pose donc un, comme le
     // joueur au premier geste, avant d'écrire ses valeurs.
-    await page.locator("button[data-build-type='colonyCenter']").click();
-    const canvas = page.locator("#app canvas");
-    for (const position of [
-      { x: 620, y: 180 },
-      { x: 680, y: 220 },
-      { x: 560, y: 260 },
-      { x: 720, y: 300 },
-    ]) {
-      await canvas.click({ position });
-      if (await page.evaluate(() => "colony-center" in window.__nova!.getState().buildings)) break;
-    }
-    expect(
-      await page.evaluate(() => "colony-center" in window.__nova!.getState().buildings),
-      "the Center was not placed on any tried spot",
-    ).toBe(true);
+    await placeCenter(page);
 
     const panel = page.locator("#progression");
     const objective = page.locator("#objective");
