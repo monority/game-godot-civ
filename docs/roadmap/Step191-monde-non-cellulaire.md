@@ -81,6 +81,20 @@
   t214, 192 bouches ; fin de fenêtre 103 bâtiments, 71 nourriture, 231 685 $
   (au lieu de 102 / 132 / 231 820 : les huttes ne se posent plus près du
   gibier) ; `ai-age1` t47 ; porte du contrat et grille Step048 inchangées.
+- **Gouverneur (village seulement)** : à l'âge 1, le joueur de référence pose
+  d'abord un camp de chasseurs à côté de l'AIRE d'un troupeau vivant (pas de sa
+  case du moment), un camp par aire (`tests/selfplay.hunting.ts`) ; sans gibier
+  joignable ou sans pierre, il retombe sur la hutte. Les camps comptent comme
+  postes de nourriture (`foodPostsBuilt`), restent actifs tant que les fermes ne
+  couvrent pas (un troupeau peut revenir dans leur portée) et sont retirés à
+  l'âge 2 quand les fermes couvrent. Le joueur D2 ne chasse pas : ses pins ne
+  bougent pas.
+- **Lignes du gouverneur** : contrat de session `ready@40`, 34 bouches,
+  3 camps staffés (échéance resserrée 120 → 40 avec sa cause) ; `ai-age1`
+  t47 → **t38** ; `after-door --houses 32` âge 1 **t40** (au lieu de t120),
+  âge 2 t41 → t131, âge 3 dès **t132** (au lieu de t214), 192 bouches,
+  satisfaction min 84 % / 92 %, aucune perte ; `ai-bilan` : portes âge 1
+  t30–t40 selon la posture, 288/288 à t600, aucune perte.
 - **Mesuré** (sonde temporaire sur la carte livrée, 300 ticks, 6 troupeaux) :
   93 pas (12 à 19 par troupeau), distance max à l'aire toujours 2 ; un camp
   posé au nord de l'aire a le troupeau hors de portée 10 à 120 ticks sur 300
@@ -90,5 +104,6 @@
 ## 7. Ce qui n'est pas fait
 
 Lots 2–4 : cueillette qui s'étend, montagne (bois + pierre sur la même aire),
-entité de monde générale. Le camp de chasseurs ne suit pas encore le troupeau
-(question 4 ouverte). Le rendu à l'écran du déplacement n'a pas été regardé.
+entité de monde générale. Le camp de chasseurs posé par le joueur ne suit pas
+encore un troupeau qui sort de sa portée (il y revient tout seul) ; le joueur ne
+chasse qu'à l'âge 1, et pas sur le plateau D2.

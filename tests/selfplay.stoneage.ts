@@ -36,17 +36,15 @@ export function farmsNeeded(state: GameState, population: number): number {
 }
 
 /**
- * Le poste de nourriture que l'ÂGE demande (Step182, propriétaire 2026-12-11 :
- * « la technologie des fermes sera débloquée à l'âge 2… dans l'âge 1 on est
- * littéralement des hommes des grottes »).
+ * Les postes de nourriture réellement construits (Step182, Step191).
  *
- * À l'âge de pierre on mange ce que la terre donne : la hutte de cueillette.
- * L'âge 2 apporte l'agriculture et la ferme redevient la cible. Une seule
- * question pour les deux âges, donc un joueur qui vise la nourriture ne peut
- * pas viser un bâtiment que sa porte interdit.
+ * À l'âge de pierre on mange ce que la terre donne : la hutte de cueillette,
+ * et le camp de chasseurs quand le joueur chasse (Step191). L'âge 2 apporte
+ * l'agriculture et la ferme redevient la seule cible.
  */
-export function foodPostType(state: GameState): BuildingType {
-  return state.age >= 2 ? "farm" : "gatheringHut";
+export function foodPostsBuilt(state: GameState): number {
+  if (state.age >= 2) return countOf(state, "farm");
+  return countOf(state, "gatheringHut") + countOf(state, "huntingCamp");
 }
 
 /** Rendement nominal d'un poste de nourriture de l'âge (hutte 8, ferme 12+). */
@@ -196,8 +194,17 @@ export function farmsCover(state: GameState): boolean {
 export function retireDeadHuts(state: GameState): void {
   const covered = farmsCover(state);
   for (const building of Object.values(state.buildings)) {
-    if (building.type !== "gatheringHut" || !building.active) continue;
-    if (!covered && groundInReach(state, building) > 0) continue;
+    if (!building.active) continue;
+    // Step191 : un camp de chasseurs reste actif tant que les fermes ne
+    // couvrent pas, même si le troupeau est sorti de sa portée ce tick-là —
+    // il y revient. Une hutte dont le coin est vide ne revient pas, elle.
+    if (building.type === "huntingCamp") {
+      if (!covered) continue;
+    } else if (building.type === "gatheringHut") {
+      if (!covered && groundInReach(state, building) > 0) continue;
+    } else {
+      continue;
+    }
     applyCommand(state, { kind: "setBuildingActive", id: building.id, active: false });
   }
 }

@@ -1844,6 +1844,8 @@ function growthPlan(
     // (mesuré : 56 bouches, 100 %, 600 ticks, aucune porte).
     bedsAhead: o.opening === "village" ? bedsAfterRise(state) : housingCapacity(state),
     waterBeds: bedsAfterRise(state),
+    // Step191 : le joueur de village chasse le gibier mobile à l'âge 1.
+    hunting: o.opening === "village",
   });
 }
 

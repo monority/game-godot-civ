@@ -95,6 +95,7 @@ function pendingCampAndPark(): ReturnType<typeof growthGroups> {
     // Step167 P5 : hors village, l'eau vise les lits du moment (venu du noyau).
     bedsAhead: housingCapacity(state),
     waterBeds: housingCapacity(state),
+    hunting: false,
   });
 }
 

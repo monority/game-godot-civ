@@ -24,8 +24,9 @@ import { SHIPPED_TUNING, playGame } from "./selfplay.governor.js";
  *   b. the reference player opens the Age-1 gate within the deadline. The
  *      door asks 24 colonists, 200 of larder and the 70 % band held for 30
  *      ticks (Step184) plus one technology — never a treasury. Measured on
- *      this board on 2026-12-15 (un seul camp de bûcherons à l'âge 1) :
- *      `ready@120`, 60 colonists (t95 with the reference's eight camps);
+ *      this board on 2026-12-15 (un seul camp de bûcherons à l'âge 1, puis le
+ *      camp de chasseurs sur le gibier mobile, Step191) : `ready@40`,
+ *      34 colonists, 3 camps de chasseurs staffés ;
  *   c. the passive line does NOT open the gate: with no house the village also
  *      never grows, so `canAdvanceAge` stays false and the command is refused;
  *   d. research alone never opens it either: the village ships timber, so the
@@ -64,8 +65,13 @@ const SESSION_TICKS = 120;
  * à **t120**, avec 60 bouches — datée avec sa cause : le jeu ne s'accélère pas,
  * il ralentit de 25 ticks, et la promesse « dans la première saison » (60 ticks)
  * ne tient plus depuis Step188 étape 5.
+ *
+ * 2026-12-15 (Step191) : le joueur de village chasse le gibier mobile —
+ * 12 nourriture/tick par camp, plus qu'une hutte — et pose trois camps à côté
+ * des aires de troupeaux. La porte s'ouvre à **t40**, avec 34 bouches et
+ * 3 camps staffés : l'échéance redescend à cette mesure, avec sa cause.
  */
-const GATE_DEADLINE = 120;
+const GATE_DEADLINE = 40;
 /** The Age-1 door (content/progression.ts): floors of the two milestones. */
 // Step184 (2026-12-12) : la porte de l'âge 1 demande 24 bouches et 200 de
 // réserve — mesures de `src/content/progression.ts`, pas une seconde source.

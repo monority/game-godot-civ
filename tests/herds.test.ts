@@ -10,6 +10,8 @@ import {
 } from "@/content/gathering.js";
 import { serialize } from "@/application/persistence/save-format.js";
 import { parseSave } from "@/application/persistence/save.js";
+import { playGame, SHIPPED_TUNING } from "./selfplay.governor.js";
+import { SHIPPED_WORLD_CONFIG } from "@/content/world.js";
 
 /**
  * Le gibier mobile (Step191, propriétaire 2026-12-15 : « le gibier bouge »).
@@ -120,6 +122,36 @@ describe("mobile game herds (Step191)", () => {
     const [key] = readHerd(state);
     const cell = parseCellKey(key);
     expect(Math.abs(cell.x - 5) + Math.abs(cell.y - 5)).toBeLessThanOrEqual(GAME_HERD_RANGE);
+  });
+
+  it("makes the village player build hunting camps next to herd homes, one per home", () => {
+    const { state } = playGame({
+      opening: "village",
+      stopEarly: true,
+      config: SHIPPED_WORLD_CONFIG,
+      tickBudget: 60,
+      housingCap: 32,
+      tuning: SHIPPED_TUNING,
+    });
+    const camps = Object.values(state.buildings).filter((b) => b.type === "huntingCamp");
+    expect(camps.length).toBeGreaterThan(0);
+    const homes = new Set(
+      Object.entries(state.foodDeposits)
+        .filter(([, d]) => d.kind === "game")
+        .map(([key, d]) => d.home ?? key),
+    );
+    const served = new Set<string>();
+    for (const camp of camps) {
+      const home = [...homes].find(
+        (h) => {
+          const [hx, hy] = h.split(",").map(Number) as [number, number];
+          return Math.abs(camp.x - hx) + Math.abs(camp.y - hy) === 1;
+        },
+      );
+      expect(home, "a hunting camp stands next to a herd home").toBeDefined();
+      expect(served.has(home!)).toBe(false);
+      served.add(home!);
+    }
   });
 
   it("continues identically after a save and reload in the middle of a move", () => {
