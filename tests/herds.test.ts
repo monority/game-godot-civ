@@ -122,6 +122,16 @@ describe("mobile game herds (Step191)", () => {
     expect(Math.abs(cell.x - 5) + Math.abs(cell.y - 5)).toBeLessThanOrEqual(GAME_HERD_RANGE);
   });
 
+  it("continues identically after a save and reload in the middle of a move", () => {
+    const live = herdState();
+    stepTicks(live, 35);
+    const restored = parseSave(serialize(live));
+    stepTicks(live, 100);
+    stepTicks(restored, 100);
+    expect(Object.keys(restored.foodDeposits)).toEqual(Object.keys(live.foodDeposits));
+    expect(JSON.stringify(restored.foodDeposits)).toBe(JSON.stringify(live.foodDeposits));
+  });
+
   it("keeps the home through a save, reads an old save without it, and rejects a bad home", () => {
     const state = herdState();
     for (let tick = 10; tick <= 200; tick += GAME_HERD_MOVE_EVERY) {

@@ -25,8 +25,8 @@ interface Deposit {
   /**
    * L'AIRE D'ORIGINE d'un troupeau mobile (Step191) : la clé de cellule d'où
    * part le gibier, et autour de laquelle il reste dans son rayon. Absent =
-   * la cellule courante (un vieux sauvegarde, ou un troupeau qui n'a pas
-   * encore bougé) : le champ n'est écrit qu'au premier déplacement. Le bois et
+   * la cellule courante (une vieille sauvegarde d'avant Step191) : le champ
+   * est écrit dès le semis du gibier et transporté à chaque pas. Le bois et
    * la pierre ne le portent jamais.
    */
   home?: string;
