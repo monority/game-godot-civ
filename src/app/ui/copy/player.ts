@@ -128,6 +128,11 @@ export function spareHandsLine(count: number): string {
   return `${count} colons sans poste`;
 }
 
+/** Step188 étape 4-bis : des mains libres qui travaillent sur un chantier. */
+export function manoeuvreHandsLine(count: number): string {
+  return `${count} manœuvre${count > 1 ? "s" : ""}`;
+}
+
 /** A stock a player can run out of: the one sentence both bars share. */
 export function forecastLine(ticksRemaining: number): string {
   return ticksRemaining === 0 ? "vide maintenant" : `vide dans ${ticksRemaining} ticks`;

@@ -318,11 +318,79 @@ reste à faire et demande une décision du propriétaire sur la règle D3 ; le
 Le HUD dit toujours « N sans poste » et ne nomme pas les manœuvres. Le rendu à
 l'écran n'a pas été vu.
 
-### Étape 5 — le transport des matériaux
+### Étape 4-bis — le panneau nomme les manœuvres — **LIVRÉE (2026-12-15)**
 
-- Les matériaux quittent le stock global pour le chantier. C'est l'étape qui
-  change la règle D3 (« les ressources construisent ») : à décider avec le
-  propriétaire avant d'écrire une ligne.
+- `ColonyStats.manoeuvres` : lu par `manoeuvreCount(state)`, la même loi que le
+  tick, jamais une seconde lecture (`application/queries/stats/types.ts` +
+  `readers.ts`).
+- Cockpit (`workforceLine`, `app/ui/copy/workforce.ts`) : « N manœuvres » quand
+  des manœuvres travaillent ; les autres mains libres restent « N sans poste ».
+  Sans manœuvre : « sans poste » comme avant.
+- Panneau joueur (`manoeuvreHandsLine`, `app/ui/copy/player.ts`, lu par
+  `workerDetail` dans `shared/player/view.ts`) : « N manœuvres » à la place de
+  « N sans poste » quand des manœuvres travaillent.
+- Mesure : le texte est celui que le tick lit (aucune seconde lecture) ; le
+  rendu à l'écran n'a pas été vu. Exemple de ligne : `12 / 14 occupés ·
+  2 manœuvres · 1 sans poste` (2 manœuvres sur 3 mains libres).
+
+### Étape 5 — le transport des matériaux — **LIVRÉE (2026-12-15, règle 1)**
+
+- **Règle 1 retenue par le propriétaire (15/12)** : le bâtiment est payé à la
+  pose (D3 inchangée), un manœuvre amène les matériaux avant de construire ;
+  sans manœuvre, le chantier attend.
+- **Un chantier commence par du portage** : `createBuilding` donne
+  `constructionTicksLeft = constructionTicks + MATERIAL_DELIVERY_TICKS (1)` = 3
+  (`domain/building/building.ts`, constante privée depuis le ratchet d'exports).
+- **Seul un manœuvre fait avancer son chantier** (`advanceConstruction`,
+  `domain/simulation/tick.phases.ts`) :
+  - tant que `constructionTicksLeft > constructionTicks`, il porte les
+    matériaux (−1) ;
+  - une fois portés, il construit à la cadence de l'étape 4 (−2 par tick) ;
+  - sans manœuvre, le chantier attend (0 progression).
+- **Le pool ne change pas** : 1 manœuvre par chantier, plafond 4, lu sur les
+  drapeaux de `staffingDecision`.
+- **Ouverture vide (`?empty=1`)** : elle livre **un colon fondateur** (sinon
+  zéro manœuvre = aucun chantier ne démarre, aucune maison, aucune admission :
+  l'ouverture était morte). La loi « sans manœuvre le chantier attend » reste
+  pure, sans exception dans `advanceConstruction`.
+- **Persistance** : aucun champ neuf (`constructionTicksLeft` porte les deux
+  phases) ; une sauvegarde ancienne (chantier à 1 ou 2) reste valide.
+- **Limites dites** : aucun stock par chantier (le prix est sorti du stock à la
+  pose), et les routes ne changent pas la vitesse du portage.
+
+**Ce que la loi donne, mesuré :**
+
+| Ligne | Avant (étape 4) | Après (étape 5) |
+|---|---|---|
+| Chantier avec un manœuvre | 1 tick | **2 ticks** (portage puis construction) |
+| Chantier sans manœuvre | 2 ticks | **attend** (0 progression) |
+| Contrat de session, porte de l'âge 1 | t48 | **t95** |
+| Contrat de session, échéance | 60 (« une saison ») | **95** (la promesse d'une saison ne tient plus, dit dans le test) |
+| Banc `ai-age1` | porte t39 | **t49** (24 bouches, satisfaction min 84 %) |
+| Sonde `after-door --houses 32` | âge 1 t1→t48, âge 2 t49→t133, âge 3 t134 | **âge 1 t1→t95 (porte t95), âge 2 t96→t186 (porte t101), âge 3 t187→t1500** (192 bouches, 106 bâtiments, 43 postes staffés, satisfaction min 90 % à l'âge 3) |
+| Scénarios (`test:scenarios`) | 9/9, `balanced` t50, `age2` t107, `age3` t187 | **9/9, mêmes dates** (scripts à tick fixe) |
+| Unités | 497 passés / 10 sautés | **497 passés / 10 sautés** |
+
+**Gardes de banc re-datées avec leur cause (toutes : un chantier reprend deux
+ticks sous un manœuvre) :**
+
+| Garde | Mesure étape 4 | Mesure étape 5 |
+|---|---|---|
+| Step107 (réveil de la chaîne) | outils 20 / 0, réveil 0.630, eau 2.111 / 1.342 | **outils 0 / 0**, réveil 0.630 contre livré 0.602, eau **4.125 / 1.633** |
+| Step108 (colony-first) | colonyFirst derrière (0.587 < 0.597) | **colonyFirst devant** (0.620 > 0.602) |
+| Step113 (joueur enseigné) | livré 0.620, enseigné 0.960, âge 3, 144 étages | **livré 0.630, enseigné 0.620**, âge 2, 0 étage |
+| Step114 (lecture) | `mirror` bascule vers la lecture, moyenne 0.802 > 0.796 | **`mirror` revient à l'écrit** (0.620 > 0.581), moyenne 0.671 < 0.693, `base` 0.593 < 0.620, `far` 0.840 = 0.840 |
+| Step115 (hiérarchie) | moyenne 0.726 > 0.719 | **moyenne 0.798 < 0.810** (`base` 0.630 = 0.630, `mirror` 0.903 < 0.960, `far` 0.860 > 0.840) |
+| Step085 (bandes) | 847 / 77 / 248, dernier 1497 / 1495 / 1494, 0 atelier éveillé sur 4 | **827 / 70 / 211**, dernier **1500 / 1480 / 1500**, **4 ateliers éveillés sur 4** au plafond |
+| Parcs avant camp (Step127/128) | camps 2 et 3, parcs 53 et 54, caisse 782, repousse lue VRAIE | **camps 3 et 4, parcs 54 et 55, caisse 768, repousse lue FAUSSE** (le parc est encore un chantier au tick où il est posé) |
+
+**Tests adaptés à la nouvelle loi (fixtures sans population ou sans main
+libre)** : le helper `finishConstruction(state)` termine les chantiers des
+fixtures qui ne mesurent pas la construction ; les fixtures dépendantes de
+l'horloge (`deactivation`, `removal`, `population`, `overlay`) gardent leurs
+ticks en terminant le chantier au tick 2 (`stepTicks(1)`, helper,
+`stepTicks(n)`), comme le faisait l'ancienne loi. `conservation` retire le colon
+fondateur pour éprouver le grenier d'une colonie sans habitant.
 
 ## 5. Ce qui est interdit pendant ce lot
 

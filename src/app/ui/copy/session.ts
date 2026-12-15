@@ -5,7 +5,7 @@
  */
 
 export function emptyOpeningHint(): string {
-  return "Colonie vide — commence : 2 maisons, 1 ferme, 1 puits (chaque poste a besoin d'une route et d'un ouvrier).";
+  return "Colonie vide — un colon, rien de bâti : commence : 2 maisons, 1 ferme, 1 puits (chaque poste a besoin d'une route et d'un ouvrier).";
 }
 
 /** The village start (Step167) opens on an empty board: one act, and it is the

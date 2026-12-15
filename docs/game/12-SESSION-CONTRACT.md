@@ -35,16 +35,18 @@ One session is **50 to 120 ticks — 25 to 60 seconds of simulation at 1×**, an
 longer only because a player reads and thinks (wall-clock time is not measured;
 no human playtest has happened). The measured minimum is executable:
 `tests/session-contract.test.ts` plays the shipped board with the repository's
-player, and the gate is open at **tick 48** (2026-12-15, Step188 étape 4) with
-**43 colonists, 200 food and the held satisfaction band**. Step188 étape 4
-gave the free hands a name — the **manœuvre**: a free hand doubles its site's
-pace, so a 2-tick building finishes in 1 tick. That moved the gate from t95
-back to **t48**, inside the first season again. The kit still carries **30 logs
-in the stock** (owner: "il faut 30 dès le départ dans le dépôt") and the
-starting depot beside the Center is unchanged. Before the manœuvre the kit
-had pushed the gate to t95 (t56 with 8 logs; 12 logs opened at t78, 16 at t84,
-20 at t119), and this page recorded that the promise of "one season" no longer
-held. It holds again on this measure. Since Step184 (2026-12-12) the Age-1 door asks a colony that
+player, and the gate is open at **tick 95** (2026-12-15, Step188 étape 5,
+règle 1 du transport des matériaux) with the 24-mouth door met. Step188 étape 5
+made the manœuvre carry the materials first: a worksite is 1 tick of carry
+plus 2 ticks of construction, finished in 2 ticks by its manœuvre, and it waits
+without one. That moved the gate back to **t95**, so the promise of "one
+season" (60 ticks) no longer holds on this measure and the test's deadline is
+dated 95 with that cause. Step188 étape 4 had briefly moved it to t48 (1-tick
+buildings); that measure belongs to its step and is superseded here. The kit
+still carries **30 logs in the stock** (owner: "il faut 30 dès le départ dans le
+dépôt") and the starting depot beside the Center is unchanged. Before those
+steps the kit had pushed the gate to t95 (t56 with 8 logs; 12 logs opened at
+t78, 16 at t84, 20 at t119). Since Step184 (2026-12-12) the Age-1 door asks a colony that
 FEEDS itself: 24 mouths and 200 of larder, next to the held satisfaction band and
 one technology. The numbers this page carried until 2026-12-12 (tick 37, 14
 colonists, 2 technologies, 100 food) belonged to the Step154 door and are

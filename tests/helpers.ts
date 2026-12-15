@@ -19,6 +19,20 @@ export function mustOk(result: { ok: boolean; reason?: string }): void {
 }
 
 /**
+ * Termine les chantiers d'un fixture qui ne mesure pas la construction.
+ * Step188 étape 5 : un chantier attend sans main libre, donc un fixture à
+ * population 0 ne voit jamais ses bâtiments finir. La loi de construction est
+ * gardée par `buildings.test.ts` et `manoeuvres.test.ts`.
+ */
+export function finishConstruction(state: GameState): void {
+  for (const building of Object.values(state.buildings)) {
+    if (building.status !== "underConstruction") continue;
+    building.constructionTicksLeft = 0;
+    building.status = "operational";
+  }
+}
+
+/**
  * Acquiert une techno pour de bon (2026-12-11) : la commande paie et ouvre le
  * projet, les ticks le livrent. Un test qui mesurait l'EFFET d'une techno n'a
  * pas à recalculer la durée du catalogue — il demande l'état final.

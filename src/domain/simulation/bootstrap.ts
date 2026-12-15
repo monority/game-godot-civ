@@ -63,10 +63,13 @@ function grantVillageOpening(state: GameState): void {
 }
 
 /**
- * The empty opening (?empty=1): the anchor alone, no structures, no roads and
- * no colonists — the admission law brings the first one as soon as a residence
- * stands and the land can feed it (the Center's trickle pays for that first
- * mouth, Step166), so the opening teaches the loop instead of granting it.
+ * The empty opening (?empty=1): the anchor alone, no structures and no roads,
+ * with ONE founder colonist. Step188 étape 5 (2026-12-15): a worksite needs a
+ * manœuvre, so zero colonists would deadlock the opening — no one to build the
+ * first residence, and no residence to admit anyone. The founder builds it.
+ * After that the admission law brings the rest as soon as a residence stands
+ * and the land can feed it (the Center's trickle pays for that first mouth,
+ * Step166), so the opening teaches the loop instead of granting it.
  *
  * The stock is the D2 grant and must stay so: since D3 placement is paid in
  * materials, starting at 0 wood closes the loop for good (no lumber camp, so no
@@ -74,6 +77,7 @@ function grantVillageOpening(state: GameState): void {
  * hard start. What changes is the STRUCTURES, not the means.
  */
 function grantEmptyOpening(state: GameState): void {
+  state.population = 1;
   // Somewhere to forage (Step152): the bare band owns grounds even though it
   // owns nothing else, so the first hut is a placement, not a miracle.
   seedForagingGrounds(state);

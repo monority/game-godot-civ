@@ -64,19 +64,19 @@ describe("the manœuvre pool (Step188 étape 4)", () => {
     expect(manoeuvreCount(wide)).toBe(MANOEUVRE_POOL_MAX);
   });
 
-  it("turns a 2-tick site into a 1-tick site, and does nothing when nobody is free", () => {
+  it("finishes a site in 2 ticks with a manœuvre, and lets it wait without one (Step188 étape 5)", () => {
     const manned = board(1);
     placeHouses(manned, 1);
-    stepTicks(manned, 1);
+    stepTicks(manned, 1); // portage des matériaux
+    expect(constructionSites(manned)).toHaveLength(1);
+    stepTicks(manned, 1); // construction
     expect(constructionSites(manned)).toHaveLength(0);
     expect(Object.values(manned.buildings).some((b) => b.status === "operational" && b.type === "residence")).toBe(true);
 
     const alone = board(0);
     placeHouses(alone, 1);
-    stepTicks(alone, 1);
+    stepTicks(alone, 4);
     expect(constructionSites(alone)).toHaveLength(1);
-    stepTicks(alone, 1);
-    expect(constructionSites(alone)).toHaveLength(0);
   });
 
   it("is deterministic: two identical boards give the same pool", () => {

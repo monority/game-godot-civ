@@ -3,7 +3,7 @@ import { cellKey } from "@/domain/shared/cells.js";
 import { applyCommand } from "@/domain/simulation/commands.js";
 import { emptyTickFlows, stepTicks } from "@/domain/simulation/tick.js";
 import type { GameState } from "@/domain/simulation/state.js";
-import { mustOk, stockedState, stripToAnchor } from "./helpers.js";
+import { finishConstruction, mustOk, stockedState, stripToAnchor } from "./helpers.js";
 import {
   emptyWoodChain,
   sampleWoodChain,
@@ -14,9 +14,10 @@ import {
  * Step124 — the diagnostic module is harness code, but its counters decide a
  * report: each one is pinned on a state whose answer is known by hand.
  *
- * Depuis Step188 étape 4 (le manœuvre), un camp libre est opérationnel au
- * tick 1 et doté à sa fin : son premier tick de coupe est le tick 2 (il était
- * le tick 3 avant, quand la construction prenait deux ticks sans personne).
+ * Depuis Step188 étape 5 (le transport des matériaux), un camp demande 1 tick
+ * de portage puis 1 tick de construction : opérationnel et doté à la fin du
+ * tick 2, premier tick de coupe au tick 3 — comme quand la construction
+ * prenait deux ticks sans personne.
  */
 
 const CONFIG = {
@@ -55,12 +56,13 @@ describe("Step124 wood-chain counters", () => {
       stepTicks(state, 1, flows);
       sampleWoodChain(chain, state, flows);
     };
-    tick(); // t1: operational (manœuvre), staffed at the end of the tick
-    tick(); // t2: first production tick
+    tick(); // t1: carrières et portage, vu en chantier
+    tick(); // t2: construction finie, staffed at the end of the tick
+    tick(); // t3: first production tick
 
     const camp = [...chain.camps.values()][0];
     expect(chain.firstCampBuiltTick).toBe(1);
-    expect(camp?.firstCutTick).toBe(2);
+    expect(camp?.firstCutTick).toBe(3);
     expect(camp?.extracted).toBe(2);
     expect(chain.extractedByCamps).toBe(2);
     expect(chain.flowGap).toBe(0);
@@ -80,10 +82,11 @@ describe("Step124 wood-chain counters", () => {
       sampleWoodChain(chain, state, flows);
     };
     tick();
+    tick();
     tick(); // cuts the last 2
     tick(); // staffed, deposit empty
     const camp = [...chain.camps.values()][0];
-    expect(camp?.lastCutTick).toBe(2);
+    expect(camp?.lastCutTick).toBe(3);
     expect(camp?.noCutTicks).toBe(1);
     expect(camp?.noDepositTicks).toBe(1);
     expect(state.woodDeposits[cellKey(3, 3)]?.remaining).toBe(0);
@@ -138,7 +141,8 @@ describe("Step124 wood-chain counters", () => {
     state.woodDeposits[cellKey(far.x, far.y)] = { remaining: 6, capacity: 6 };
     const shop = place(state, "workshop", 6, 6);
     state.resources.wood = 0;
-    stepTicks(state, 2); // operational
+    // Step188 étape 5 : le fixture est sans population ; il termine le chantier.
+    finishConstruction(state);
     const building = state.buildings[shop]!;
     building.staffed = true;
     const chain = emptyWoodChain();

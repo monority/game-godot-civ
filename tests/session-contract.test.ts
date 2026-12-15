@@ -52,8 +52,14 @@ const SESSION_TICKS = 120;
  * **t95** avant (Step188 étape 2-bis, kit de 30 bois en stock). La promesse
  * « dans la première saison » tient de nouveau sur cette mesure, et l'échéance
  * redescend avec elle au lieu de rester élargie.
+ *
+ * Step188 étape 5 (portage des matériaux, 2026-12-15) : le chantier reprend
+ * portage + construction (deux ticks sous un manœuvre), donc la porte rouvre à
+ * **t95** comme avant l'étape 4. L'échéance est re-datée à 95 avec sa cause :
+ * la promesse « dans la première saison » (60 ticks) ne tient plus sur cette
+ * mesure, et ce fichier le dit au lieu d'élargir en silence.
  */
-const GATE_DEADLINE = 60;
+const GATE_DEADLINE = 95;
 /** The Age-1 door (content/progression.ts): floors of the two milestones. */
 // Step184 (2026-12-12) : la porte de l'âge 1 demande 24 bouches et 200 de
 // réserve — mesures de `src/content/progression.ts`, pas une seconde source.

@@ -37,7 +37,7 @@ import {
 } from "@/domain/economy/economy.js";
 import { waterEmergencyCostPerTick } from "@/domain/economy/economy.bills.js";
 import { resolveRules } from "@/content/difficulties.js";
-import { stockedState, adjacentFree, freeCell, mustOk, stripToAnchor } from "./helpers.js";
+import { finishConstruction, stockedState, adjacentFree, freeCell, mustOk, stripToAnchor } from "./helpers.js";
 
 /** Step170 : la facture d'eau reçoit ses règles ; ces cas testent la difficulté livrée. */
 const WATER_RULES = resolveRules().water;
@@ -487,7 +487,10 @@ describe("hydric worker reserve (Step081 rule C)", () => {
       const spot = freeCell(state);
       mustOk(applyCommand(state, { kind: "placeBuilding", type: "residence", x: spot.x, y: spot.y }));
     }
-    stepTicks(state, 2); // operational
+    // Même temps que le fixture d'avant (2 ticks), les chantiers sont finis par
+    // le helper : la construction n'est pas le sujet.
+    finishConstruction(state);
+    stepTicks(state, 2);
     state.population = population;
     state.waterPressure = pressure;
     // Step082b: the grave band arms the reserve; the latch only decides how
@@ -569,7 +572,8 @@ describe("hydric worker reserve (Step081 rule C)", () => {
         placed += 1;
       }
     }
-    stepTicks(state, 2); // operational, still roadless
+    finishConstruction(state);
+    stepTicks(state, 2);
     // Step167 P2: the houses sleep five at this age, so the land would admit a
     // ninth mouth during these ticks. The subject is the RESERVE, so the colony
     // is pinned to the size the expectation below names.

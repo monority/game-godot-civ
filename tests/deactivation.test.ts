@@ -10,7 +10,7 @@ import {
   MIGRATABLE_SAVE_VERSION,
   SaveValidationError,
 } from "@/application/persistence/save.js";
-import { stockedState, freeCell, mustOk, stripToAnchor } from "./helpers.js";
+import { finishConstruction, stockedState, freeCell, mustOk, stripToAnchor } from "./helpers.js";
 import { allRoadCells } from "@/domain/road/road.js";
 
 const CONFIG = { seed: "deactivate-test", width: 16, height: 16 };
@@ -78,7 +78,11 @@ function settledState(): {
   }
   const home = freeCell(state, new Set(stripCells(strip)));
   mustOk(applyCommand(state, { kind: "placeBuilding", type: "residence", x: home.x, y: home.y }));
-  stepTicks(state, 3);
+  // Fixture sans population : le chantier finit au tick 2 comme avant (le
+  // helper termine les sites après le premier tick, sans manœuvre).
+  stepTicks(state, 1);
+  finishConstruction(state);
+  stepTicks(state, 2);
   // Step167 P2: the house sleeps six at this age, so the colony would grow past
   // the one colonist these money numbers were measured with. The subject is the
   // deactivation, so the population is pinned.
@@ -161,6 +165,7 @@ describe("zero-treasury recovery via mothballing (any composition)", () => {
       kind: "placeBuilding", type: "workshop", x: strip2.x + strip2.side, y: strip2.y,
     }));
     const workshop2 = `building-${state.buildingCounter - 1}`;
+    finishConstruction(state);
     stepTicks(state, 2); // second workshop operational
     // frozen: revenue 1 tax (gate closed below pop 8), upkeep 4 → net −3, clamped
     state.resources.money = 0;

@@ -11,6 +11,7 @@ import {
 import { assignJobs } from "@/domain/jobs/jobs.js";
 import {
   adjacentFree,
+  finishConstruction,
   freeCell,
   mustOk,
   researchNow,
@@ -73,7 +74,9 @@ describe("transformation invariants (Step006)", () => {
     idle.resources.water = 1;
     mustOk(applyCommand(idle, { kind: "placeBuilding", type: "workshop", x: adj.x, y: adj.y }));
     idle.resources.planks = 0; // not the charge under test
-    stepTicks(idle, 2);
+    stepTicks(idle, 1);
+    finishConstruction(idle);
+    stepTicks(idle, 1);
     expect(idle.population).toBe(0);
     idle.resources.wood = 10;
     assignJobs(idle); // W1: personne, donc atelier non doté malgré le bois

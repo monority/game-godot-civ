@@ -10,7 +10,7 @@ import {
 } from "@/domain/storage/reserve.forecast.js";
 import { foodEquilibriumStock, foodSpoilageRate } from "@/domain/storage/spoilage.js";
 import { foodCapacity } from "@/domain/storage/storage.js";
-import { stockedState, mustOk, stripToAnchor, freeCell, adjacentFree, grantTech } from "./helpers.js";
+import { finishConstruction, stockedState, mustOk, stripToAnchor, freeCell, adjacentFree, grantTech } from "./helpers.js";
 import type { WorldConfig } from "@/domain/world/world.js";
 
 /**
@@ -75,6 +75,9 @@ function withResidences(state: GameState, count: number): void {
     mustOk(applyCommand(state, { kind: "placeRoads", cells: [`${road.x},${road.y}`] }));
     mustOk(applyCommand(state, { kind: "placeBuilding", type: "residence", x: spot.x, y: spot.y }));
   }
+  // Fixture : les maisons sont livrées finies (le sujet est la croissance,
+  // pas le portage des matériaux).
+  finishConstruction(state);
   stepTicks(state, 3);
 }
 
@@ -327,6 +330,7 @@ describe("food reserve doctrine", () => {
       mustOk(applyCommand(state, { kind: "placeRoads", cells: [`${road.x},${road.y}`] }));
       mustOk(applyCommand(state, { kind: "placeBuilding", type: "well", x: spot.x, y: spot.y }));
     }
+    finishConstruction(state);
     stepTicks(state, 3);
     let minFoodDuringGrowth = Number.POSITIVE_INFINITY;
     for (let i = 0; i < 150; i++) {

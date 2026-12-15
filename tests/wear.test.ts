@@ -46,9 +46,9 @@ function stateWithFarm(tools: number): { state: GameState; id: string } {
   mustOk(applyCommand(state, { kind: "placeRoads", cells: [cellKey(road.x, road.y)] }));
   mustOk(applyCommand(state, { kind: "placeBuilding", type: "farm", x: 4, y: 3 }));
   state.population = 1;
-  // Step188 étape 4 : le manœuvre double la cadence — opérationnel et doté à la
-  // fin du tick 1, sans production encore (même état qu'à la fin du tick 2 avant).
-  stepTicks(state, 1);
+  // Step188 étape 5 : portage (tick 1) puis construction (tick 2) — la ferme est
+  // opérationnelle et dotée à la fin du tick 2, sans production encore.
+  stepTicks(state, 2);
   const id = Object.keys(state.buildings).find((key) => state.buildings[key]?.type === "farm");
   if (!id) throw new Error("missing farm");
   return { state, id };
@@ -71,9 +71,10 @@ function workshopColony(): GameState {
   mustOk(applyCommand(state, { kind: "placeRoads", cells: [cellKey(6, 2)] }));
   mustOk(applyCommand(state, { kind: "placeBuilding", type: "workshop", x: 6, y: 3 }));
   state.population = 3;
-  // Step188 étape 4 : deux chantiers, deux manœuvres libres → opérationnels et
-  // dotés à la fin du tick 1, sans production encore (comme au tick 2 avant).
-  stepTicks(state, 1);
+  // Step188 étape 5 : deux chantiers, deux manœuvres libres → portage au tick 1,
+  // construction au tick 2 : opérationnels et dotés à la fin du tick 2, sans
+  // production encore.
+  stepTicks(state, 2);
   // The stocked fixture ships 200 planks, i.e. at the store's ceiling: past it
   // the workshop cannot deliver and stops being staffed.
   state.resources.planks = 0;

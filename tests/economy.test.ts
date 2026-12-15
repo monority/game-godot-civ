@@ -83,15 +83,15 @@ describe("revenue", () => {
     expect(houses).toHaveLength(3);
     // Step169 : un lit libre et une jauge au-dessus de 50 % admettent — les
     // trois maisons ne sont plus seulement du décor.
-    // Step188 étape 4 (le manœuvre) : les maisons sont opérationnelles dès le
-    // tick 1, donc l'admission a un tick de plus pour admettre — la septième
-    // bouche arrive au lieu de la sixième.
-    expect(state.population).toBe(7);
+    // Step188 étape 5 : portage puis construction prennent 2 ticks, donc
+    // l'admission n'a qu'un tick : la sixième bouche arrive (comme avant
+    // l'étape 4).
+    expect(state.population).toBe(6);
 
     // Age 2: the tick wrote the second rung — heads plus three coins of
     // level tax (Step167 P2: the rung is not bought, it follows the age).
     expect(houses.every((house) => house.level === 2)).toBe(true);
-    expect(taxesPerTick(state)).toBe(7 + 3 * TAX_PER_RESIDENCE_LEVEL_ABOVE_FIRST_PER_TICK);
+    expect(taxesPerTick(state)).toBe(6 + 3 * TAX_PER_RESIDENCE_LEVEL_ABOVE_FIRST_PER_TICK);
 
     // Age 3: the top rung, one more coin per house.
     state.age = 3;
@@ -173,10 +173,10 @@ describe("maintenance", () => {
     // pays nothing back).
     // Step169 : la jauge part pleine et les lits libres admettent, donc le spam
     // fait venir des bouches de plus pendant la mesure (+3 de taxe).
-    // Step188 étape 4 (le manœuvre) : les cinq maisons sont opérationnelles un
-    // tick plus tôt, donc l'admission a un tick de plus — 12 bouches, +1 de taxe.
-    expect(spam.population).toBe(12);
-    expect(spam.resources.money).toBe(m0 + 23);
+    // Step188 étape 5 : portage + construction = 2 ticks, l'admission n'a qu'un
+    // tick — 11 bouches, +22 de trésorerie (comme avant l'étape 4).
+    expect(spam.population).toBe(11);
+    expect(spam.resources.money).toBe(m0 + 22);
 
     const cycling = freshState();
     placeConnectedWorkshop(cycling);

@@ -96,12 +96,14 @@ describe("canonical state", () => {
 });
 
 describe("empty opening (?empty=1)", () => {
-  it("ships the anchor alone and admits the first colonist from a residence", () => {
+  it("ships the anchor alone with one founder and grows from a residence", () => {
     const state = createInitialState(CONFIG, { opening: "empty" });
     const buildings = Object.values(state.buildings);
     expect(buildings.map((b) => b.type)).toEqual(["colonyCenter"]);
     expect(Object.keys(state.roads)).toHaveLength(0);
-    expect(state.population).toBe(0);
+    // Step188 étape 5 (2026-12-15) : un colon fondateur, le seul manœuvre de
+    // l'ouverture — sans lui, aucun chantier ne démarre et personne n'arrive.
+    expect(state.population).toBe(1);
     // The grant is timber now (2026-12-04): 0 wood would close the loop before
     // the first move just as 0 planks did, and Age 1 has no money at all.
     expect(state.resources.wood).toBe(20);

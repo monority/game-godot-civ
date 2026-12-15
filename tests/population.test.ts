@@ -4,7 +4,7 @@ import { type GameState } from "@/domain/simulation/state.js";
 import { applyCommand } from "@/domain/simulation/commands.js";
 import { stepTicks } from "@/domain/simulation/tick.js";
 import { housingCapacity, updatePopulation } from "@/domain/population/population.js";
-import { stockedState, freeCell, mustOk, stripToAnchor } from "./helpers.js";
+import { finishConstruction, stockedState, freeCell, mustOk, stripToAnchor } from "./helpers.js";
 
 const CONFIG = { seed: "pop-test", width: 16, height: 16 };
 
@@ -42,7 +42,9 @@ describe("staffing", () => {
     ]));
     mustOk(applyCommand(noRoad, { kind: "placeBuilding", type: "farm", x: far.x, y: far.y }));
     mustOk(applyCommand(noRoad, { kind: "placeRoads", cells: [cellKey(roadSpot.x, roadSpot.y)] }));
-    stepTicks(noRoad, 2);
+    stepTicks(noRoad, 1);
+    finishConstruction(noRoad);
+    stepTicks(noRoad, 1);
     noRoad.population = 1;
     stepTicks(noRoad, 1);
     expect(buildingOf(noRoad, "farm").staffed).toBe(false);
@@ -53,7 +55,9 @@ describe("staffing", () => {
     mustOk(applyCommand(one, { kind: "placeRoads", cells: [cellKey(0, 0), cellKey(0, 1)] }));
     mustOk(applyCommand(one, { kind: "placeBuilding", type: "farm", x: 1, y: 0 }));
     mustOk(applyCommand(one, { kind: "placeBuilding", type: "well", x: 1, y: 1 }));
-    stepTicks(one, 2);
+    stepTicks(one, 1);
+    finishConstruction(one);
+    stepTicks(one, 1);
     one.population = 1;
     stepTicks(one, 1);
     expect(buildingOf(one, "farm").staffed).toBe(true);
@@ -95,7 +99,9 @@ describe("population", () => {
   it("an unfed tick costs no colonist at once, but total hunger now drops the gauge under the threshold", () => {
     const state = freshState();
     twoHomes(state);
-    stepTicks(state, 2); // the two residences finish building
+    stepTicks(state, 1);
+    finishConstruction(state);
+    stepTicks(state, 1); // the two residences finish building
     // Eight beds, eight colonists: admission cannot add anyone, so the only
     // thing this test measures is what an empty granary does to the village.
     state.population = housingCapacity(state);
@@ -126,7 +132,9 @@ describe("population", () => {
     state.population = 0;
     const spot = freeCell(state);
     mustOk(applyCommand(state, { kind: "placeBuilding", type: "residence", x: spot.x, y: spot.y }));
-    stepTicks(state, 2); // the residence finishes building
+    stepTicks(state, 1);
+    finishConstruction(state);
+    stepTicks(state, 1); // the residence finishes building
     expect(housingCapacity(state)).toBe(4);
 
     state.population = 2;
@@ -144,7 +152,9 @@ describe("population", () => {
   it("a full granary does not admit into unhappiness (Step169)", () => {
     const state = freshState();
     twoHomes(state);
-    stepTicks(state, 2); // the two residences finish building
+    stepTicks(state, 1);
+    finishConstruction(state);
+    stepTicks(state, 1); // the two residences finish building
     state.population = 1;
     state.resources.food = 500;
     state.resources.water = 500;

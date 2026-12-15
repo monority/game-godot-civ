@@ -10,6 +10,14 @@ export const COLONY_CENTER_ID = "colony-center";
  */
 export const STARTING_DEPOT_ID = "depot-starting";
 
+/**
+ * Le portage des matériaux (Step188 étape 5, règle 1 du propriétaire) : un
+ * chantier commence par 1 tick de portage, tenu par un manœuvre, puis se
+ * construit. Aucun champ neuf : `constructionTicksLeft` porte les deux phases
+ * (au-dessus de `constructionTicks`, c'est le portage).
+ */
+const MATERIAL_DELIVERY_TICKS = 1;
+
 export type BuildingStatus = "underConstruction" | "operational";
 
 export interface Building {
@@ -96,13 +104,15 @@ export function countActiveOfType(
 
 export function createBuilding(id: string, type: BuildingType, x: number, y: number): Building {
   const definition = BUILDING_DEFINITIONS[type];
+  // Step188 étape 5 : le chantier porte aussi le tick de portage des matériaux.
+  const work = definition.constructionTicks > 0 ? definition.constructionTicks + MATERIAL_DELIVERY_TICKS : 0;
   return {
     id,
     type,
     x,
     y,
-    status: definition.constructionTicks > 0 ? "underConstruction" : "operational",
-    constructionTicksLeft: definition.constructionTicks,
+    status: work > 0 ? "underConstruction" : "operational",
+    constructionTicksLeft: work,
     staffed: false,
     active: true,
     level: RESIDENCE_STARTING_LEVEL,

@@ -14,6 +14,7 @@ import {
   housingFullLine,
   leanDetailLine,
   leanValueLine,
+  manoeuvreHandsLine,
   ratioLine,
   satisfactionDetailLine,
   satisfactionValueLine,
@@ -82,8 +83,16 @@ export function buildPlayerView(
 
 function peopleView(stats: ColonyStats): PeopleView {
   const idleText = idleLine(stats);
+  // Step188 étape 4-bis : des mains libres qui travaillent sont nommées
+  // manœuvres ; sinon la ligne dit « sans poste » comme avant.
   const workerDetail =
-    idleText !== "" ? idleText : stats.spareWorkers > 0 ? spareHandsLine(stats.spareWorkers) : null;
+    idleText !== ""
+      ? idleText
+      : stats.manoeuvres > 0
+        ? manoeuvreHandsLine(stats.manoeuvres)
+        : stats.spareWorkers > 0
+          ? spareHandsLine(stats.spareWorkers)
+          : null;
   return {
     population: {
       // Step179 L6 : un village sans lit n'a pas de « 60 / 0 » à afficher — le

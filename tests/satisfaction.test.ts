@@ -15,7 +15,7 @@ import {
 import { satisfactionTarget, type NeedInputs } from "@/domain/population/needs.js";
 import { parseSaveString, saveToString } from "@/application/persistence/save.js";
 import { START_KIT } from "@/content/openings.js";
-import { freeCell, mustOk, stockedState, stripToAnchor } from "./helpers.js";
+import { finishConstruction, freeCell, mustOk, stockedState, stripToAnchor } from "./helpers.js";
 
 /**
  * The satisfaction law (Step167 P3), measured without a browser and without the
@@ -48,8 +48,9 @@ function settlement(houses: number, parks = 0): GameState {
     mustOk(applyCommand(state, { kind: "placeBuilding", type, x: spot.x, y: spot.y }));
   }
   state.age = 1;
-  stepSimulation(state);
-  stepSimulation(state);
+  // Step188 étape 5 : un chantier attend sans main libre ; ce fixture ne mesure
+  // pas la construction, il termine donc les maisons par le helper.
+  finishConstruction(state);
   return state;
 }
 
