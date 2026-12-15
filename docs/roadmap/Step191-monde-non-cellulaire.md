@@ -1,7 +1,7 @@
 # Step191 — la ressource n'est plus la cellule (note de conception, 2026-12-15)
 
-> **Statut : PLANNED — la note est écrite, rien dans `src/` n'a bougé.**
-> Aucune règle n'est changée par ce document.
+> **Statut : LOT 1 LIVRÉ (le gibier mobile, 15/12) ; lots 2–4 (cueillette qui
+> s'étend, montagne, entité générale) restent PLANNED.**
 
 ## 1. La demande, citée
 
@@ -59,7 +59,36 @@
    ou est-ce un type de terrain en plus ?
 4. **Chasse** : le camp suit-il le troupeau, ou le joueur déplace-t-il le camp ?
 
-## 6. Ce qui n'est pas fait
+## 6. Lot 1 livré — le gibier mobile (2026-12-15)
 
-Aucun code, aucune règle, aucun test, aucun réglage. Ce document ne fait que
-garder la demande pour la suite.
+- **Loi** (`src/domain/world/herds.ts`, constantes dans `src/content/gathering.ts`) :
+  un terrain de gibier porte une `home` (son aire ; absente = la case courante).
+  Toutes les `GAME_HERD_MOVE_EVERY = 10` ticks, chaque troupeau vivant
+  (`remaining > 0`) tente un pas avec `GAME_HERD_MOVE_CHANCE = 0,5` : une case
+  orthogonale libre, à distance de Manhattan `≤ GAME_HERD_RANGE = 2` de son
+  aire, ni bloquée, ni route, ni bâtiment, ni aucun dépôt. Le tirage est pur :
+  `createRng(hashString(seed + "|herd|" + home + "|" + tick) ^ 0x68e2d)`. Le stock
+  (`remaining`, `capacity`) suit le troupeau. Un troupeau vidé ne bouge plus.
+- **Tick** : `moveGameHerds(state)` est appelé par `advanceLand(state)` dans
+  `runHarvest`, juste après `regrowFoodGrounds`.
+- **Sauvegarde** : champ `home` optionnel sur le gibier seul, `SAVE_VERSION = 29`
+  inchangée (absent = case courante, même précédent que `kind`, Step183).
+- **Joueur de référence** : `tests/selfplay.growth.ts` cherche le terrain de la
+  hutte dans la cueillette seule (`foodGroundsOfKind(state.foodDeposits,
+  "forage")`). Loi du jeu : une hutte ne voit pas le gibier. En passant toute
+  la table, le joueur posait une hutte à côté du gibier, qui repartait au pas
+  suivant. Lignes de référence : `after-door` âge 1 t120, âge 2 t126, âge 3
+  t214, 192 bouches ; fin de fenêtre 103 bâtiments, 71 nourriture, 231 685 $
+  (au lieu de 102 / 132 / 231 820 : les huttes ne se posent plus près du
+  gibier) ; `ai-age1` t47 ; porte du contrat et grille Step048 inchangées.
+- **Mesuré** (sonde temporaire sur la carte livrée, 300 ticks, 6 troupeaux) :
+  93 pas (12 à 19 par troupeau), distance max à l'aire toujours 2 ; un camp
+  posé au nord de l'aire a le troupeau hors de portée 10 à 120 ticks sur 300
+  selon l'aire (3 à 40 %). Le camp reste fixe : le troupeau peut sortir de sa
+  portée, puis y revenir.
+
+## 7. Ce qui n'est pas fait
+
+Lots 2–4 : cueillette qui s'étend, montagne (bois + pierre sur la même aire),
+entité de monde générale. Le camp de chasseurs ne suit pas encore le troupeau
+(question 4 ouverte). Le rendu à l'écran du déplacement n'a pas été regardé.

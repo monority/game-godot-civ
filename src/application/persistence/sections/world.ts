@@ -105,10 +105,18 @@ function readDepositTables(
     ["stone", stoneDeposits],
     ["food", foodDeposits],
   ] as const) {
-    for (const key of Object.keys(record)) {
+    for (const [key, deposit] of Object.entries(record)) {
       const { x, y } = parseCellKey(key);
       if (!inBounds(x, y, bounds)) {
         throw new SaveValidationError(`deposits.${field} has an out-of-bounds cell: ${key}`);
+      }
+      if (deposit.home !== undefined) {
+        const home = parseCellKey(deposit.home);
+        if (!inBounds(home.x, home.y, bounds)) {
+          throw new SaveValidationError(
+            `deposits.${field} has an out-of-bounds home: ${deposit.home}`,
+          );
+        }
       }
     }
   }

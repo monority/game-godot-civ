@@ -14,6 +14,7 @@
  */
 import type { GameState } from "@/domain/simulation/state.js";
 import { nominalWaterPerWell } from "@/domain/production/production.js";
+import { foodGroundsOfKind } from "@/domain/production/foodGrounds.js";
 import { housingCapacity } from "@/domain/population/population.js";
 import { moneyExists } from "@/domain/economy/economy.js";
 import type { FoodReservePlan } from "@/domain/storage/reserve.js";
@@ -152,8 +153,10 @@ const housingGroup = (ctx: GrowthContext): Step[] => {
  * Le propriétaire : « deux huttes, pour l'instant on est sur la cueillette ».
  * Une hutte rend 8 nourriture/tick pour une main, donc deux huttes tiennent
  * 16 bouches et la porte des 20 habitants s'ouvre à la troisième. La hutte est
- * posée À PORTÉE d'un terrain (`foodDeposits`), sinon elle ne produit rien — la
- * même loi que la carrière lit pour la pierre.
+ * posée À PORTÉE de la CUEILLETTE (`foodGroundsOfKind`), sinon elle ne produit
+ * rien — la même loi que la carrière lit pour la pierre. Step191 : passer toute
+ * la table `foodDeposits` faisait poser une hutte à côté du gibier, qui repart
+ * au pas suivant — le joueur reconstruisait une hutte à chaque déplacement.
  */
 const hutGroup = (ctx: GrowthContext): Step[] => {
   const { state, banking } = ctx;
@@ -162,7 +165,13 @@ const hutGroup = (ctx: GrowthContext): Step[] => {
     [
       !banking && ctx.deps.count("gatheringHut") < target &&
         canPay(state, "gatheringHut", { reserve: false }),
-      () => ctx.deps.buildNearDeposit("gatheringHut", state.foodDeposits, true, 20),
+      () =>
+        ctx.deps.buildNearDeposit(
+          "gatheringHut",
+          foodGroundsOfKind(state.foodDeposits, "forage"),
+          true,
+          20,
+        ),
     ],
   ];
 };

@@ -18,6 +18,7 @@ import {
 import { FOOD_PER_GATHERING_HUT_PER_TICK } from "@/domain/production/gathering.js";
 import {
   FOOD_PER_HUNTING_CAMP_PER_TICK,
+  GAME_HERD_RANGE,
   GAME_REPRODUCTION_MIN_SHARE,
 } from "@/content/gathering.js";
 import {
@@ -69,10 +70,10 @@ export const BUILDING_DETAIL: Record<BuildingType, string> = {
   // whose patch thins, and the "insufficient input" activity reason once the
   // ground is empty.
   gatheringHut: `${String(FOOD_PER_GATHERING_HUT_PER_TICK)} nourriture/tick depuis les terrains à portée (ils s'épuisent, puis repoussent)`,
-  // Step190 : le gibier repousse, mais seulement s'il en reste assez pour se
-  // reproduire — la ligne dit le seuil, lu sur la constante, pour que le camp
-  // de chasseurs ne cache pas le prix de sa cadence.
-  huntingCamp: `${String(FOOD_PER_HUNTING_CAMP_PER_TICK)} nourriture/tick depuis le gibier à portée · plus qu'une hutte par main ; le gibier repousse s'il en reste ${String(Math.round(GAME_REPRODUCTION_MIN_SHARE * 100))} %`,
+  // Step190/191 : le gibier repousse s'il en reste assez pour se reproduire,
+  // et il se déplace dans son aire — les deux nombres sont lus sur la loi,
+  // pour que le camp de chasseurs ne cache pas le prix de sa cadence.
+  huntingCamp: `${String(FOOD_PER_HUNTING_CAMP_PER_TICK)} nourriture/tick depuis le gibier à portée · plus qu'une hutte par main ; le gibier repousse s'il en reste ${String(Math.round(GAME_REPRODUCTION_MIN_SHARE * 100))} % et se déplace dans un rayon de ${String(GAME_HERD_RANGE)} cases`,
   farm: `+${String(FOOD_PER_FARM_PER_TICK)} nourriture/tick avec un ouvrier (la technologie ajoute) · ne s'épuise jamais`,
   well: `+${String(WATER_PER_WELL_PER_TICK)} eau/tick avec un ouvrier`,
   workshop: `+${String(COMMERCE_PER_CONNECTED_WORKSHOP_PER_TICK)} commerce/tick s'il est relié (fonctionne sans ouvriers) · +${String(PLANKS_PER_WORKSHOP_PER_TICK)}/tick en produisant des planches · ${String(WOOD_PER_PLANK_BATCH)} bois → ${String(PLANKS_PER_WORKSHOP_PER_TICK)} planches · émet ${String(pollutionContributionPerTick("workshop"))} pollution/tick`,

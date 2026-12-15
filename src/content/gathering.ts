@@ -104,6 +104,26 @@ export const GAME_REPRODUCTION_MIN_SHARE = 0.25;
 export const FOOD_PER_HUNTING_CAMP_PER_TICK = 12;
 
 /**
+ * LE GIBIER MOBILE (Step191, propriétaire 2026-12-15 : « le gibier bouge »).
+ *
+ * Un troupeau n'est plus fixé à sa cellule : il a une AIRE d'origine (sa
+ * cellule de départ), et il s'en éloigne d'au plus `GAME_HERD_RANGE` cases
+ * (Manhattan). Tous les `GAME_HERD_MOVE_EVERY` ticks, il a
+ * `GAME_HERD_MOVE_CHANCE` de faire un pas d'une case orthogonale, vers une
+ * case libre, sans jamais sortir de son aire. Le tirage est DÉTERMINISTE :
+ * fonction pure de (graine du monde, tick, aire d'origine), jamais Math.random.
+ *
+ * Pourquoi ces valeurs : le rythme d'un troupeau est celui d'une saison qui
+ * avance — un pas toutes les 10 ticks, une chance sur deux —, et le rayon de
+ * 2 cases est celui qu'un camp de chasseurs atteint (`FOOD_HUT_REACH`) : le
+ * troupeau peut donc sortir de portée puis y revenir, sans jamais s'éloigner
+ * de son coin de carte.
+ */
+export const GAME_HERD_RANGE = 2;
+export const GAME_HERD_MOVE_EVERY = 10;
+export const GAME_HERD_MOVE_CHANCE = 0.5;
+
+/**
  * Regrowth rhythm: every ground cell under its ceiling gains ONE unit every
  * `FOOD_GROUND_REGROWTH_TICKS` ticks. Slower than a hut drinks (2/tick), by
  * design: a band can subsist on a ground it barely works, never grow on one.
