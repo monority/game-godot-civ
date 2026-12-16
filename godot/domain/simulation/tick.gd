@@ -50,7 +50,9 @@ static func _settle_workplaces(state: GameState) -> void:
 
 ## Un chantier n'avance que sous un manoeuvre : il porte d'abord les
 ## materiaux (-1 tant que le travail depasse `construction_ticks`), puis
-## construit a cadence doublee (-2).
+## construit a cadence doublee (-2). S'il reste un trajet
+## (`travel_ticks_left`), chaque tick en consomme un ; le tick d'arrivee
+## porte les materiaux comme avant.
 static func _advance_construction(state: GameState) -> void:
 	var manned := Manoeuvres.manned_site_ids(state)
 	var ids: Array = state.buildings.keys()
@@ -59,6 +61,10 @@ static func _advance_construction(state: GameState) -> void:
 		var building: Building = state.buildings[id]
 		if building.status != "underConstruction" or not manned.has(id):
 			continue
+		if building.travel_ticks_left > 0:
+			building.travel_ticks_left -= 1
+			if building.travel_ticks_left > 0:
+				continue
 		var definition: Dictionary = BuildingContent.DEFINITIONS[building.type]
 		var build_ticks := int(definition["construction_ticks"])
 		var pace := 1 if building.construction_ticks_left > build_ticks else 2

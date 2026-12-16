@@ -103,3 +103,32 @@ func test_main_scene_binds_worker_view() -> void:
 	scene.worker_view.sync()
 	equal(scene.worker_view.worker_tokens.size(), 1, "un ouvrier sur le chantier pose")
 	scene.free()
+
+func test_worker_walks_from_center_during_material_travel() -> void:
+	var state := GameState.new()
+	state.world = World.create({"seed": "travel-view", "width": 12, "height": 12, "blocked_cells": []})
+	state.population = 1
+	state.resources.wood = 30
+	var center := Building.create_building(Building.COLONY_CENTER_ID, "colonyCenter", 2, 2)
+	center.status = "operational"
+	state.buildings[center.id] = center
+	var placed := Commands.place_building(state, "residence", 2, 6)
+	check(bool(placed["ok"]), "maison posee : %s" % str(placed.get("reason", "")))
+	if not bool(placed["ok"]):
+		return
+	var view := WorkerView.new()
+	view.bind(state)
+	equal(view.worker_tokens.size(), 1, "un ouvrier en route")
+	var token := view.worker_tokens[0]
+	var hammer := token.get_node_or_null("Hammer") as Node3D
+	check(absf(token.position.x - 2.5) < 0.1 and absf(token.position.z - 2.5) < 0.1, "depart au Centre")
+	equal(hammer.rotation.x, 0.0, "marteau au repos en route")
+	var site: Building = state.buildings["building-1"]
+	site.travel_ticks_left = 2
+	view.advance(0.01)
+	check(absf(token.position.z - 4.5) < 0.1, "a mi-trajet entre Centre et chantier")
+	site.travel_ticks_left = 0
+	view.advance(0.01)
+	check(token.position.distance_to(Vector3(2.5, 0.0, 6.5)) < 0.5, "arrive au bord du chantier")
+	check(absf(hammer.rotation.x) > 0.01, "le marteau reprend au chantier")
+	view.free()

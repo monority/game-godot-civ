@@ -1,10 +1,11 @@
 class_name WorkerView
 extends Node3D
-## Ouvriers et porteurs visibles de l'age 1. La loi ne change pas : un
-## ouvrier se tient sur chaque chantier tenu par un manoeuvre
-## (`Manoeuvres.manned_site_ids`) et un porteur marche entre le Centre et les
-## maisons a garnir pendant l'automne (`Heating.carrier_count`). Le decor lit
-## l'etat a chaque image et ne cree un jeton que quand la liste change.
+## Ouvriers et porteurs visibles de l'age 1. Un ouvrier se tient sur chaque
+## chantier tenu par un manoeuvre (`Manoeuvres.manned_site_ids`) ; pendant le
+## trajet des materiaux (`Building.travel_ticks_left`), il marche du Centre
+## vers le chantier. Un porteur marche entre le Centre et les maisons a garnir
+## pendant l'automne (`Heating.carrier_count`). Le decor lit l'etat a chaque
+## image et ne cree un jeton que quand la liste change.
 
 const BODY_COLOR := Color(0.3, 0.72, 0.82)
 const SKIN_COLOR := Color(0.87, 0.69, 0.52)
@@ -17,7 +18,7 @@ const WALK_SPEED := 1.4
 var _state: GameState
 var _elapsed := 0.0
 var _signature := ""
-var _sites: Array[Vector2i] = []
+var _sites: Array[Building] = []
 var _trips: Array[Dictionary] = []
 
 ## Jetons crees, pour les tests.
@@ -49,7 +50,7 @@ func advance(delta: float) -> void:
 func sync() -> void:
 	if _state == null:
 		return
-	var sites := _manned_cells()
+	var sites := _manned_sites()
 	var trips := _carrier_trips()
 	var signature := _signature_of(sites, trips)
 	if signature == _signature:
@@ -64,14 +65,14 @@ func sync() -> void:
 		carrier_tokens.append(_make_person(true))
 
 
-## Cases des chantiers tenus par un manoeuvre ce tick.
-func _manned_cells() -> Array[Vector2i]:
-	var cells: Array[Vector2i] = []
+## Chantiers tenus par un manoeuvre ce tick.
+func _manned_sites() -> Array[Building]:
+	var sites: Array[Building] = []
 	var manned := Manoeuvres.manned_site_ids(_state)
 	for building in Manoeuvres.construction_sites(_state):
 		if manned.has(building.id):
-			cells.append(Vector2i(building.x, building.y))
-	return cells
+			sites.append(building)
+	return sites
 
 
 ## Un trajet par porteur : du Centre vers une maison a garnir.
@@ -97,10 +98,10 @@ func _colony_center_cell() -> Vector2i:
 	return Vector2i.ZERO
 
 
-static func _signature_of(sites: Array[Vector2i], trips: Array[Dictionary]) -> String:
+static func _signature_of(sites: Array[Building], trips: Array[Dictionary]) -> String:
 	var parts: PackedStringArray = []
-	for cell in sites:
-		parts.append("w:%d,%d" % [cell.x, cell.y])
+	for building in sites:
+		parts.append("w:%d,%d" % [building.x, building.y])
 	for trip in trips:
 		var home: Vector2i = trip["home"]
 		var target: Vector2i = trip["target"]
@@ -143,15 +144,36 @@ func _make_person(carrier: bool) -> Node3D:
 func _place_workers() -> void:
 	for index in worker_tokens.size():
 		var token := worker_tokens[index]
-		var cell := _sites[index]
+		var building := _sites[index]
+		var hammer := token.get_node_or_null("Hammer") as Node3D
+		if building.travel_ticks_left > 0:
+			_place_walking_worker(token, building, index)
+			if hammer != null:
+				hammer.rotation.x = 0.0
+			continue
 		var angle := float(index) * 1.7 + 0.6
 		token.position = Vector3(
-			cell.x + 0.5 + cos(angle) * 0.36, 0.0, cell.y + 0.5 + sin(angle) * 0.36
+			building.x + 0.5 + cos(angle) * 0.36, 0.0, building.y + 0.5 + sin(angle) * 0.36
 		)
 		token.rotation.y = -angle
-		var hammer := token.get_node_or_null("Hammer") as Node3D
 		if hammer != null:
 			hammer.rotation.x = sin(_elapsed * 6.0 + float(index)) * 0.9
+
+
+## Ouvrier en route : part du Centre et avance selon les ticks restants.
+func _place_walking_worker(token: Node3D, building: Building, index: int) -> void:
+	var center := ConstructionTravel.colony_center_cell(_state)
+	if center == ConstructionTravel.NO_CELL:
+		token.position = Vector3(building.x + 0.5, 0.0, building.y + 0.5)
+		return
+	var total := maxi(1, ConstructionTravel.travel_ticks(_state, building.x, building.y))
+	var progress := clampf(1.0 - float(building.travel_ticks_left) / float(total), 0.0, 1.0)
+	var start := Vector3(center.x + 0.5, 0.0, center.y + 0.5)
+	var finish := Vector3(building.x + 0.5, 0.0, building.y + 0.5)
+	var point := start.lerp(finish, progress)
+	point.y = absf(sin(_elapsed * 9.0 + float(index))) * 0.03
+	token.position = point
+	token.rotation.y = atan2(finish.x - start.x, finish.z - start.z)
 
 
 func _place_carriers() -> void:

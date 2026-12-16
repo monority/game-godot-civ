@@ -22,6 +22,8 @@ var x := 0
 var y := 0
 var status := "operational"
 var construction_ticks_left := 0
+## Ticks de trajet restants avant l'arrivee des materiaux (0 : aucun trajet).
+var travel_ticks_left := 0
 var staffed := false
 var active := true
 var level := ResidenceContent.STARTING_LEVEL

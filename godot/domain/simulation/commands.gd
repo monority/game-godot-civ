@@ -24,7 +24,10 @@ static func place_building(state: GameState, type: String, x: int, y: int) -> Di
 	state.resources.deduct_stone(PriceContent.building_stone_cost(type, state.age))
 	var id := "building-%d" % state.building_counter
 	state.building_counter += 1
-	state.buildings[id] = Building.create_building(id, type, x, y)
+	var building := Building.create_building(id, type, x, y)
+	if building.status == "underConstruction":
+		building.travel_ticks_left = ConstructionTravel.travel_ticks(state, x, y)
+	state.buildings[id] = building
 	return Placement.accepted()
 
 
