@@ -50,6 +50,6 @@ static func staffing_order(state: GameState) -> Array[Building]:
 static func _staff_priority(type: String) -> int:
 	if Building.is_food_post(type):
 		return 0
-	if type == "well":
+	if Production.is_water_post(type):
 		return 1
 	return 2

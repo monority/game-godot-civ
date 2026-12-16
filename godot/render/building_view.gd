@@ -64,6 +64,9 @@ const SPECS: Dictionary = {
 		wall = {shape = "box", width = 0.5, height = 0.32, color = Color(0.78, 0.76, 0.62)},
 		roof = {shape = "prism", width = 0.58, height = 0.24, depth = 0.62, color = Color(0.25, 0.62, 0.42)},
 	},
+	waterSource = {
+		wall = {shape = "cylinder", radius = 0.3, height = 0.08, color = Color(0.25, 0.58, 0.82)},
+	},
 }
 
 ## Nombre de batiments rendus, par type.

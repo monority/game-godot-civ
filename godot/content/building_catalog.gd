@@ -17,7 +17,9 @@ static func definition(type: String) -> Dictionary:
 
 
 ## Types de l'age 1 posables par le joueur : catalogue TS dans son ordre,
-## puis types Godot, Centre exclu.
+## puis types Godot, Centre exclu. La source d'eau naturelle remplace le puits
+## a la meme position (touche 4) ; le puits TS reste connu du catalogue pour
+## les oracles et les parties portees.
 static func age_one_tools() -> Array[String]:
 	var tools: Array[String] = []
 	for source in [BuildingContent.DEFINITIONS, AgeOneContent.DEFINITIONS]:
@@ -27,4 +29,9 @@ static func age_one_tools() -> Array[String]:
 			var open := str(definition["requires_tech"]) == ""
 			if age_one and open and type != "colonyCenter":
 				tools.append(type)
+	var well_index := tools.find("well")
+	var source_index := tools.find("waterSource")
+	if well_index >= 0 and source_index >= 0:
+		tools.remove_at(source_index)
+		tools[well_index] = "waterSource"
 	return tools

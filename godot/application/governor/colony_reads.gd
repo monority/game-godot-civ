@@ -95,11 +95,22 @@ static func wood_camp_has_wood(state: GameState, building: Building) -> bool:
 	return false
 
 
-## Eau reelle par tick : puits actifs au nominal (10 par puits a l'age 1).
+## Eau reelle par tick : puits ou sources actifs au nominal (10 par poste).
 static func water_per_tick(state: GameState) -> int:
-	return count_active(state, "well") * Production.nominal_water_per_well(state)
+	return _water_post_count(state, true) * Production.nominal_water_per_well(state)
 
 
-## Eau visee par tick : chaque puits decide (chantier compris) au nominal.
+## Eau visee par tick : chaque puits ou source decide (chantier compris).
 static func planned_water_per_tick(state: GameState) -> int:
-	return count_type(state, "well") * Production.nominal_water_per_well(state)
+	return _water_post_count(state, false) * Production.nominal_water_per_well(state)
+
+
+static func _water_post_count(state: GameState, active_only: bool) -> int:
+	var count := 0
+	for building: Building in state.buildings.values():
+		if not Production.is_water_post(building.type):
+			continue
+		if active_only and not building.is_active():
+			continue
+		count += 1
+	return count

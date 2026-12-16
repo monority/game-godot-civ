@@ -21,6 +21,7 @@ func test_governor_adapts_to_existing_well_and_campfire() -> void:
 		Simulation.step_simulation(state)
 		governor.play_turn(state)
 	equal(ColonyReads.count_type(state, "well"), 1, "un puits deja pose : pas de second")
+	equal(ColonyReads.count_type(state, "waterSource"), 0, "le puits existant couvre l'eau")
 	equal(ColonyReads.count_type(state, "campfire"), 1, "un feu deja pose : pas de second")
 	equal(ColonyReads.count_type(state, "lumberCamp"), 1, "un camp de bucherons")
 	equal(ColonyReads.count_type(state, "quarry"), 1, "une carriere")
@@ -59,6 +60,7 @@ func test_governor_does_not_place_workplace_without_hands() -> void:
 	check(bool(result["ok"]), "tour accepte")
 	equal(str(result["type"]), "residence", "sans main : seul un toit (sans emploi) est pose")
 	equal(ColonyReads.count_type(state, "gatheringHut"), 0, "aucun poste sans main")
+	equal(ColonyReads.count_type(state, "waterSource"), 0, "aucune source d'eau sans main")
 	equal(ColonyReads.count_type(state, "well"), 0, "aucun puits sans main")
 
 

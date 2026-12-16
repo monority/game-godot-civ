@@ -7,10 +7,10 @@ func test_toolbar_lists_age_one_tools_and_selection() -> void:
 	same_check(
 		Toolbar.building_tools(),
 		[
-			"residence", "gatheringHut", "huntingCamp", "well", "lumberCamp", "quarry",
+			"residence", "gatheringHut", "huntingCamp", "waterSource", "lumberCamp", "quarry",
 			"depot", "campfire", "healer",
 		],
-		"neuf batiments de l'age 1 : catalogue TS puis feu et guerisseur",
+		"neuf batiments de l'age 1 : source d'eau a la place du puits",
 	)
 	var toolbar := Toolbar.new()
 	toolbar.setup()
@@ -66,10 +66,14 @@ func test_action_copy_speaks_french() -> void:
 	equal(ActionCopy.price_label("residence"), "3 bois", "prix maison")
 	equal(ActionCopy.price_label("huntingCamp"), "2 bois, 1 pierre", "prix camp de chasseurs")
 	equal(ActionCopy.price_label("lumberCamp"), "2 pierre", "prix camp de bucherons")
-	check(ActionCopy.price_label("well") == "5 bois", "puits sans pierre a l'age 1")
+	check(ActionCopy.price_label("well") == "5 bois", "puits TS sans pierre a l'age 1")
 	check(ActionCopy.tool_line(Toolbar.NONE) == ActionCopy.NO_TOOL_HINT, "aide sans outil")
 	equal(ActionCopy.tool_line(Toolbar.ROAD), ActionCopy.ROAD_HINT, "aide route")
-	check(ActionCopy.tool_line("well").contains("5 bois"), "aide puits avec son prix")
+	equal(ActionCopy.price_label("waterSource"), "2 bois", "prix de la source d'eau")
+	check(
+		ActionCopy.tool_line("waterSource").contains("Source d'eau"),
+		"aide source d'eau avec son nom et son prix",
+	)
 	equal(ActionCopy.price_label("healer"), "5 bois, 1 pierre", "prix du guerisseur")
 	check(ActionCopy.NO_TOOL_HINT.contains("1-9"), "aide des neuf outils")
 

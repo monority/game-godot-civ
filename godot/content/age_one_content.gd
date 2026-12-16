@@ -10,6 +10,12 @@ extends RefCounted
 const RARE_GATHER_RATE := 0.24
 
 const DEFINITIONS: Dictionary = {
+	waterSource = {
+		type = "waterSource", display_name = "Source d'eau", display_name_plural = "Sources d'eau",
+		construction_ticks = 1, money_cost = 0, wood_cost = 2, plank_cost = 0,
+		stone_cost = 0, water_cost = 0, job_capacity = 1, housing_capacity = 0,
+		required_age = 1, requires_tech = "",
+	},
 	campfire = {
 		type = "campfire", display_name = "Feu de camp", display_name_plural = "Feux de camp",
 		construction_ticks = 1, money_cost = 0, wood_cost = 2, plank_cost = 0,

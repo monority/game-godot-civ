@@ -18,7 +18,7 @@ class Decision:
 	var rejected := {}
 
 
-## Puits que l'ordre ordinaire dote, sans la reserve.
+## Postes d'eau (puits ou source) que l'ordre ordinaire dote, sans la reserve.
 static func _ordinary_well_staffing(state: GameState) -> int:
 	var remaining := state.population
 	var wells := 0
@@ -27,7 +27,7 @@ static func _ordinary_well_staffing(state: GameState) -> int:
 			break
 		var capacity := int(BuildingCatalog.definition(workplace.type)["job_capacity"])
 		remaining -= capacity
-		if workplace.type == "well":
+		if Production.is_water_post(workplace.type):
 			wells += capacity
 	return wells
 
@@ -70,12 +70,12 @@ static func _staff_hydric_reserve(
 ) -> int:
 	var well_posts := 0
 	for building in ordered:
-		if building.type == "well":
+		if Production.is_water_post(building.type):
 			well_posts += int(BuildingCatalog.definition(building.type)["job_capacity"])
 	var reserve := mini(_water_worker_reserve(state), mini(remaining, well_posts))
 	var reserved := 0
 	for well in ordered:
-		if well.type != "well":
+		if not Production.is_water_post(well.type):
 			continue
 		var capacity := int(BuildingCatalog.definition(well.type)["job_capacity"])
 		if reserved + capacity > reserve:

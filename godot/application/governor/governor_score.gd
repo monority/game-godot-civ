@@ -14,8 +14,8 @@ const FOOD_SURPLUS_SLACK := 4
 ## Action rendue au joueur pour chaque type pose.
 const ACTIONS := {
 	"gatheringHut": "food", "huntingCamp": "food", "well": "water",
-	"residence": "housing", "quarry": "stone", "lumberCamp": "wood",
-	"campfire": "fire", "healer": "healer",
+	"waterSource": "water", "residence": "housing", "quarry": "stone",
+	"lumberCamp": "wood", "campfire": "fire", "healer": "healer",
 }
 ## Types que le gouverneur ne pose pas (Centre, depot de depart).
 const SKIPPED := ["colonyCenter", "depot"]
@@ -128,7 +128,7 @@ static func _score(state: GameState, type: String, needs: Gaps) -> int:
 	match type:
 		"gatheringHut", "huntingCamp":
 			return _food_score(type, needs)
-		"well":
+		"well", "waterSource":
 			return 0 if needs.water_gap <= 0 else 250 + needs.water_gap * 15
 		"residence":
 			if needs.bed_gap <= 0 or not needs.housing_room:

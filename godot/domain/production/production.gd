@@ -64,7 +64,13 @@ static func produce_food(state: GameState) -> void:
 	state.resources.add_food(_farm_and_center_harvest(state))
 
 
-## Ce qu'un puits donne quand tout va bien, technologie comprise.
+## Vrai pour un poste qui tire de l'eau : le puits porte du TS et la source
+## d'eau naturelle de l'age 1 (mecanique Godot).
+static func is_water_post(type: String) -> bool:
+	return type == "well" or type == "waterSource"
+
+
+## Ce qu'un poste d'eau donne quand tout va bien, technologie comprise.
 static func nominal_water_per_well(state: GameState) -> int:
 	return WATER_PER_WELL_PER_TICK + Progression.tech_level(state.researched_techs, "wellWater")
 
@@ -74,12 +80,12 @@ static func water_per_well(state: GameState) -> int:
 	return nominal_water_per_well(state)
 
 
-## Eau attendue du tick : puits actifs et dotes, pas au repos.
+## Eau attendue du tick : puits et sources d'eau actifs et dotes, pas au repos.
 static func water_production_per_tick(state: GameState) -> int:
 	var produced := 0
 	for building: Building in state.buildings.values():
 		if (
-			building.type == "well"
+			is_water_post(building.type)
 			and building.is_working()
 			and not Tools.is_resting_for_tools(state, building)
 		):
@@ -87,12 +93,12 @@ static func water_production_per_tick(state: GameState) -> int:
 	return produced
 
 
-## Phase 2 : l'eau des puits. Chaque puits envoie sa production au stock
-## central (directe s'il est voisin du Centre, sinon par colis).
+## Phase 2 : l'eau des puits et des sources. Chaque poste envoie sa production
+## au stock central (directe s'il est voisin du Centre, sinon par colis).
 static func produce_water(state: GameState) -> void:
 	for building: Building in state.buildings.values():
 		if (
-			building.type != "well"
+			not is_water_post(building.type)
 			or not building.is_working()
 			or Tools.is_resting_for_tools(state, building)
 		):

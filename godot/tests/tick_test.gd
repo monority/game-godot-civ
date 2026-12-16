@@ -23,22 +23,22 @@ func test_tick_scenarios_match_oracle() -> void:
 func test_player_flow_produces_water() -> void:
 	var center := OpeningContent.DEFAULT_CENTER_CELL
 	var state := GameOpening.build(center.x, center.y)
-	var cell := _free_cell_for(state, "well")
-	check(cell != CellPicker.NO_CELL, "case libre pour un puits")
+	var cell := _free_cell_for(state, "waterSource")
+	check(cell != CellPicker.NO_CELL, "case libre pour une source d'eau")
 	if cell == CellPicker.NO_CELL:
 		return
-	var placed := Commands.place_building(state, "well", cell.x, cell.y)
-	check(bool(placed["ok"]), "puits pose : %s" % str(placed.get("reason", "")))
+	var placed := Commands.place_building(state, "waterSource", cell.x, cell.y)
+	check(bool(placed["ok"]), "source d'eau posee : %s" % str(placed.get("reason", "")))
 	if not bool(placed["ok"]):
 		return
-	equal(state.resources.wood, 25, "prix du puits debite")
+	equal(state.resources.wood, 28, "prix de la source d'eau debite")
 	Simulation.step_ticks(state, 8)
-	var well: Building = state.buildings.get("building-1")
-	check(well != null, "puits cree")
-	if well != null:
-		equal(well.status, "operational", "chantier fini sous manoeuvre")
-		check(well.staffed, "puits dote")
-	check(state.resources.water > 0, "le puits produit de l'eau")
+	var source: Building = state.buildings.get("building-1")
+	check(source != null, "source d'eau creee")
+	if source != null:
+		equal(source.status, "operational", "chantier fini sous manoeuvre")
+		check(source.staffed, "source d'eau dotee")
+	check(state.resources.water > 0, "la source d'eau produit de l'eau")
 
 
 func _free_cell_for(state: GameState, type: String) -> Vector2i:

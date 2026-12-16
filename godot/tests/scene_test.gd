@@ -127,6 +127,22 @@ func test_pause_freezes_time_and_animation_in_scene() -> void:
 	scene.free()
 
 
+func test_key_4_selects_the_water_source_tool() -> void:
+	var packed: PackedScene = load("res://main.tscn")
+	check(packed != null, "main.tscn illisible")
+	if packed == null:
+		return
+	var scene := packed.instantiate()
+	scene._ready()
+	scene._handle_key(_key(KEY_4))
+	equal(scene.toolbar.active_tool, "waterSource", "touche 4 : source d'eau")
+	check(
+		scene.toolbar.tool_button("waterSource").text.contains("Source d'eau"),
+		"bouton source d'eau",
+	)
+	scene.free()
+
+
 func test_key_8_selects_the_campfire_tool() -> void:
 	var packed: PackedScene = load("res://main.tscn")
 	check(packed != null, "main.tscn illisible")
