@@ -1,0 +1,214 @@
+{
+  "cases": [
+    {
+      "tick": 0,
+      "expected": {
+        "current_season": {
+          "id": "spring",
+          "label": "Printemps",
+          "ticks": 30,
+          "lean": false,
+          "heating_wood_per_bed_per_tick": 0
+        },
+        "is_lean": false,
+        "ticks_left": 30,
+        "ticks_until_lean": 90
+      }
+    },
+    {
+      "tick": 1,
+      "expected": {
+        "current_season": {
+          "id": "spring",
+          "label": "Printemps",
+          "ticks": 30,
+          "lean": false,
+          "heating_wood_per_bed_per_tick": 0
+        },
+        "is_lean": false,
+        "ticks_left": 29,
+        "ticks_until_lean": 89
+      }
+    },
+    {
+      "tick": 29,
+      "expected": {
+        "current_season": {
+          "id": "spring",
+          "label": "Printemps",
+          "ticks": 30,
+          "lean": false,
+          "heating_wood_per_bed_per_tick": 0
+        },
+        "is_lean": false,
+        "ticks_left": 1,
+        "ticks_until_lean": 61
+      }
+    },
+    {
+      "tick": 30,
+      "expected": {
+        "current_season": {
+          "id": "summer",
+          "label": "Été",
+          "ticks": 30,
+          "lean": false,
+          "heating_wood_per_bed_per_tick": 0
+        },
+        "is_lean": false,
+        "ticks_left": 30,
+        "ticks_until_lean": 60
+      }
+    },
+    {
+      "tick": 59,
+      "expected": {
+        "current_season": {
+          "id": "summer",
+          "label": "Été",
+          "ticks": 30,
+          "lean": false,
+          "heating_wood_per_bed_per_tick": 0
+        },
+        "is_lean": false,
+        "ticks_left": 1,
+        "ticks_until_lean": 31
+      }
+    },
+    {
+      "tick": 60,
+      "expected": {
+        "current_season": {
+          "id": "autumn",
+          "label": "Automne",
+          "ticks": 30,
+          "lean": false,
+          "heating_wood_per_bed_per_tick": 0
+        },
+        "is_lean": false,
+        "ticks_left": 30,
+        "ticks_until_lean": 30
+      }
+    },
+    {
+      "tick": 89,
+      "expected": {
+        "current_season": {
+          "id": "autumn",
+          "label": "Automne",
+          "ticks": 30,
+          "lean": false,
+          "heating_wood_per_bed_per_tick": 0
+        },
+        "is_lean": false,
+        "ticks_left": 1,
+        "ticks_until_lean": 1
+      }
+    },
+    {
+      "tick": 90,
+      "expected": {
+        "current_season": {
+          "id": "winter",
+          "label": "Hiver",
+          "ticks": 30,
+          "lean": true,
+          "heating_wood_per_bed_per_tick": 0.25
+        },
+        "is_lean": true,
+        "ticks_left": 30,
+        "ticks_until_lean": 0
+      }
+    },
+    {
+      "tick": 119,
+      "expected": {
+        "current_season": {
+          "id": "winter",
+          "label": "Hiver",
+          "ticks": 30,
+          "lean": true,
+          "heating_wood_per_bed_per_tick": 0.25
+        },
+        "is_lean": true,
+        "ticks_left": 1,
+        "ticks_until_lean": 0
+      }
+    },
+    {
+      "tick": 120,
+      "expected": {
+        "current_season": {
+          "id": "spring",
+          "label": "Printemps",
+          "ticks": 30,
+          "lean": false,
+          "heating_wood_per_bed_per_tick": 0
+        },
+        "is_lean": false,
+        "ticks_left": 30,
+        "ticks_until_lean": 90
+      }
+    },
+    {
+      "tick": 150,
+      "expected": {
+        "current_season": {
+          "id": "summer",
+          "label": "Été",
+          "ticks": 30,
+          "lean": false,
+          "heating_wood_per_bed_per_tick": 0
+        },
+        "is_lean": false,
+        "ticks_left": 30,
+        "ticks_until_lean": 60
+      }
+    },
+    {
+      "tick": 239,
+      "expected": {
+        "current_season": {
+          "id": "winter",
+          "label": "Hiver",
+          "ticks": 30,
+          "lean": true,
+          "heating_wood_per_bed_per_tick": 0.25
+        },
+        "is_lean": true,
+        "ticks_left": 1,
+        "ticks_until_lean": 0
+      }
+    },
+    {
+      "tick": 240,
+      "expected": {
+        "current_season": {
+          "id": "spring",
+          "label": "Printemps",
+          "ticks": 30,
+          "lean": false,
+          "heating_wood_per_bed_per_tick": 0
+        },
+        "is_lean": false,
+        "ticks_left": 30,
+        "ticks_until_lean": 90
+      }
+    },
+    {
+      "tick": 400,
+      "expected": {
+        "current_season": {
+          "id": "summer",
+          "label": "Été",
+          "ticks": 30,
+          "lean": false,
+          "heating_wood_per_bed_per_tick": 0
+        },
+        "is_lean": false,
+        "ticks_left": 20,
+        "ticks_until_lean": 50
+      }
+    }
+  ]
+}
