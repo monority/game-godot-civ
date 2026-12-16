@@ -28,6 +28,7 @@ const TEST_SCRIPTS: Array[String] = [
 	"res://tests/residence_test.gd",
 	"res://tests/heating_test.gd",
 	"res://tests/jobs_access_test.gd",
+	"res://tests/tick_test.gd",
 	"res://tests/camera_rig_test.gd",
 	"res://tests/toolbar_test.gd",
 	"res://tests/render_test.gd",
@@ -38,7 +39,12 @@ func _init() -> void:
 	var passed := 0
 	var failed := 0
 	for path in TEST_SCRIPTS:
-		var suite: Variant = load(path).new()
+		var script: Variant = load(path)
+		if script == null or not script.can_instantiate():
+			failed += 1
+			print("FAIL %s : suite illisible" % path)
+			continue
+		var suite: Variant = script.new()
 		for method in suite.get_method_list():
 			var name: String = method.name
 			if not name.begins_with("test_"):

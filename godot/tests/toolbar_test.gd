@@ -102,3 +102,35 @@ func test_resource_bar_shows_age_one_resources() -> void:
 	equal(labels["wood"].text, "27", "bois depuis l'etat")
 	equal(labels["stone"].text, "1", "pierre depuis l'etat")
 	toolbar.free()
+
+
+func test_time_bar_shows_tick_season_and_speed() -> void:
+	var bar := TimeBar.new()
+	bar.setup()
+	bar.set_tick(0)
+	equal(bar.label.text, "Tick 0 · Printemps", "tick zero au printemps")
+	bar.set_tick(95)
+	equal(bar.label.text, "Tick 95 · Hiver", "tick 95 en hiver")
+	var speeds: Array[int] = []
+	bar.speed_changed.connect(func(value: int) -> void: speeds.append(value))
+	for value in [0, 1, 2, 4]:
+		check(bar.button_for(value) != null, "bouton vitesse present : %d" % value)
+		if bar.button_for(value) != null:
+			check(bar.button_for(value).text.contains(str(TimeBar.LABELS[value])), "libelle vitesse %d" % value)
+	bar.button_for(2).pressed.emit()
+	equal(speeds, [2] as Array[int], "vitesse 2x emise")
+	equal(bar.speed, 2, "vitesse courante 2x")
+	bar.button_for(0).pressed.emit()
+	equal(speeds, [2, 0] as Array[int], "pause emise")
+	check(not bar.button_for(2).button_pressed, "ancien bouton eteint")
+	bar.set_speed(4)
+	equal(bar.speed, 4, "vitesse reglee")
+	check(bar.button_for(4).button_pressed, "bouton 4x allume")
+	bar.free()
+	var toolbar := Toolbar.new()
+	toolbar.setup()
+	check(toolbar.time_bar != null, "barre de temps dans la barre d'outils")
+	if toolbar.time_bar != null:
+		toolbar.set_time(12)
+		equal(toolbar.time_bar.label.text, "Tick 12 · Printemps", "heure mise a jour par la barre d'outils")
+	toolbar.free()

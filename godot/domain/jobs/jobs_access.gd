@@ -3,7 +3,7 @@ extends RefCounted
 ## Qui peut travailler, et dans quel ordre — portage de
 ## `src/domain/jobs/jobs.access.ts`. Ce module repond a une seule question :
 ## ce poste est-il atteignable, et qui passe devant ? Il ne distribue rien
-## (la dotation vit dans `jobs.gd`, lot suivant).
+## (la dotation vit dans `jobs.gd`).
 
 
 ## Vrai quand un batiment est un poste actif, dote d'au moins un emploi,

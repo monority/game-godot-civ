@@ -8,11 +8,15 @@ extends RefCounted
 var tick := 0
 ## Age courant de la colonie (1 = age de la Fondation).
 var age := ProgressionContent.STARTING_AGE
+## Regles resolues de la partie (difficulte `standard`).
+var rules := Rules.new()
 var world: World
 ## Population de la colonie (habitants).
 var population := 0
 ## Stocks de la colonie (`ResourceStock`).
 var resources := ResourceStock.new()
+## Part fractionnaire de la derniere perte de nourriture, dans [0, 1).
+var food_spoil_carry := 0.0
 ## Batiments par identifiant (`Building`).
 var buildings := {}
 ## Routes par identifiant (`Road`).
@@ -21,8 +25,26 @@ var roads := {}
 var wood_deposits := {}
 var stone_deposits := {}
 var food_deposits := {}
+## Pollution globale, 0 a 100.
+var pollution := 0
+## Jauge de pression hydrique, 0 a 100.
+var water_pressure := 0
+## Ticks consecutifs au maximum de pression, 0 a 10.
+var water_crisis_ticks := 0
+## Reserve hydrique engagee (bande grave).
+var water_reserve_latched := false
+## Satisfaction de la colonie, 0 a 100.
+var satisfaction := 100
+## Ticks consecutifs dans la bande de satisfaction courante.
+var satisfaction_palier_ticks := 0
+## Ticks consecutifs sous le seuil de mecontentement.
+var mecontentement_ticks := 0
 ## Technologies etudiees (identifiants du catalogue).
 var researched_techs: Array[String] = []
+## Postes au repos faute d'outil ce tick (derive, jamais sauvegarde).
+var resting_workplaces := {}
+## L'usure des outils est active (a partir de l'age 3).
+var wear_enabled := true
 ## Prochains identifiants deterministes (`building-N` / `road-N`).
 var building_counter := 1
 var road_counter := 1

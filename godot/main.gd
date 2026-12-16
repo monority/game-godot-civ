@@ -16,6 +16,8 @@ var _road_dragging := false
 var _road_path: Array[String] = []
 var _last_mouse := Vector2.ZERO
 var _has_mouse := false
+var clock := RunClock.new()
+var _world_signature_cache := ""
 
 
 func _ready() -> void:
@@ -27,8 +29,12 @@ func _ready() -> void:
 	world_view.refresh(state)
 	toolbar.setup()
 	toolbar.tool_changed.connect(_on_tool_changed)
+	toolbar.time_bar.speed_changed.connect(_on_speed_changed)
+	toolbar.time_bar.set_speed(clock.speed)
+	toolbar.set_time(state.tick)
 	toolbar.set_resources(state)
 	toolbar.set_status(ActionCopy.tool_line(""))
+	_world_signature_cache = _world_signature()
 
 
 func _process(delta: float) -> void:
@@ -36,12 +42,12 @@ func _process(delta: float) -> void:
 		return
 	var right := _axis(KEY_D, KEY_RIGHT) - _axis(KEY_A, KEY_LEFT)
 	var forward := _axis(KEY_W, KEY_UP) - _axis(KEY_S, KEY_DOWN)
-	if right == 0.0 and forward == 0.0:
-		return
-	rig.move_ground(right, forward, delta)
-	rig.apply(camera)
-	if _has_mouse:
-		_refresh_preview_at(_last_mouse)
+	if right != 0.0 or forward != 0.0:
+		rig.move_ground(right, forward, delta)
+		rig.apply(camera)
+		if _has_mouse:
+			_refresh_preview_at(_last_mouse)
+	_advance_time(delta)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -59,6 +65,8 @@ func _handle_key(event: InputEventKey) -> void:
 	var key := event.physical_keycode
 	if key == KEY_ESCAPE:
 		toolbar.clear_selection()
+	elif key == KEY_SPACE:
+		_toggle_pause()
 	elif key == KEY_R:
 		toolbar.select_tool(Toolbar.ROAD)
 	elif key == KEY_C:
@@ -178,9 +186,48 @@ func _place_building(type: String, cell: Vector2i) -> void:
 
 func _after_change() -> void:
 	world_view.refresh(state)
+	_world_signature_cache = _world_signature()
 	toolbar.set_resources(state)
 	if _has_mouse:
 		_refresh_preview_at(_last_mouse)
+
+
+## Horloge : fait avancer la simulation selon la vitesse choisie, puis met a
+## jour la barre des ressources ; le decor n'est reconstruit que s'il change.
+func _advance_time(delta: float) -> void:
+	if not clock.advance(state, delta):
+		return
+	toolbar.set_resources(state)
+	toolbar.set_time(state.tick)
+	var signature := _world_signature()
+	if signature != _world_signature_cache:
+		_world_signature_cache = signature
+		world_view.refresh(state)
+
+
+func _on_speed_changed(speed: int) -> void:
+	clock.set_speed(speed)
+
+
+func _toggle_pause() -> void:
+	toolbar.time_bar.set_speed(clock.toggle_pause())
+
+
+## Ce que le decor affiche vraiment : batiments (type, statut) et gisements
+## encore vivants. Sert a ne reconstruire la vue que quand elle change.
+func _world_signature() -> String:
+	var parts: PackedStringArray = []
+	for id in state.buildings:
+		var building: Building = state.buildings[id]
+		parts.append("%s:%s:%s" % [str(id), building.type, building.status])
+	for key in state.food_deposits:
+		if (state.food_deposits[key] as Deposit).remaining > 0:
+			parts.append("f:%s" % str(key))
+	for key in state.stone_deposits:
+		if (state.stone_deposits[key] as Deposit).remaining > 0:
+			parts.append("s:%s" % str(key))
+	parts.sort()
+	return "|".join(parts)
 
 
 func _on_tool_changed(tool: String) -> void:

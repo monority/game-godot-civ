@@ -13,6 +13,7 @@ var active_tool := NONE
 var buttons: Dictionary = {}
 var cancel_button: Button
 var resource_bar: ResourceBar
+var time_bar: TimeBar
 var status_label: Label
 var _layout: MarginContainer
 
@@ -72,6 +73,10 @@ func set_status(text: String) -> void:
 	status_label.text = text
 
 
+func set_time(tick: int) -> void:
+	time_bar.set_tick(tick)
+
+
 func set_resources(state: GameState) -> void:
 	resource_bar.set_values(
 		state.resources.food,
@@ -94,6 +99,14 @@ func _build_resources(column: VBoxContainer) -> void:
 	resource_bar.name = "Resources"
 	resource_bar.setup()
 	row.add_child(resource_bar)
+	var spacer := Control.new()
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(spacer)
+	time_bar = TimeBar.new()
+	time_bar.name = "TimeBar"
+	time_bar.setup()
+	row.add_child(time_bar)
 
 
 func _build_bar(column: VBoxContainer) -> void:

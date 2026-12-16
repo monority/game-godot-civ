@@ -20,6 +20,22 @@ func add_money(amount: int) -> void:
 	money = maxi(0, money + amount)
 
 
+func add_food(amount: int) -> void:
+	food = maxi(0, food + amount)
+
+
+func add_water(amount: int) -> void:
+	water = maxi(0, water + amount)
+
+
+func add_wood(amount: int) -> void:
+	wood = maxi(0, wood + amount)
+
+
+func add_stone(amount: int) -> void:
+	stone = maxi(0, stone + amount)
+
+
 func deduct_food(amount: int) -> int:
 	var taken := mini(food, amount)
 	food -= taken
