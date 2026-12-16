@@ -1,0 +1,74 @@
+{
+  "cases": [
+    {
+      "name": "empty",
+      "cells": [],
+      "x": 0,
+      "y": 0,
+      "expected": false
+    },
+    {
+      "name": "east",
+      "cells": [
+        "1,0"
+      ],
+      "x": 0,
+      "y": 0,
+      "expected": true
+    },
+    {
+      "name": "west",
+      "cells": [
+        "-1,0"
+      ],
+      "x": 0,
+      "y": 0,
+      "expected": true
+    },
+    {
+      "name": "north",
+      "cells": [
+        "0,-1"
+      ],
+      "x": 0,
+      "y": 0,
+      "expected": true
+    },
+    {
+      "name": "south",
+      "cells": [
+        "0,1"
+      ],
+      "x": 0,
+      "y": 0,
+      "expected": true
+    },
+    {
+      "name": "diagonal_is_not_adjacent",
+      "cells": [
+        "1,1"
+      ],
+      "x": 0,
+      "y": 0,
+      "expected": false
+    },
+    {
+      "name": "own_cell_is_not_adjacent",
+      "cells": [
+        "0,0"
+      ],
+      "x": 0,
+      "y": 0,
+      "expected": false
+    },
+    {
+      "name": "negative_coordinates",
+      "cells": [
+        "-4,-7"
+      ],
+      "x": -3,
+      "y": -7,
+      "expected": true
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "effects": [
+    "farmFood",
+    "wellWater",
+    "quarryStone",
+    "workshopCommerce",
+    "logisticsRadius"
+  ],
+  "cases": [
+    {
+      "name": "none",
+      "techs": [],
+      "expected": {
+        "levels": {
+          "farmFood": 0,
+          "wellWater": 0,
+          "quarryStone": 0,
+          "workshopCommerce": 0,
+          "logisticsRadius": 0
+        },
+        "has_tech": {
+          "masonry": false,
+          "tradeRoutes": false,
+          "inconnue": false
+        }
+      }
+    },
+    {
+      "name": "one_commerce",
+      "techs": [
+        "tradeRoutes"
+      ],
+      "expected": {
+        "levels": {
+          "farmFood": 0,
+          "wellWater": 0,
+          "quarryStone": 0,
+          "workshopCommerce": 1,
+          "logisticsRadius": 0
+        },
+        "has_tech": {
+          "masonry": false,
+          "tradeRoutes": true,
+          "inconnue": false
+        }
+      }
+    },
+    {
+      "name": "two_farm",
+      "techs": [
+        "cropRotation",
+        "irrigation"
+      ],
+      "expected": {
+        "levels": {
+          "farmFood": 2,
+          "wellWater": 0,
+          "quarryStone": 0,
+          "workshopCommerce": 0,
+          "logisticsRadius": 0
+        },
+        "has_tech": {
+          "masonry": false,
+          "tradeRoutes": false,
+          "inconnue": false
+        }
+      }
+    },
+    {
+      "name": "mixed",
+      "techs": [
+        "cropRotation",
+        "masonry",
+        "irrigation",
+        "deepMining"
+      ],
+      "expected": {
+        "levels": {
+          "farmFood": 2,
+          "wellWater": 0,
+          "quarryStone": 2,
+          "workshopCommerce": 0,
+          "logisticsRadius": 0
+        },
+        "has_tech": {
+          "masonry": true,
+          "tradeRoutes": false,
+          "inconnue": false
+        }
+      }
+    },
+    {
+      "name": "unknown_ignored",
+      "techs": [
+        "inconnue",
+        "masonry"
+      ],
+      "expected": {
+        "levels": {
+          "farmFood": 0,
+          "wellWater": 0,
+          "quarryStone": 1,
+          "workshopCommerce": 0,
+          "logisticsRadius": 0
+        },
+        "has_tech": {
+          "masonry": true,
+          "tradeRoutes": false,
+          "inconnue": true
+        }
+      }
+    }
+  ]
+}
