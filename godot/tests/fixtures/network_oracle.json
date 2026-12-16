@@ -70,5 +70,76 @@
       "y": -7,
       "expected": true
     }
+  ],
+  "road_cases": [
+    {
+      "name": "next_to_single_road",
+      "roads": [
+        {
+          "id": "r1",
+          "cells": [
+            "5,5"
+          ]
+        }
+      ],
+      "x": 4,
+      "y": 5,
+      "expected": true
+    },
+    {
+      "name": "on_road_cell_is_not_adjacent",
+      "roads": [
+        {
+          "id": "r1",
+          "cells": [
+            "5,5"
+          ]
+        }
+      ],
+      "x": 5,
+      "y": 5,
+      "expected": false
+    },
+    {
+      "name": "diagonal_not_adjacent",
+      "roads": [
+        {
+          "id": "r1",
+          "cells": [
+            "5,5"
+          ]
+        }
+      ],
+      "x": 4,
+      "y": 4,
+      "expected": false
+    },
+    {
+      "name": "no_roads",
+      "roads": [],
+      "x": 4,
+      "y": 5,
+      "expected": false
+    },
+    {
+      "name": "second_road",
+      "roads": [
+        {
+          "id": "r1",
+          "cells": [
+            "5,5"
+          ]
+        },
+        {
+          "id": "r2",
+          "cells": [
+            "-2,3"
+          ]
+        }
+      ],
+      "x": -3,
+      "y": 3,
+      "expected": true
+    }
   ]
 }

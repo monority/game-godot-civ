@@ -4,18 +4,21 @@ extends "res://tests/test_case.gd"
 ## tools/godot/gen-network-oracle.mjs).
 
 
-func _cell_set(keys: Array) -> Dictionary:
-	var cells := {}
-	for key in keys:
-		cells[key] = true
-	return cells
-
-
 func test_adjacency_matches_oracle() -> void:
 	for case in oracle("network")["cases"]:
-		var cells := _cell_set(case["cells"])
+		var cells := cell_set(case["cells"])
 		equal(
 			Network.is_adjacent_to_cells(cells, int(case["x"]), int(case["y"])),
 			case["expected"],
 			"%s : adjacence" % case["name"],
+		)
+
+
+func test_adjacent_to_road_matches_oracle() -> void:
+	for case in oracle("network")["road_cases"]:
+		var roads := roads_from(case["roads"])
+		equal(
+			Network.is_adjacent_to_road(roads, int(case["x"]), int(case["y"])),
+			case["expected"],
+			"%s : adjacence a une route" % case["name"],
 		)

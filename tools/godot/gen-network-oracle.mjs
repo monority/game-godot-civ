@@ -8,6 +8,22 @@
  */
 import { write_oracle, with_modules } from "./oracle.mjs";
 
+const ROAD_CASES = [
+  { name: "next_to_single_road", roads: [{ id: "r1", cells: ["5,5"] }], x: 4, y: 5 },
+  { name: "on_road_cell_is_not_adjacent", roads: [{ id: "r1", cells: ["5,5"] }], x: 5, y: 5 },
+  { name: "diagonal_not_adjacent", roads: [{ id: "r1", cells: ["5,5"] }], x: 4, y: 4 },
+  { name: "no_roads", roads: [], x: 4, y: 5 },
+  {
+    name: "second_road",
+    roads: [
+      { id: "r1", cells: ["5,5"] },
+      { id: "r2", cells: ["-2,3"] },
+    ],
+    x: -3,
+    y: 3,
+  },
+];
+
 const CASES = [
   { name: "empty", cells: [], x: 0, y: 0 },
   { name: "east", cells: ["1,0"], x: 0, y: 0 },
@@ -28,5 +44,16 @@ await with_modules(async (load) => {
     y: item.y,
     expected: network.isAdjacentToCells(new Set(item.cells), item.x, item.y),
   }));
-  write_oracle("network", { cases });
+  const road_cases = ROAD_CASES.map((item) => ({
+    name: item.name,
+    roads: item.roads,
+    x: item.x,
+    y: item.y,
+    expected: network.isAdjacentToRoad(
+      Object.fromEntries(item.roads.map((road) => [road.id, road])),
+      item.x,
+      item.y,
+    ),
+  }));
+  write_oracle("network", { cases, road_cases });
 });

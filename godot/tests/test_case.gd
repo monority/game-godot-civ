@@ -51,3 +51,22 @@ func same(actual: Variant, expected: Variant) -> bool:
 
 func same_check(actual: Variant, expected: Variant, message: String) -> void:
 	check(same(actual, expected), "%s (oracle %s, obtenu %s)" % [message, str(expected), str(actual)])
+
+
+## Transforme une liste de cles de cases en ensemble ("x,y" -> true).
+func cell_set(keys: Array) -> Dictionary:
+	var cells := {}
+	for key in keys:
+		cells[key] = true
+	return cells
+
+
+## Construit les routes d'un cas d'oracle (`[{id, cells}, ...]`).
+func roads_from(items: Array) -> Dictionary:
+	var roads := {}
+	for item in items:
+		var cells: Array[String] = []
+		cells.assign(item["cells"])
+		var road := Road.create(item["id"], cells)
+		roads[road.id] = road
+	return roads
