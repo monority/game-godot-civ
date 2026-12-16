@@ -12,7 +12,7 @@ const ROAD := "road"
 var active_tool := NONE
 var buttons: Dictionary = {}
 var cancel_button: Button
-var stocks_label: Label
+var resource_bar: ResourceBar
 var status_label: Label
 var _layout: MarginContainer
 
@@ -47,7 +47,7 @@ func setup() -> void:
 	var column := VBoxContainer.new()
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_layout.add_child(column)
-	_build_stocks(column)
+	_build_resources(column)
 	var spacer := Control.new()
 	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -72,23 +72,28 @@ func set_status(text: String) -> void:
 	status_label.text = text
 
 
-func set_stocks(wood: int, stone: int) -> void:
-	stocks_label.text = "Bois %d · Pierre %d" % [wood, stone]
+func set_resources(state: GameState) -> void:
+	resource_bar.set_values(
+		state.resources.food,
+		state.resources.water,
+		state.resources.wood,
+		state.resources.stone,
+		state.population,
+	)
 
 
 func tool_button(tool: String) -> Button:
 	return buttons.get(tool) as Button
 
 
-func _build_stocks(column: VBoxContainer) -> void:
+func _build_resources(column: VBoxContainer) -> void:
 	var row := HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(row)
-	var panel := PanelContainer.new()
-	row.add_child(panel)
-	stocks_label = Label.new()
-	stocks_label.name = "Stocks"
-	panel.add_child(stocks_label)
+	resource_bar = ResourceBar.new()
+	resource_bar.name = "Resources"
+	resource_bar.setup()
+	row.add_child(resource_bar)
 
 
 func _build_bar(column: VBoxContainer) -> void:

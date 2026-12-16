@@ -27,7 +27,7 @@ func _ready() -> void:
 	world_view.refresh(state)
 	toolbar.setup()
 	toolbar.tool_changed.connect(_on_tool_changed)
-	toolbar.set_stocks(state.resources.wood, state.resources.stone)
+	toolbar.set_resources(state)
 	toolbar.set_status(ActionCopy.tool_line(""))
 
 
@@ -178,7 +178,7 @@ func _place_building(type: String, cell: Vector2i) -> void:
 
 func _after_change() -> void:
 	world_view.refresh(state)
-	toolbar.set_stocks(state.resources.wood, state.resources.stone)
+	toolbar.set_resources(state)
 	if _has_mouse:
 		_refresh_preview_at(_last_mouse)
 

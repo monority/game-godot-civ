@@ -47,9 +47,6 @@ func test_toolbar_lists_age_one_tools_and_selection() -> void:
 		toolbar.select_tool("quarry")
 		toolbar.cancel_button.pressed.emit()
 		equal(toolbar.active_tool, Toolbar.NONE, "bouton annuler vide la selection")
-	toolbar.set_stocks(30, 2)
-	check(toolbar.stocks_label.text.contains("30"), "bois affiche")
-	check(toolbar.stocks_label.text.contains("2"), "pierre affichee")
 	toolbar.set_status("Pose reussie.")
 	equal(toolbar.status_label.text, "Pose reussie.", "ligne de statut")
 	toolbar.free()
@@ -70,3 +67,38 @@ func test_action_copy_speaks_french() -> void:
 	check(ActionCopy.tool_line(Toolbar.NONE) == ActionCopy.NO_TOOL_HINT, "aide sans outil")
 	equal(ActionCopy.tool_line(Toolbar.ROAD), ActionCopy.ROAD_HINT, "aide route")
 	check(ActionCopy.tool_line("well").contains("5 bois"), "aide puits avec son prix")
+
+
+func test_resource_bar_shows_age_one_resources() -> void:
+	var bar := ResourceBar.new()
+	bar.setup()
+	for key in ["population", "food", "water", "wood", "stone"]:
+		check(bar.value_labels.has(key), "compteur present : %s" % key)
+	equal(bar.value_labels.size(), 5, "cinq compteurs")
+	bar.set_values(7, 3, 30, 2, 5)
+	equal(bar.value_labels["food"].text, "7", "nourriture")
+	equal(bar.value_labels["water"].text, "3", "eau")
+	equal(bar.value_labels["wood"].text, "30", "bois")
+	equal(bar.value_labels["stone"].text, "2", "pierre")
+	equal(bar.value_labels["population"].text, "5", "habitants")
+	bar.free()
+	var toolbar := Toolbar.new()
+	toolbar.setup()
+	check(toolbar.resource_bar != null, "barre de ressources dans la barre d'outils")
+	if toolbar.resource_bar == null:
+		toolbar.free()
+		return
+	var state := GameState.new()
+	state.population = 5
+	state.resources.food = 12
+	state.resources.water = 4
+	state.resources.wood = 27
+	state.resources.stone = 1
+	toolbar.set_resources(state)
+	var labels: Dictionary = toolbar.resource_bar.value_labels
+	equal(labels["population"].text, "5", "habitants depuis l'etat")
+	equal(labels["food"].text, "12", "nourriture depuis l'etat")
+	equal(labels["water"].text, "4", "eau depuis l'etat")
+	equal(labels["wood"].text, "27", "bois depuis l'etat")
+	equal(labels["stone"].text, "1", "pierre depuis l'etat")
+	toolbar.free()
