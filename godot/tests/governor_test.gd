@@ -248,12 +248,13 @@ func test_governor_plays_a_healthy_growing_village() -> void:
 			if first_broken == "":
 				first_broken = problems[0]
 	equal(broken, 0, "aucune violation en %d ticks : %s" % [GOVERNOR_TURNS, first_broken])
-	check(state.population >= 16, "la population grandit jusqu'au plafond (%d)" % state.population)
-	check(ColonyReads.count_active(state, "residence") >= 4, "quatre maisons")
-	check(ColonyReads.count_active(state, "well") >= 2, "deux puits")
-	check(ColonyReads.count_active(state, "gatheringHut") >= 3, "les huttes se renouvellent")
+	equal(state.population, 8, "huit habitants : deux maisons de quatre lits, sans depasser 10")
+	equal(ColonyReads.count_active(state, "residence"), 2, "deux maisons")
+	equal(ColonyReads.count_type(state, "well"), 1, "un seul puits pour la porte de l'age 1")
 	check(ColonyReads.count_active(state, "lumberCamp") >= 1, "au moins un camp")
 	check(ColonyReads.count_active(state, "quarry") >= 1, "au moins une carriere")
 	check(ColonyReads.count_active(state, "campfire") >= 1, "un feu de camp")
+	check(ColonyReads.food_supply_per_tick(state) >= state.population, "nourriture couverte")
 	check(state.resources.food > 0, "le grenier reste garni (%d)" % state.resources.food)
+	check(state.resources.water > 0, "le puits suffit (%d eau)" % state.resources.water)
 	check(state.satisfaction >= 50, "satisfaction tenue (%d)" % state.satisfaction)
