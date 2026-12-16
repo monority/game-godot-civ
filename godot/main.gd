@@ -15,6 +15,7 @@ var rig: CameraRig
 var _rotating := false
 var _panning := false
 var _road := RoadDrawing.new()
+var _governor := GovernorRunner.new()
 var _last_mouse := Vector2.ZERO
 var _has_mouse := false
 var clock := RunClock.new()
@@ -80,6 +81,8 @@ func _handle_key(event: InputEventKey) -> void:
 		toolbar.select_tool(Toolbar.ROAD)
 	elif key == KEY_P:
 		_toggle_priority()
+	elif key == KEY_G:
+		_toggle_governor()
 	elif key == KEY_C:
 		rig.reset()
 		rig.apply(camera)
@@ -194,6 +197,11 @@ func _advance_time(delta: float) -> void:
 	if not clock.advance(state, delta):
 		return
 	_refresh_info()
+	if _governor.enabled:
+		var gov_line := _governor.step(state)
+		if gov_line != "":
+			toolbar.set_status(gov_line)
+			_after_change()
 	var signature := WorldSignature.of(state)
 	if signature != _world_signature_cache:
 		_world_signature_cache = signature
@@ -271,6 +279,12 @@ func _toggle_priority() -> void:
 		toolbar.set_status(ActionCopy.refusal_line(str(result["reason"])))
 		return
 	toolbar.set_status(ActionCopy.priority_line(_selected_building, state))
+	_after_change()
+
+
+## Bascule le gouverneur (touche G) : il pose pour la colonie a chaque tick.
+func _toggle_governor() -> void:
+	toolbar.set_status(_governor.toggle(state))
 	_after_change()
 
 

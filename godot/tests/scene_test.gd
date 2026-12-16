@@ -73,6 +73,39 @@ func test_p_key_toggles_priority_of_selected_site() -> void:
 	scene.free()
 
 
+func test_g_key_toggles_governor_in_scene() -> void:
+	var packed: PackedScene = load("res://main.tscn")
+	check(packed != null, "main.tscn illisible")
+	if packed == null:
+		return
+	var scene := packed.instantiate()
+	scene._ready()
+	check(not scene._governor.enabled, "gouverneur eteint a l'ouverture")
+	scene._handle_key(_key(KEY_G))
+	check(scene._governor.enabled, "G allume le gouverneur")
+	equal(
+		scene.toolbar.status_label.text,
+		ActionCopy.governor_on_line(),
+		"confirmation d'allumage",
+	)
+	scene.clock.set_speed(4)
+	var before: int = scene.state.buildings.size()
+	scene._advance_time(3.0)
+	check(scene.state.buildings.size() > before, "le gouverneur pose un batiment")
+	check(
+		scene.toolbar.status_label.text.begins_with("Gouverneur pose : "),
+		"statut de pose du gouverneur",
+	)
+	scene._handle_key(_key(KEY_G))
+	check(not scene._governor.enabled, "G eteint le gouverneur")
+	equal(
+		scene.toolbar.status_label.text,
+		ActionCopy.governor_off_line(),
+		"confirmation d'arret",
+	)
+	scene.free()
+
+
 func _key(code: Key) -> InputEventKey:
 	var event := InputEventKey.new()
 	event.physical_keycode = code

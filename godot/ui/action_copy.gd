@@ -53,6 +53,27 @@ static func priority_line(building_id: String, state: GameState) -> String:
 	return "Priorite mise : %s (rang %d dans la file)." % [name, rank]
 
 
+## Textes du gouverneur : allumage, arret, action posee, arret sur audit.
+static func governor_on_line() -> String:
+	return "Gouverneur actif : il pose pour la colonie."
+
+
+static func governor_off_line() -> String:
+	return "Gouverneur arrete."
+
+
+static func governor_action_line(result: Dictionary) -> String:
+	var type := str(result.get("type", ""))
+	var definition: Dictionary = BuildingContent.DEFINITIONS.get(type, {})
+	var name := str(definition.get("display_name", type))
+	var cell: Vector2i = result.get("cell", Vector2i.ZERO)
+	return "Gouverneur pose : %s (%d,%d)." % [name, cell.x, cell.y]
+
+
+static func governor_audit_line(problem: String) -> String:
+	return "Gouverneur arrete : %s." % problem
+
+
 ## Prix d'un batiment a l'age de depart, en bois et en pierre.
 static func price_label(type: String) -> String:
 	var age := ProgressionContent.STARTING_AGE

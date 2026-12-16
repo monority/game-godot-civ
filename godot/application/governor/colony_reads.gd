@@ -1,0 +1,82 @@
+class_name ColonyReads
+extends RefCounted
+## Lectures du gouverneur, age 1 : une question, une fonction pure. Aucune
+## regle nouvelle : chaque chiffre vient du domaine ou du catalogue.
+
+## Batiments d'un type, chantiers compris (ce que la colonie a decide).
+static func count_type(state: GameState, building_type: String) -> int:
+	var count := 0
+	for building: Building in state.buildings.values():
+		if building.type == building_type:
+			count += 1
+	return count
+
+
+## Batiments operationnels et actifs d'un type.
+static func count_active(state: GameState, building_type: String) -> int:
+	return Building.count_active_of_type(state.buildings, building_type)
+
+
+## Lits reels de la colonie (maisons actives et operationnelles).
+static func beds(state: GameState) -> int:
+	return Population.housing_capacity(state)
+
+
+## Lits vises : chaque maison decidee (chantier compris) au palier courant.
+static func planned_beds(state: GameState) -> int:
+	var level := Residence.residence_level_for_age(state.age)
+	var definition: Variant = ResidenceContent.level_definition(level)
+	var per_house := 0
+	if definition != null:
+		per_house = int((definition as Dictionary)["housing"])
+	return count_type(state, "residence") * per_house
+
+
+## Nourriture nominale par tick : postes actifs plus le filet du Centre.
+static func food_per_tick(state: GameState) -> int:
+	var total := 0
+	for building: Building in state.buildings.values():
+		if not building.is_active():
+			continue
+		var profile := FoodGrounds.post_profile(building.type)
+		if profile != null:
+			total += profile.yield_per_tick
+		elif building.type == "colonyCenter":
+			total += Production.FOOD_PER_COLONY_CENTER_PER_TICK
+	return total
+
+
+## Nourriture mobilisable par tick : chaque poste dans la limite de sa recolte
+## nominale ET de ce qui reste a sa portee, plus le filet du Centre. Un poste
+## dont la terre est vide ne compte plus pour sa recolte nominale.
+static func food_supply_per_tick(state: GameState) -> int:
+	var total := 0
+	for building: Building in state.buildings.values():
+		var profile := FoodGrounds.post_profile(building.type)
+		if profile != null:
+			total += mini(profile.yield_per_tick, FoodGrounds.ground_in_reach(state, building))
+		elif building.type == "colonyCenter":
+			total += Production.FOOD_PER_COLONY_CENTER_PER_TICK
+	return total
+
+
+## Unites de terre ou de gibier encore atteignables par les postes de
+## nourriture decides (chantiers compris), toutes natures confondues : c'est
+## le stock que ces postes ont encore sous la main.
+static func food_ground_left(state: GameState) -> int:
+	var total := 0
+	for building: Building in state.buildings.values():
+		if FoodGrounds.post_profile(building.type) == null:
+			continue
+		total += FoodGrounds.ground_in_reach(state, building)
+	return total
+
+
+## Eau reelle par tick : puits actifs au nominal (10 par puits a l'age 1).
+static func water_per_tick(state: GameState) -> int:
+	return count_active(state, "well") * Production.nominal_water_per_well(state)
+
+
+## Eau visee par tick : chaque puits decide (chantier compris) au nominal.
+static func planned_water_per_tick(state: GameState) -> int:
+	return count_type(state, "well") * Production.nominal_water_per_well(state)
