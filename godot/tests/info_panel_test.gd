@@ -127,3 +127,10 @@ func test_inspector_finds_building_and_signature_tracks_changes() -> void:
 	check(site != before, "la signature change quand un batiment est pose")
 	well.status = "operational"
 	check(WorldSignature.of(state) != site, "la signature change quand le statut change")
+	var build_site := Building.create_building("w2", "well", 10, 12)
+	build_site.status = "underConstruction"
+	build_site.construction_ticks_left = 3
+	state.buildings["w2"] = build_site
+	var running := WorldSignature.of(state)
+	build_site.construction_ticks_left = 2
+	check(WorldSignature.of(state) != running, "la signature change quand le chantier avance")

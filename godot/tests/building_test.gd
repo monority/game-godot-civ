@@ -82,3 +82,22 @@ func test_count_active_of_type_matches_oracle() -> void:
 
 func test_create_building_refuses_unknown_type() -> void:
 	check(Building.create_building("x", "inconnu", 0, 0) == null, "type inconnu refuse")
+
+
+func test_site_progress_grows_from_placement_to_completion() -> void:
+	var site := Building.create_building("b1", "residence", 2, 2)
+	site.travel_ticks_left = 2
+	check(SiteProgress.is_site(site), "chantier a la pose")
+	equal(SiteProgress.work_fraction(site), 0.0, "aucun travail a la pose")
+	check(not SiteProgress.materials_arrived(site), "materiaux encore en route")
+	site.construction_ticks_left = 2
+	check(absf(SiteProgress.work_fraction(site) - 1.0 / 3.0) < 0.001, "un tiers du travail")
+	site.construction_ticks_left = 1
+	check(absf(SiteProgress.work_fraction(site) - 2.0 / 3.0) < 0.001, "deux tiers du travail")
+	site.travel_ticks_left = 0
+	check(SiteProgress.materials_arrived(site), "materiaux arrives")
+	site.construction_ticks_left = 0
+	check(absf(SiteProgress.work_fraction(site) - 1.0) < 0.001, "travail fini")
+	site.status = "operational"
+	check(not SiteProgress.is_site(site), "plus un chantier")
+	equal(SiteProgress.work_fraction(site), 1.0, "operationnel : travail complet")

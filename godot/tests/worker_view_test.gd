@@ -90,6 +90,62 @@ func test_carriers_walk_only_in_autumn_with_work() -> void:
 	view.free()
 
 
+func test_villagers_walk_between_houses_and_center() -> void:
+	var state := GameState.new()
+	state.world = World.create({"seed": "villagers", "width": 8, "height": 8, "blocked_cells": []})
+	state.population = 3
+	var center := Building.create_building(Building.COLONY_CENTER_ID, "colonyCenter", 4, 4)
+	center.status = "operational"
+	state.buildings[center.id] = center
+	var house := Building.create_building("building-1", "residence", 4, 6)
+	house.status = "operational"
+	house.active = true
+	state.buildings[house.id] = house
+	var view := WorkerView.new()
+	view.bind(state)
+	equal(view.villager_tokens.size(), 3, "trois habitants visibles")
+	var token := view.villager_tokens[0]
+	equal(str(token.get_meta("kind")), "villager", "nature habitant")
+	check(token.get_node_or_null("Helmet") == null, "pas de casque")
+	check(token.get_node_or_null("Pack") == null, "pas de sac")
+	check(token.get_node_or_null("Body") is MultiMeshInstance3D, "corps present")
+	var start := token.position
+	view.advance(0.5)
+	check(start.distance_to(token.position) > 0.1, "l'habitant marche")
+	check(token.position.x >= 3.9 and token.position.x <= 5.3, "habitant sur l'axe du trajet")
+	check(token.position.z >= 3.9 and token.position.z <= 6.6, "habitant entre maison et Centre")
+	state.population = 0
+	view.sync()
+	equal(view.villager_tokens.size(), 0, "aucun habitant sans population")
+	state.population = 3
+	var well := Building.create_building("building-2", "well", 5, 4)
+	well.status = "operational"
+	well.staffed = true
+	state.buildings[well.id] = well
+	view.sync()
+	equal(view.villager_tokens.size(), 2, "le poste dote occupe un habitant")
+	view.free()
+
+
+func test_villagers_orbit_center_without_house() -> void:
+	var state := GameState.new()
+	state.world = World.create({"seed": "orbit", "width": 8, "height": 8, "blocked_cells": []})
+	state.population = 5
+	var center := Building.create_building(Building.COLONY_CENTER_ID, "colonyCenter", 4, 4)
+	center.status = "operational"
+	state.buildings[center.id] = center
+	var view := WorkerView.new()
+	view.bind(state)
+	equal(view.villager_tokens.size(), WorkerView.MAX_VILLAGERS, "quatre habitants au plus")
+	var token := view.villager_tokens[0]
+	var offset := Vector2(token.position.x - 4.5, token.position.z - 4.5).length()
+	check(offset > 0.7 and offset < 1.3, "habitant autour du Centre")
+	var start := token.position
+	view.advance(0.5)
+	check(start.distance_to(token.position) > 0.05, "l'habitant tourne")
+	view.free()
+
+
 func test_main_scene_binds_worker_view() -> void:
 	var packed: PackedScene = load("res://main.tscn")
 	check(packed != null, "main.tscn illisible")

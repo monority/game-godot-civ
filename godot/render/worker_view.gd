@@ -1,26 +1,22 @@
 class_name WorkerView
 extends Node3D
-## Ouvriers et porteurs visibles de l'age 1. Un ouvrier se tient sur chaque
-## chantier tenu par un manoeuvre (`Manoeuvres.manned_site_ids`) ; pendant le
-## trajet des materiaux (`Building.travel_ticks_left`), il marche du Centre
-## vers le chantier. Un porteur marche entre le Centre et les maisons a garnir
-## pendant l'automne (`Heating.carrier_count`). Un porteur d'eau ou de
-## nourriture marche entre le Centre et chaque poste eloigne qui travaille
-## (`Building.goods_delay_ticks`). Le decor lit l'etat a chaque image et ne
-## cree un jeton que quand la liste change.
+## Ouvriers, porteurs et habitants visibles de l'age 1. Un ouvrier se tient
+## sur chaque chantier tenu par un manoeuvre (`Manoeuvres.manned_site_ids`) ;
+## pendant le trajet des materiaux (`Building.travel_ticks_left`), il marche
+## du Centre vers le chantier. Un porteur marche entre le Centre et les
+## maisons a garnir pendant l'automne (`Heating.carrier_count`). Un porteur
+## d'eau ou de nourriture marche entre le Centre et chaque poste eloigne qui
+## travaille (`Building.goods_delay_ticks`). Les habitants qui ne travaillent
+## pas marchent entre une maison et le Centre, ou tournent autour du Centre
+## quand il n'y a pas encore de maison. Le decor lit l'etat a chaque image et
+## ne cree un jeton que quand la liste change.
 
-const BODY_COLOR := Color(0.3, 0.72, 0.82)
-const SKIN_COLOR := Color(0.87, 0.69, 0.52)
-const HELMET_COLOR := Color(0.98, 0.82, 0.22)
-const HAMMER_COLOR := Color(0.62, 0.63, 0.66)
-## Couleur du sac porte, selon la marchandise.
-const PACK_COLORS: Dictionary = {
-	"wood": Color(0.52, 0.36, 0.2),
-	"water": Color(0.25, 0.55, 0.88),
-	"food": Color(0.35, 0.66, 0.3),
-}
 ## Vitesse de marche des porteurs, en cases par seconde (rendu seulement).
 const WALK_SPEED := 1.4
+## Vitesse de marche des habitants, en cases par seconde.
+const VILLAGER_SPEED := 0.8
+## Nombre maximal d'habitants visibles (le reste dort).
+const MAX_VILLAGERS := 4
 
 var _state: GameState
 var _elapsed := 0.0
@@ -28,11 +24,13 @@ var _signature := ""
 var _sites: Array[Building] = []
 var _trips: Array[Dictionary] = []
 var _goods_trips: Array[Dictionary] = []
+var _villagers: Array[Dictionary] = []
 
 ## Jetons crees, pour les tests.
 var worker_tokens: Array[Node3D] = []
 var carrier_tokens: Array[Node3D] = []
 var goods_tokens: Array[Node3D] = []
+var villager_tokens: Array[Node3D] = []
 
 
 ## Lier la vue a la partie vivante : elle se met a jour a chaque image.
@@ -53,6 +51,7 @@ func advance(delta: float) -> void:
 	sync()
 	_place_workers()
 	_place_carriers()
+	_place_villagers()
 
 
 ## Reconstruit les jetons si la liste lue dans l'etat a change.
@@ -62,20 +61,24 @@ func sync() -> void:
 	var sites := _manned_sites()
 	var trips := _carrier_trips()
 	var goods := _goods_carrier_trips()
-	var signature := _signature_of(sites, trips, goods)
+	var villagers := _villager_places(sites)
+	var signature := _signature_of(sites, trips, goods, villagers)
 	if signature == _signature:
 		return
 	_signature = signature
 	_sites = sites
 	_trips = trips
 	_goods_trips = goods
+	_villagers = villagers
 	_clear_tokens()
 	for index in _sites.size():
-		worker_tokens.append(_make_person("worker"))
+		worker_tokens.append(PersonMesh.make(self, "worker"))
 	for index in _trips.size():
-		carrier_tokens.append(_make_person("wood"))
+		carrier_tokens.append(PersonMesh.make(self, "wood"))
 	for index in _goods_trips.size():
-		goods_tokens.append(_make_person(str(_goods_trips[index]["kind"])))
+		goods_tokens.append(PersonMesh.make(self, str(_goods_trips[index]["kind"])))
+	for index in _villagers.size():
+		villager_tokens.append(PersonMesh.make(self, "villager"))
 
 
 ## Chantiers tenus par un manoeuvre ce tick.
@@ -132,10 +135,41 @@ func _colony_center_cell() -> Vector2i:
 	return Vector2i.ZERO
 
 
+## Places des habitants sans poste : population moins les postes tenus
+## (chantiers et postes dotes). Chacun marche entre une maison et le Centre ;
+## sans maison, il tourne autour du Centre.
+func _villager_places(sites: Array[Building]) -> Array[Dictionary]:
+	var places: Array[Dictionary] = []
+	var center := ConstructionTravel.colony_center_cell(_state)
+	if center == ConstructionTravel.NO_CELL:
+		return places
+	var busy := sites.size()
+	var homes: Array[Vector2i] = []
+	for building: Building in _state.buildings.values():
+		if building.is_working():
+			busy += 1
+		if building.type == "residence" and building.status == "operational":
+			homes.append(Vector2i(building.x, building.y))
+	var count := clampi(_state.population - busy, 0, MAX_VILLAGERS)
+	if count <= 0:
+		return places
+	homes.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		if a.y != b.y:
+			return a.y < b.y
+		return a.x < b.x
+	)
+	for index in count:
+		var orbit := homes.is_empty()
+		var home := center if orbit else homes[index % homes.size()]
+		places.append({"home": home, "target": center, "orbit": orbit})
+	return places
+
+
 static func _signature_of(
 	sites: Array[Building],
 	trips: Array[Dictionary],
 	goods: Array[Dictionary],
+	villagers: Array[Dictionary],
 ) -> String:
 	var parts: PackedStringArray = []
 	for building in sites:
@@ -147,42 +181,11 @@ static func _signature_of(
 	for trip in goods:
 		var target: Vector2i = trip["target"]
 		parts.append("g:%s:%d,%d" % [str(trip["kind"]), target.x, target.y])
+	for place in villagers:
+		var home: Vector2i = place["home"]
+		var target: Vector2i = place["target"]
+		parts.append("v:%d,%d>%d,%d:%s" % [home.x, home.y, target.x, target.y, str(place["orbit"])])
 	return "|".join(parts)
-
-
-func _make_person(kind: String) -> Node3D:
-	var carrier := kind != "worker"
-	var token := Node3D.new()
-	token.name = "Carrier" if carrier else "Worker"
-	token.set_meta("kind", kind)
-	add_child(token)
-	Primitive.add_group(
-		token, "Body", Primitive.cylinder(0.14, 0.12, 0.36, 6), BODY_COLOR,
-		[Primitive.placed(0.0, 0.18, 0.0)],
-	)
-	Primitive.add_group(
-		token, "Head", Primitive.sphere(0.1, 6), SKIN_COLOR,
-		[Primitive.placed(0.0, 0.46, 0.0)],
-	)
-	if carrier:
-		var color: Color = PACK_COLORS.get(kind, PACK_COLORS["wood"])
-		Primitive.add_group(
-			token, "Pack", Primitive.box(Vector3(0.2, 0.22, 0.14)), color,
-			[Primitive.placed(0.0, 0.3, -0.16)],
-		)
-	else:
-		Primitive.add_group(
-			token, "Helmet", Primitive.cone(0.14, 0.13, 6), HELMET_COLOR,
-			[Primitive.placed(0.0, 0.58, 0.0)],
-		)
-		var hammer := Primitive.multi(
-			Primitive.box(Vector3(0.06, 0.22, 0.06)),
-			HAMMER_COLOR,
-			[Primitive.placed(0.2, 0.36, 0.0)],
-		)
-		hammer.name = "Hammer"
-		token.add_child(hammer)
-	return token
 
 
 func _place_workers() -> void:
@@ -227,25 +230,50 @@ func _place_carriers() -> void:
 
 func _place_walkers(tokens: Array[Node3D], trips: Array[Dictionary]) -> void:
 	for index in tokens.size():
-		var token := tokens[index]
-		var trip: Dictionary = trips[index]
-		var home: Vector2i = trip["home"]
-		var target: Vector2i = trip["target"]
-		var start := Vector3(home.x + 0.5, 0.0, home.y + 0.5)
-		var finish := Vector3(target.x + 0.5, 0.0, target.y + 0.5)
-		var span := start.distance_to(finish)
-		if span < 0.01:
-			token.position = start
-			continue
-		var leg := span / WALK_SPEED
-		var t := fposmod(_elapsed + float(index) * 0.7, leg * 2.0)
-		var progress := t / leg if t <= leg else 2.0 - t / leg
-		var side := Vector3(0.0, 0.0, 0.14 if index % 2 == 0 else -0.14)
-		var point := start.lerp(finish, progress) + side
-		point.y = absf(sin(_elapsed * 9.0 + float(index))) * 0.03
-		token.position = point
-		var heading := atan2(finish.x - start.x, finish.z - start.z)
-		token.rotation.y = heading if t <= leg else heading + PI
+		_walk_token(tokens[index], trips[index], index, WALK_SPEED)
+
+
+## Habitants : marche en aller-retour entre maison et Centre, ou tour autour
+## du Centre quand aucun logement n'existe encore.
+func _place_villagers() -> void:
+	for index in villager_tokens.size():
+		var place: Dictionary = _villagers[index]
+		if bool(place["orbit"]):
+			_place_orbit(villager_tokens[index], place, index)
+		else:
+			_walk_token(villager_tokens[index], place, index, VILLAGER_SPEED)
+
+
+func _walk_token(token: Node3D, trip: Dictionary, index: int, speed: float) -> void:
+	var home: Vector2i = trip["home"]
+	var target: Vector2i = trip["target"]
+	var start := Vector3(home.x + 0.5, 0.0, home.y + 0.5)
+	var finish := Vector3(target.x + 0.5, 0.0, target.y + 0.5)
+	var span := start.distance_to(finish)
+	if span < 0.01:
+		token.position = start
+		return
+	var leg := span / speed
+	var t := fposmod(_elapsed + float(index) * 0.7, leg * 2.0)
+	var progress := t / leg if t <= leg else 2.0 - t / leg
+	var side := Vector3(0.0, 0.0, 0.14 if index % 2 == 0 else -0.14)
+	var point := start.lerp(finish, progress) + side
+	point.y = absf(sin(_elapsed * 9.0 + float(index))) * 0.03
+	token.position = point
+	var heading := atan2(finish.x - start.x, finish.z - start.z)
+	token.rotation.y = heading if t <= leg else heading + PI
+
+
+func _place_orbit(token: Node3D, place: Dictionary, index: int) -> void:
+	var home: Vector2i = place["home"]
+	var center := Vector3(home.x + 0.5, 0.0, home.y + 0.5)
+	var count := maxi(1, villager_tokens.size())
+	var angle := _elapsed * 0.6 + float(index) * TAU / float(count) + 0.8
+	var radius := 0.9 + 0.15 * float(index % 2)
+	var point := center + Vector3(cos(angle) * radius, 0.0, sin(angle) * radius)
+	point.y = absf(sin(_elapsed * 9.0 + float(index))) * 0.03
+	token.position = point
+	token.rotation.y = atan2(-sin(angle), cos(angle))
 
 
 func _clear_tokens() -> void:
@@ -255,6 +283,9 @@ func _clear_tokens() -> void:
 		token.free()
 	for token in goods_tokens:
 		token.free()
+	for token in villager_tokens:
+		token.free()
 	worker_tokens.clear()
 	carrier_tokens.clear()
 	goods_tokens.clear()
+	villager_tokens.clear()

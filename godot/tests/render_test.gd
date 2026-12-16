@@ -129,21 +129,73 @@ func test_age_one_buildings_roads_and_refresh() -> void:
 		check(view.buildings.counts.get(type, 0) >= 1, "type rendu : %s" % type)
 	equal(view.buildings.counts.get("depot", 0), 2, "depot de depart et depot pose")
 	equal(view.buildings.site_count, 7, "sept chantiers")
-	check(view.get_node_or_null("Buildings/ResidenceSiteWalls") is MultiMeshInstance3D, "murs maison")
-	check(view.get_node_or_null("Buildings/ResidenceSiteRoofs") is MultiMeshInstance3D, "toit maison")
-	check(view.get_node_or_null("Buildings/WellSiteRoofs") is MultiMeshInstance3D, "toit puits")
-	var quarry_roofs := view.get_node_or_null("Buildings/QuarrySiteRoofs")
-	check(quarry_roofs == null, "carriere sans toit")
-	var well_walls := view.get_node_or_null("Buildings/WellSiteWalls") as MultiMeshInstance3D
-	check(well_walls != null and well_walls.multimesh.mesh is CylinderMesh, "puits en cylindre")
+	check(view.get_node_or_null("Buildings/SiteFoundations") is MultiMeshInstance3D, "dalles de chantier")
+	check(view.get_node_or_null("Buildings/SiteScaffolds") is MultiMeshInstance3D, "echafaudages")
+	check(view.get_node_or_null("Buildings/SiteMaterials") is MultiMeshInstance3D, "materiaux")
+	check(view.get_node_or_null("Buildings/ResidenceSiteRoofs") == null, "toit absent pendant le chantier")
+	check(view.get_node_or_null("Buildings/ResidenceSiteWalls") == null, "murs absents sans travail")
 	equal(view.roads.road_cell_count, 2, "deux cases de route")
 	check(view.get_node_or_null("Roads/RoadCells") is MultiMeshInstance3D, "dalles de route")
 	# Un second rafraichissement ne duplique ni les nœuds ni les compteurs.
 	view.refresh(state)
 	equal(view.get_child_count(), 5, "cinq familles apres rafraichissement")
-	check(view.get_node_or_null("Buildings/ResidenceSiteWalls") is MultiMeshInstance3D, "maison unique")
+	var foundations := view.get_node_or_null("Buildings/SiteFoundations") as MultiMeshInstance3D
+	check(
+		foundations != null and foundations.multimesh.instance_count == 7,
+		"sept chantiers, sept dalles",
+	)
 	equal(view.buildings.counts.get("residence", 0), 1, "compteur non double")
 	equal(view.roads.road_cell_count, 2, "routes non doublees")
+	view.free()
+
+
+func test_construction_site_shows_progress_and_completes() -> void:
+	var state := GameState.new()
+	state.world = World.create({"seed": "site-view", "width": 8, "height": 8, "blocked_cells": []})
+	state.resources.wood = 50
+	state.resources.stone = 10
+	Commands.place_building(state, "colonyCenter", 2, 2)
+	var placed := Commands.place_building(state, "residence", 2, 3)
+	check(bool(placed["ok"]), "maison posee")
+	if not bool(placed["ok"]):
+		return
+	var view := BuildingView.new()
+	view.build(state)
+	equal(view.site_count, 1, "un chantier")
+	var foundations := view.get_node_or_null("SiteFoundations") as MultiMeshInstance3D
+	check(foundations != null and foundations.multimesh.instance_count == 1, "une dalle")
+	var posts := view.get_node_or_null("SiteScaffolds") as MultiMeshInstance3D
+	check(posts != null and posts.multimesh.instance_count == 4, "quatre poteaux")
+	var bars := view.get_node_or_null("SiteScaffoldBars") as MultiMeshInstance3D
+	check(bars != null and bars.multimesh.instance_count == 4, "quatre barres")
+	var piles := view.get_node_or_null("SiteMaterials") as MultiMeshInstance3D
+	check(piles != null and piles.multimesh.instance_count == 2, "deux planches")
+	check(view.get_node_or_null("ResidenceSiteWalls") == null, "aucun mur a la pose")
+	check(view.get_node_or_null("ResidenceWorkWalls") == null, "pas encore operationnel")
+	var site: Building = state.buildings["building-1"]
+	site.travel_ticks_left = 0
+	site.construction_ticks_left = 2
+	view.build(state)
+	var walls := view.get_node_or_null("ResidenceSiteWalls") as MultiMeshInstance3D
+	check(walls != null and walls.multimesh.instance_count == 1, "murs qui montent")
+	check(walls != null and walls.multimesh.mesh is BoxMesh, "murs en boite")
+	var wall_height := float(BuildingView.SPECS["residence"]["wall"]["height"])
+	var base := Vector3(2.5, 0.0, 3.5)
+	var third := BuildingView.site_wall_transform(base, wall_height, 1.0 / 3.0)
+	check(absf(third.basis.get_scale().y - 1.0 / 3.0) < 0.01, "mur au tiers du travail")
+	check(absf(third.origin.y - wall_height / 6.0) < 0.01, "mur pose sur la dalle")
+	var full := BuildingView.site_wall_transform(base, wall_height, 1.0)
+	check(absf(full.basis.get_scale().y - 1.0) < 0.01, "mur plein a la fin")
+	check(absf(full.origin.y - wall_height * 0.5) < 0.01, "mur plein au centre")
+	site.status = "operational"
+	site.construction_ticks_left = 0
+	view.build(state)
+	equal(view.site_count, 0, "plus de chantier")
+	check(view.get_node_or_null("ResidenceWorkWalls") is MultiMeshInstance3D, "murs finis")
+	check(view.get_node_or_null("ResidenceWorkRoofs") is MultiMeshInstance3D, "toit pose")
+	check(view.get_node_or_null("SiteFoundations") == null, "dalle retiree")
+	check(view.get_node_or_null("SiteScaffolds") == null, "echafaudage retire")
+	check(view.get_node_or_null("ResidenceSiteWalls") == null, "murs de chantier retires")
 	view.free()
 
 

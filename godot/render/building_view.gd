@@ -2,10 +2,20 @@ class_name BuildingView
 extends Node3D
 ## Decor des batiments de l'age 1 en primitives, pilote par une table de
 ## formes : murs (boite ou cylindre), toit (prisme, cone ou aucun). Un
-## batiment non operationnel est rendu en couleurs de chantier.
+## batiment operationnel est complet. Un chantier montre une dalle, un
+## echafaudage, un tas de materiaux et des murs qui montent avec le travail
+## (`SiteProgress.work_fraction`) ; le toit arrive avec l'operationnel.
 
-## Un chantier garde les couleurs de son type, teintees vers ce gris.le
+## Un chantier garde les couleurs de son type, teintees vers ce gris.
 const SITE_TINT := Color(0.52, 0.5, 0.47)
+const FOUNDATION_COLOR := Color(0.55, 0.53, 0.5)
+const SCAFFOLD_COLOR := Color(0.58, 0.42, 0.24)
+const MATERIAL_COLOR := Color(0.64, 0.46, 0.27)
+## Poteau d'echafaudage (hauteur 1, echelee par la hauteur du batiment).
+const POST_SIZE := Vector3(0.05, 1.0, 0.05)
+const BAR_SIZE := Vector3(0.9, 0.045, 0.045)
+const FOUNDATION_SIZE := Vector3(0.86, 0.05, 0.86)
+const PILE_SIZE := Vector3(0.3, 0.08, 0.18)
 
 ## Forme de chaque type de l'age 1. `wall` : shape ("box" ou "cylinder"),
 ## width ou radius, height, color. `roof` (optionnel) : shape ("prism" ou
@@ -51,34 +61,48 @@ var site_count := 0
 
 
 func build(state: GameState) -> void:
+	_clear()
 	counts.clear()
 	site_count = 0
 	var groups := {}
+	var sites: Array[Dictionary] = []
 	for building: Building in state.buildings.values():
-		var spec: Dictionary = SPECS.get(building.type, {})
-		if spec.is_empty():
-			continue
-		var operational := building.status == "operational"
-		if not operational:
-			site_count += 1
-		counts[building.type] = int(counts.get(building.type, 0)) + 1
-		var key := _prefix(building.type) + ("Work" if operational else "Site")
-		if not groups.has(key):
-			groups[key] = {"spec": spec, "work": operational, "bases": []}
-		var group: Dictionary = groups[key]
-		var bases: Array = group["bases"]
-		bases.append(Vector3(building.x + 0.5, 0.0, building.y + 0.5))
+		_register(building, groups, sites)
 	for key in groups:
 		var group: Dictionary = groups[key]
-		_build_group(
-			str(key),
-			group["spec"],
-			bool(group["work"]),
-			group["bases"],
-		)
+		_build_group(str(key), group["spec"], group["bases"])
+	if not sites.is_empty():
+		_build_sites(sites)
 
 
-func _build_group(prefix: String, spec: Dictionary, operational: bool, bases: Array) -> void:
+func _clear() -> void:
+	for child in get_children():
+		remove_child(child)
+		child.free()
+
+
+func _register(building: Building, groups: Dictionary, sites: Array[Dictionary]) -> void:
+	var spec: Dictionary = SPECS.get(building.type, {})
+	if spec.is_empty():
+		return
+	counts[building.type] = int(counts.get(building.type, 0)) + 1
+	var base := Vector3(building.x + 0.5, 0.0, building.y + 0.5)
+	if SiteProgress.is_site(building):
+		site_count += 1
+		sites.append({
+			"type": building.type,
+			"spec": spec,
+			"base": base,
+			"work": SiteProgress.work_fraction(building),
+		})
+		return
+	var key := _prefix(building.type) + "Work"
+	if not groups.has(key):
+		groups[key] = {"spec": spec, "bases": []}
+	groups[key]["bases"].append(base)
+
+
+func _build_group(prefix: String, spec: Dictionary, bases: Array) -> void:
 	var wall: Dictionary = spec["wall"]
 	var wall_height := float(wall["height"])
 	var roofs: Array[Transform3D] = []
@@ -92,12 +116,101 @@ func _build_group(prefix: String, spec: Dictionary, operational: bool, bases: Ar
 				Basis.IDENTITY,
 				Vector3(base.x, wall_height + roof_height * 0.5, base.z),
 			))
-	var wall_color := _paint(wall["color"], operational)
-	Primitive.add_group(self, prefix + "Walls", _wall_mesh(wall), wall_color, walls)
+	Primitive.add_group(self, prefix + "Walls", _wall_mesh(wall), wall["color"], walls)
 	if roof.is_empty():
 		return
-	var roof_color := _paint(roof["color"], operational)
-	Primitive.add_group(self, prefix + "Roofs", _roof_mesh(roof), roof_color, roofs)
+	Primitive.add_group(self, prefix + "Roofs", _roof_mesh(roof), roof["color"], roofs)
+
+
+## Decor commun des chantiers : dalle, tas de materiaux, echafaudage, puis
+## les murs de chaque type qui montent avec le travail.
+func _build_sites(sites: Array[Dictionary]) -> void:
+	var foundations: Array[Transform3D] = []
+	var piles: Array[Transform3D] = []
+	var posts: Array[Transform3D] = []
+	var bars: Array[Transform3D] = []
+	var walls := {}
+	for site in sites:
+		var base: Vector3 = site["base"]
+		var spec: Dictionary = site["spec"]
+		foundations.append(Transform3D(Basis.IDENTITY, Vector3(base.x, 0.03, base.z)))
+		_add_pile(base, piles)
+		_add_scaffold(base, float(spec["wall"]["height"]), posts, bars)
+		_add_site_wall(site, walls)
+	Primitive.add_group(
+		self, "SiteFoundations", Primitive.box(FOUNDATION_SIZE), FOUNDATION_COLOR, foundations,
+	)
+	Primitive.add_group(
+		self, "SiteScaffolds", Primitive.box(POST_SIZE), SCAFFOLD_COLOR, posts,
+	)
+	Primitive.add_group(
+		self, "SiteScaffoldBars", Primitive.box(BAR_SIZE), SCAFFOLD_COLOR, bars,
+	)
+	Primitive.add_group(
+		self, "SiteMaterials", Primitive.box(PILE_SIZE), MATERIAL_COLOR, piles,
+	)
+	for type_name in walls:
+		var group: Dictionary = walls[type_name]
+		var wall: Dictionary = group["spec"]["wall"]
+		var transforms: Array[Transform3D] = group["transforms"]
+		Primitive.add_group(
+			self,
+			_prefix(str(type_name)) + "SiteWalls",
+			_wall_mesh(wall),
+			_paint(wall["color"], false),
+			transforms,
+		)
+
+
+static func _add_pile(base: Vector3, piles: Array[Transform3D]) -> void:
+	var spot := Vector3(base.x + 0.3, 0.06, base.z - 0.3)
+	piles.append(Transform3D(Basis.IDENTITY, spot))
+	piles.append(Transform3D(Basis(Vector3.UP, 0.35), spot + Vector3(0.02, 0.08, 0.02)))
+
+
+static func _add_scaffold(
+	base: Vector3,
+	height: float,
+	posts: Array[Transform3D],
+	bars: Array[Transform3D],
+) -> void:
+	var post_height := height + 0.34
+	var post_basis := Basis.IDENTITY.scaled(Vector3(1.0, post_height, 1.0))
+	var top := post_height - 0.06
+	for side_x in [-0.42, 0.42]:
+		for side_z in [-0.42, 0.42]:
+			posts.append(Transform3D(
+				post_basis,
+				Vector3(base.x + side_x, post_height * 0.5, base.z + side_z),
+			))
+	var along_x := Basis.IDENTITY
+	var along_z := Basis(Vector3.UP, PI * 0.5)
+	for side in [-0.42, 0.42]:
+		bars.append(Transform3D(along_x, Vector3(base.x, top, base.z + side)))
+		bars.append(Transform3D(along_z, Vector3(base.x + side, top, base.z)))
+
+
+## Transform d'un mur de chantier : hauteur `wall_height` fois `work`,
+## pose sur la dalle.
+static func site_wall_transform(base: Vector3, wall_height: float, work: float) -> Transform3D:
+	var scaled := Basis.IDENTITY.scaled(Vector3(1.0, work, 1.0))
+	return Transform3D(scaled, Vector3(base.x, wall_height * work * 0.5, base.z))
+
+
+static func _add_site_wall(site: Dictionary, walls: Dictionary) -> void:
+	var work := float(site["work"])
+	if work <= 0.01:
+		return
+	var type_name: String = str(site["type"])
+	if not walls.has(type_name):
+		var fresh: Array[Transform3D] = []
+		walls[type_name] = {"spec": site["spec"], "transforms": fresh}
+	var spec: Dictionary = site["spec"]
+	var base: Vector3 = site["base"]
+	var transforms: Array[Transform3D] = walls[type_name]["transforms"]
+	transforms.append(
+		site_wall_transform(base, float(spec["wall"]["height"]), work),
+	)
 
 
 static func _paint(color: Color, operational: bool) -> Color:
