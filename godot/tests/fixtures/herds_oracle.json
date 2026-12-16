@@ -1,0 +1,1339 @@
+{
+  "move_cases": [
+    {
+      "name": "not_move_tick",
+      "tick": 5,
+      "world": {
+        "seed": "herd-test",
+        "width": 12,
+        "height": 12,
+        "blocked_cells": []
+      },
+      "food_deposits": {
+        "5,5": {
+          "remaining": 800,
+          "capacity": 800,
+          "kind": "game",
+          "home": "5,5"
+        }
+      },
+      "wood_deposits": {},
+      "stone_deposits": {},
+      "buildings": [],
+      "roads": [],
+      "expected": {
+        "moved": 0,
+        "food_deposits": {
+          "5,5": {
+            "remaining": 800,
+            "capacity": 800,
+            "kind": "game",
+            "home": "5,5"
+          }
+        }
+      }
+    },
+    {
+      "name": "empty_herd_does_not_move",
+      "tick": 10,
+      "world": {
+        "seed": "herd-test",
+        "width": 12,
+        "height": 12,
+        "blocked_cells": []
+      },
+      "food_deposits": {
+        "5,5": {
+          "remaining": 0,
+          "capacity": 800,
+          "kind": "game",
+          "home": "5,5"
+        }
+      },
+      "wood_deposits": {},
+      "stone_deposits": {},
+      "buildings": [],
+      "roads": [],
+      "expected": {
+        "moved": 0,
+        "food_deposits": {
+          "5,5": {
+            "remaining": 0,
+            "capacity": 800,
+            "kind": "game",
+            "home": "5,5"
+          }
+        }
+      }
+    },
+    {
+      "name": "forage_not_moved",
+      "tick": 10,
+      "world": {
+        "seed": "herd-test",
+        "width": 12,
+        "height": 12,
+        "blocked_cells": []
+      },
+      "food_deposits": {
+        "5,5": {
+          "remaining": 500,
+          "capacity": 2000
+        }
+      },
+      "wood_deposits": {},
+      "stone_deposits": {},
+      "buildings": [],
+      "roads": [],
+      "expected": {
+        "moved": 0,
+        "food_deposits": {
+          "5,5": {
+            "remaining": 500,
+            "capacity": 2000
+          }
+        }
+      }
+    },
+    {
+      "name": "missing_home_defaults_to_key",
+      "tick": 0,
+      "world": {
+        "seed": "herd-test",
+        "width": 12,
+        "height": 12,
+        "blocked_cells": []
+      },
+      "food_deposits": {
+        "5,5": {
+          "remaining": 800,
+          "capacity": 800,
+          "kind": "game"
+        }
+      },
+      "wood_deposits": {},
+      "stone_deposits": {},
+      "buildings": [],
+      "roads": [],
+      "expected": {
+        "moved": 0,
+        "food_deposits": {
+          "5,5": {
+            "remaining": 800,
+            "capacity": 800,
+            "kind": "game"
+          }
+        }
+      }
+    },
+    {
+      "name": "all_targets_blocked",
+      "tick": 10,
+      "world": {
+        "seed": "herd-blocked",
+        "width": 6,
+        "height": 7,
+        "blocked_cells": [
+          "4,4"
+        ]
+      },
+      "food_deposits": {
+        "4,5": {
+          "remaining": 800,
+          "capacity": 800,
+          "kind": "game",
+          "home": "4,5"
+        }
+      },
+      "wood_deposits": {
+        "5,5": {
+          "remaining": 400,
+          "capacity": 400
+        }
+      },
+      "stone_deposits": {
+        "3,5": {
+          "remaining": 400,
+          "capacity": 400
+        }
+      },
+      "buildings": [
+        {
+          "id": "b1",
+          "x": 4,
+          "y": 6
+        }
+      ],
+      "roads": [
+        {
+          "id": "r1",
+          "cells": [
+            "4,4"
+          ]
+        }
+      ],
+      "expected": {
+        "moved": 0,
+        "food_deposits": {
+          "4,5": {
+            "remaining": 800,
+            "capacity": 800,
+            "kind": "game",
+            "home": "4,5"
+          }
+        }
+      }
+    },
+    {
+      "name": "corner_out_of_bounds",
+      "tick": 20,
+      "world": {
+        "seed": "herd-corner",
+        "width": 4,
+        "height": 4,
+        "blocked_cells": []
+      },
+      "food_deposits": {
+        "0,0": {
+          "remaining": 800,
+          "capacity": 800,
+          "kind": "game",
+          "home": "0,0"
+        }
+      },
+      "wood_deposits": {},
+      "stone_deposits": {},
+      "buildings": [],
+      "roads": [],
+      "expected": {
+        "moved": 1,
+        "food_deposits": {
+          "0,1": {
+            "remaining": 800,
+            "capacity": 800,
+            "kind": "game",
+            "home": "0,0"
+          }
+        }
+      }
+    },
+    {
+      "name": "open_field_t0",
+      "tick": 0,
+      "world": {
+        "seed": "herd-test",
+        "width": 12,
+        "height": 12,
+        "blocked_cells": []
+      },
+      "food_deposits": {
+        "5,5": {
+          "remaining": 800,
+          "capacity": 800,
+          "kind": "game",
+          "home": "5,5"
+        }
+      },
+      "wood_deposits": {},
+      "stone_deposits": {},
+      "buildings": [],
+      "roads": [],
+      "expected": {
+        "moved": 0,
+        "food_deposits": {
+          "5,5": {
+            "remaining": 800,
+            "capacity": 800,
+            "kind": "game",
+            "home": "5,5"
+          }
+        }
+      }
+    },
+    {
+      "name": "radius_boundary_t0",
+      "tick": 0,
+      "world": {
+        "seed": "herd-test",
+        "width": 12,
+        "height": 12,
+        "blocked_cells": []
+      },
+      "food_deposits": {
+        "6,5": {
+          "remaining": 800,
+          "capacity": 800,
+          "kind": "game",
+          "home": "5,5"
+        }
+      },
+      "wood_deposits": {},
+      "stone_deposits": {},
+      "buildings": [],
+      "roads": [],
+      "expected": {
+        "moved": 0,
+        "food_deposits": {
+          "6,5": {
+            "remaining": 800,
+            "capacity": 800,
+            "kind": "game",
+            "home": "5,5"
+          }
+        }
+      }
+    },
+    {
+      "name": "far_step_excluded_t0",
+      "tick": 0,
+      "world": {
+        "seed": "herd-test",
+        "width": 12,
+        "height": 12,
+        "blocked_cells": []
+      },
+      "food_deposits": {
+        "7,5": {
+          "remaining": 800,
+          "capacity": 800,
+          "kind": "game",
+          "home": "5,5"
+        }
+      },
+      "wood_deposits": {},
+      "stone_deposits": {},
+      "buildings": [],
+      "roads": [],
+      "expected": {
+        "moved": 0,
+        "food_deposits": {
+          "7,5": {
+            "remaining": 800,
+            "capacity": 800,
+            "kind": "game",
+            "home": "5,5"
+          }
+        }
+      }
+    },
+    {
+      "name": "open_field_t10",
+      "tick": 10,
+      "world": {
+        "seed": "herd-test",
+        "width": 12,
+        "height": 12,
+        "blocked_cells": []
+      },
+      "food_deposits": {
+        "5,5": {
+          "remaining": 800,
+          "capacity": 800,
+          "kind": "game",
+          "home": "5,5"
+        }
+      },
+      "wood_deposits": {},
+      "stone_deposits": {},
+      "buildings": [],
+      "roads": [],
+      "expected": {
+        "moved": 0,
+        "food_deposits": {
+          "5,5": {
+            "remaining": 800,
+            "capacity": 800,
+            "kind": "game",
+            "home": "5,5"
+          }
+        }
+      }
+    },
+    {
+      "name": "radius_boundary_t10",
+      "tick": 10,
+      "world": {
+        "seed": "herd-test",
+        "width": 12,
+        "height": 12,
+        "blocked_cells": []
+      },
+      "food_deposits": {
+        "6,5": {
+          "remaining": 800,
+          "capacity": 800,
+          "kind": "game",
+          "home": "5,5"
+        }
+      },
+      "wood_deposits": {},
+      "stone_deposits": {},
+      "buildings": [],
+      "roads": [],
+      "expected": {
+        "moved": 0,
+        "food_deposits": {
+          "6,5": {
+            "remaining": 800,
+            "capacity": 800,
+            "kind": "game",
+            "home": "5,5"
+          }
+        }
+      }
+    },
+    {
+      "name": "far_step_excluded_t10",
+      "tick": 10,
+      "world": {
+        "seed": "herd-test",
+        "width": 12,
+        "height": 12,
+        "blocked_cells": []
+      },
+      "food_deposits": {
+        "7,5": {
+          "remaining": 800,
+          "capacity": 800,
+          "kind": "game",
+          "home": "5,5"
+        }
+      },
+      "wood_deposits": {},
+      "stone_deposits": {},
+      "buildings": [],
+      "roads": [],
+      "expected": {
+        "moved": 0,
+        "food_deposits": {
+          "7,5": {
+            "remaining": 800,
+            "capacity": 800,
+            "kind": "game",
+            "home": "5,5"
+          }
+        }
+      }
+    },
+    {
+      "name": "open_field_t20",
+      "tick": 20,
+      "world": {
+        "seed": "herd-test",
+        "width": 12,
+        "height": 12,
+        "blocked_cells": []
+      },
+      "food_deposits": {
+        "5,5": {
+          "remaining": 800,
+          "capacity": 800,
+          "kind": "game",
+          "home": "5,5"
+        }
+      },
+      "wood_deposits": {},
+      "stone_deposits": {},
+      "buildings": [],
+      "roads": [],
+      "expected": {
+        "moved": 0,
+        "food_deposits": {
+          "5,5": {
+            "remaining": 800,
+            "capacity": 800,
+            "kind": "game",
+            "home": "5,5"
+          }
+        }
+      }
+    },
+    {
+      "name": "radius_boundary_t20",
+      "tick": 20,
+      "world": {
+        "seed": "herd-test",
+        "width": 12,
+        "height": 12,
+        "blocked_cells": []
+      },
+      "food_deposits": {
+        "6,5": {
+          "remaining": 800,
+          "capacity": 800,
+          "kind": "game",
+          "home": "5,5"
+        }
+      },
+      "wood_deposits": {},
+      "stone_deposits": {},
+      "buildings": [],
+      "roads": [],
+      "expected": {
+        "moved": 0,
+        "food_deposits": {
+          "6,5": {
+            "remaining": 800,
+            "capacity": 800,
+            "kind": "game",
+            "home": "5,5"
+          }
+        }
+      }
+    },
+    {
+      "name": "far_step_excluded_t20",
+      "tick": 20,
+      "world": {
+        "seed": "herd-test",
+        "width": 12,
+        "height": 12,
+        "blocked_cells": []
+      },
+      "food_deposits": {
+        "7,5": {
+          "remaining": 800,
+          "capacity": 800,
+          "kind": "game",
+          "home": "5,5"
+        }
+      },
+      "wood_deposits": {},
+      "stone_deposits": {},
+      "buildings": [],
+      "roads": [],
+      "expected": {
+        "moved": 0,
+        "food_deposits": {
+          "7,5": {
+            "remaining": 800,
+            "capacity": 800,
+            "kind": "game",
+            "home": "5,5"
+          }
+        }
+      }
+    },
+    {
+      "name": "open_field_t30",
+      "tick": 30,
+      "world": {
+        "seed": "herd-test",
+        "width": 12,
+        "height": 12,
+        "blocked_cells": []
+      },
+      "food_deposits": {
+        "5,5": {
+          "remaining": 800,
+          "capacity": 800,
+          "kind": "game",
+          "home": "5,5"
+        }
+      },
+      "wood_deposits": {},
+      "stone_deposits": {},
+      "buildings": [],
+      "roads": [],
+      "expected": {
+        "moved": 0,
+        "food_deposits": {
+          "5,5": {
+            "remaining": 800,
+            "capacity": 800,
+            "kind": "game",
+            "home": "5,5"
+          }
+        }
+      }
+    },
+    {
+      "name": "radius_boundary_t30",
+      "tick": 30,
+      "world": {
+        "seed": "herd-test",
+        "width": 12,
+        "height": 12,
+        "blocked_cells": []
+      },
+      "food_deposits": {
+        "6,5": {
+          "remaining": 800,
+          "capacity": 800,
+          "kind": "game",
+          "home": "5,5"
+        }
+      },
+      "wood_deposits": {},
+      "stone_deposits": {},
+      "buildings": [],
+      "roads": [],
+      "expected": {
+        "moved": 0,
+        "food_deposits": {
+          "6,5": {
+            "remaining": 800,
+            "capacity": 800,
+            "kind": "game",
+            "home": "5,5"
+          }
+        }
+      }
+    },
+    {
+      "name": "far_step_excluded_t30",
+      "tick": 30,
+      "world": {
+        "seed": "herd-test",
+        "width": 12,
+        "height": 12,
+        "blocked_cells": []
+      },
+      "food_deposits": {
+        "7,5": {
+          "remaining": 800,
+          "capacity": 800,
+          "kind": "game",
+          "home": "5,5"
+        }
+      },
+      "wood_deposits": {},
+      "stone_deposits": {},
+      "buildings": [],
+      "roads": [],
+      "expected": {
+        "moved": 0,
+        "food_deposits": {
+          "7,5": {
+            "remaining": 800,
+            "capacity": 800,
+            "kind": "game",
+            "home": "5,5"
+          }
+        }
+      }
+    },
+    {
+      "name": "open_field_t40",
+      "tick": 40,
+      "world": {
+        "seed": "herd-test",
+        "width": 12,
+        "height": 12,
+        "blocked_cells": []
+      },
+      "food_deposits": {
+        "5,5": {
+          "remaining": 800,
+          "capacity": 800,
+          "kind": "game",
+          "home": "5,5"
+        }
+      },
+      "wood_deposits": {},
+      "stone_deposits": {},
+      "buildings": [],
+      "roads": [],
+      "expected": {
+        "moved": 1,
+        "food_deposits": {
+          "5,6": {
+            "remaining": 800,
+            "capacity": 800,
+            "kind": "game",
+            "home": "5,5"
+          }
+        }
+      }
+    },
+    {
+      "name": "radius_boundary_t40",
+      "tick": 40,
+      "world": {
+        "seed": "herd-test",
+        "width": 12,
+        "height": 12,
+        "blocked_cells": []
+      },
+      "food_deposits": {
+        "6,5": {
+          "remaining": 800,
+          "capacity": 800,
+          "kind": "game",
+          "home": "5,5"
+        }
+      },
+      "wood_deposits": {},
+      "stone_deposits": {},
+      "buildings": [],
+      "roads": [],
+      "expected": {
+        "moved": 1,
+        "food_deposits": {
+          "6,6": {
+            "remaining": 800,
+            "capacity": 800,
+            "kind": "game",
+            "home": "5,5"
+          }
+        }
+      }
+    },
+    {
+      "name": "far_step_excluded_t40",
+      "tick": 40,
+      "world": {
+        "seed": "herd-test",
+        "width": 12,
+        "height": 12,
+        "blocked_cells": []
+      },
+      "food_deposits": {
+        "7,5": {
+          "remaining": 800,
+          "capacity": 800,
+          "kind": "game",
+          "home": "5,5"
+        }
+      },
+      "wood_deposits": {},
+      "stone_deposits": {},
+      "buildings": [],
+      "roads": [],
+      "expected": {
+        "moved": 1,
+        "food_deposits": {
+          "6,5": {
+            "remaining": 800,
+            "capacity": 800,
+            "kind": "game",
+            "home": "5,5"
+          }
+        }
+      }
+    },
+    {
+      "name": "open_field_t50",
+      "tick": 50,
+      "world": {
+        "seed": "herd-test",
+        "width": 12,
+        "height": 12,
+        "blocked_cells": []
+      },
+      "food_deposits": {
+        "5,5": {
+          "remaining": 800,
+          "capacity": 800,
+          "kind": "game",
+          "home": "5,5"
+        }
+      },
+      "wood_deposits": {},
+      "stone_deposits": {},
+      "buildings": [],
+      "roads": [],
+      "expected": {
+        "moved": 1,
+        "food_deposits": {
+          "5,6": {
+            "remaining": 800,
+            "capacity": 800,
+            "kind": "game",
+            "home": "5,5"
+          }
+        }
+      }
+    },
+    {
+      "name": "radius_boundary_t50",
+      "tick": 50,
+      "world": {
+        "seed": "herd-test",
+        "width": 12,
+        "height": 12,
+        "blocked_cells": []
+      },
+      "food_deposits": {
+        "6,5": {
+          "remaining": 800,
+          "capacity": 800,
+          "kind": "game",
+          "home": "5,5"
+        }
+      },
+      "wood_deposits": {},
+      "stone_deposits": {},
+      "buildings": [],
+      "roads": [],
+      "expected": {
+        "moved": 1,
+        "food_deposits": {
+          "6,6": {
+            "remaining": 800,
+            "capacity": 800,
+            "kind": "game",
+            "home": "5,5"
+          }
+        }
+      }
+    },
+    {
+      "name": "far_step_excluded_t50",
+      "tick": 50,
+      "world": {
+        "seed": "herd-test",
+        "width": 12,
+        "height": 12,
+        "blocked_cells": []
+      },
+      "food_deposits": {
+        "7,5": {
+          "remaining": 800,
+          "capacity": 800,
+          "kind": "game",
+          "home": "5,5"
+        }
+      },
+      "wood_deposits": {},
+      "stone_deposits": {},
+      "buildings": [],
+      "roads": [],
+      "expected": {
+        "moved": 1,
+        "food_deposits": {
+          "6,5": {
+            "remaining": 800,
+            "capacity": 800,
+            "kind": "game",
+            "home": "5,5"
+          }
+        }
+      }
+    },
+    {
+      "name": "open_field_t60",
+      "tick": 60,
+      "world": {
+        "seed": "herd-test",
+        "width": 12,
+        "height": 12,
+        "blocked_cells": []
+      },
+      "food_deposits": {
+        "5,5": {
+          "remaining": 800,
+          "capacity": 800,
+          "kind": "game",
+          "home": "5,5"
+        }
+      },
+      "wood_deposits": {},
+      "stone_deposits": {},
+      "buildings": [],
+      "roads": [],
+      "expected": {
+        "moved": 0,
+        "food_deposits": {
+          "5,5": {
+            "remaining": 800,
+            "capacity": 800,
+            "kind": "game",
+            "home": "5,5"
+          }
+        }
+      }
+    },
+    {
+      "name": "radius_boundary_t60",
+      "tick": 60,
+      "world": {
+        "seed": "herd-test",
+        "width": 12,
+        "height": 12,
+        "blocked_cells": []
+      },
+      "food_deposits": {
+        "6,5": {
+          "remaining": 800,
+          "capacity": 800,
+          "kind": "game",
+          "home": "5,5"
+        }
+      },
+      "wood_deposits": {},
+      "stone_deposits": {},
+      "buildings": [],
+      "roads": [],
+      "expected": {
+        "moved": 0,
+        "food_deposits": {
+          "6,5": {
+            "remaining": 800,
+            "capacity": 800,
+            "kind": "game",
+            "home": "5,5"
+          }
+        }
+      }
+    },
+    {
+      "name": "far_step_excluded_t60",
+      "tick": 60,
+      "world": {
+        "seed": "herd-test",
+        "width": 12,
+        "height": 12,
+        "blocked_cells": []
+      },
+      "food_deposits": {
+        "7,5": {
+          "remaining": 800,
+          "capacity": 800,
+          "kind": "game",
+          "home": "5,5"
+        }
+      },
+      "wood_deposits": {},
+      "stone_deposits": {},
+      "buildings": [],
+      "roads": [],
+      "expected": {
+        "moved": 0,
+        "food_deposits": {
+          "7,5": {
+            "remaining": 800,
+            "capacity": 800,
+            "kind": "game",
+            "home": "5,5"
+          }
+        }
+      }
+    },
+    {
+      "name": "open_field_t70",
+      "tick": 70,
+      "world": {
+        "seed": "herd-test",
+        "width": 12,
+        "height": 12,
+        "blocked_cells": []
+      },
+      "food_deposits": {
+        "5,5": {
+          "remaining": 800,
+          "capacity": 800,
+          "kind": "game",
+          "home": "5,5"
+        }
+      },
+      "wood_deposits": {},
+      "stone_deposits": {},
+      "buildings": [],
+      "roads": [],
+      "expected": {
+        "moved": 0,
+        "food_deposits": {
+          "5,5": {
+            "remaining": 800,
+            "capacity": 800,
+            "kind": "game",
+            "home": "5,5"
+          }
+        }
+      }
+    },
+    {
+      "name": "radius_boundary_t70",
+      "tick": 70,
+      "world": {
+        "seed": "herd-test",
+        "width": 12,
+        "height": 12,
+        "blocked_cells": []
+      },
+      "food_deposits": {
+        "6,5": {
+          "remaining": 800,
+          "capacity": 800,
+          "kind": "game",
+          "home": "5,5"
+        }
+      },
+      "wood_deposits": {},
+      "stone_deposits": {},
+      "buildings": [],
+      "roads": [],
+      "expected": {
+        "moved": 0,
+        "food_deposits": {
+          "6,5": {
+            "remaining": 800,
+            "capacity": 800,
+            "kind": "game",
+            "home": "5,5"
+          }
+        }
+      }
+    },
+    {
+      "name": "far_step_excluded_t70",
+      "tick": 70,
+      "world": {
+        "seed": "herd-test",
+        "width": 12,
+        "height": 12,
+        "blocked_cells": []
+      },
+      "food_deposits": {
+        "7,5": {
+          "remaining": 800,
+          "capacity": 800,
+          "kind": "game",
+          "home": "5,5"
+        }
+      },
+      "wood_deposits": {},
+      "stone_deposits": {},
+      "buildings": [],
+      "roads": [],
+      "expected": {
+        "moved": 0,
+        "food_deposits": {
+          "7,5": {
+            "remaining": 800,
+            "capacity": 800,
+            "kind": "game",
+            "home": "5,5"
+          }
+        }
+      }
+    },
+    {
+      "name": "open_field_t80",
+      "tick": 80,
+      "world": {
+        "seed": "herd-test",
+        "width": 12,
+        "height": 12,
+        "blocked_cells": []
+      },
+      "food_deposits": {
+        "5,5": {
+          "remaining": 800,
+          "capacity": 800,
+          "kind": "game",
+          "home": "5,5"
+        }
+      },
+      "wood_deposits": {},
+      "stone_deposits": {},
+      "buildings": [],
+      "roads": [],
+      "expected": {
+        "moved": 0,
+        "food_deposits": {
+          "5,5": {
+            "remaining": 800,
+            "capacity": 800,
+            "kind": "game",
+            "home": "5,5"
+          }
+        }
+      }
+    },
+    {
+      "name": "radius_boundary_t80",
+      "tick": 80,
+      "world": {
+        "seed": "herd-test",
+        "width": 12,
+        "height": 12,
+        "blocked_cells": []
+      },
+      "food_deposits": {
+        "6,5": {
+          "remaining": 800,
+          "capacity": 800,
+          "kind": "game",
+          "home": "5,5"
+        }
+      },
+      "wood_deposits": {},
+      "stone_deposits": {},
+      "buildings": [],
+      "roads": [],
+      "expected": {
+        "moved": 0,
+        "food_deposits": {
+          "6,5": {
+            "remaining": 800,
+            "capacity": 800,
+            "kind": "game",
+            "home": "5,5"
+          }
+        }
+      }
+    },
+    {
+      "name": "far_step_excluded_t80",
+      "tick": 80,
+      "world": {
+        "seed": "herd-test",
+        "width": 12,
+        "height": 12,
+        "blocked_cells": []
+      },
+      "food_deposits": {
+        "7,5": {
+          "remaining": 800,
+          "capacity": 800,
+          "kind": "game",
+          "home": "5,5"
+        }
+      },
+      "wood_deposits": {},
+      "stone_deposits": {},
+      "buildings": [],
+      "roads": [],
+      "expected": {
+        "moved": 0,
+        "food_deposits": {
+          "7,5": {
+            "remaining": 800,
+            "capacity": 800,
+            "kind": "game",
+            "home": "5,5"
+          }
+        }
+      }
+    },
+    {
+      "name": "open_field_t90",
+      "tick": 90,
+      "world": {
+        "seed": "herd-test",
+        "width": 12,
+        "height": 12,
+        "blocked_cells": []
+      },
+      "food_deposits": {
+        "5,5": {
+          "remaining": 800,
+          "capacity": 800,
+          "kind": "game",
+          "home": "5,5"
+        }
+      },
+      "wood_deposits": {},
+      "stone_deposits": {},
+      "buildings": [],
+      "roads": [],
+      "expected": {
+        "moved": 1,
+        "food_deposits": {
+          "6,5": {
+            "remaining": 800,
+            "capacity": 800,
+            "kind": "game",
+            "home": "5,5"
+          }
+        }
+      }
+    },
+    {
+      "name": "radius_boundary_t90",
+      "tick": 90,
+      "world": {
+        "seed": "herd-test",
+        "width": 12,
+        "height": 12,
+        "blocked_cells": []
+      },
+      "food_deposits": {
+        "6,5": {
+          "remaining": 800,
+          "capacity": 800,
+          "kind": "game",
+          "home": "5,5"
+        }
+      },
+      "wood_deposits": {},
+      "stone_deposits": {},
+      "buildings": [],
+      "roads": [],
+      "expected": {
+        "moved": 1,
+        "food_deposits": {
+          "7,5": {
+            "remaining": 800,
+            "capacity": 800,
+            "kind": "game",
+            "home": "5,5"
+          }
+        }
+      }
+    },
+    {
+      "name": "far_step_excluded_t90",
+      "tick": 90,
+      "world": {
+        "seed": "herd-test",
+        "width": 12,
+        "height": 12,
+        "blocked_cells": []
+      },
+      "food_deposits": {
+        "7,5": {
+          "remaining": 800,
+          "capacity": 800,
+          "kind": "game",
+          "home": "5,5"
+        }
+      },
+      "wood_deposits": {},
+      "stone_deposits": {},
+      "buildings": [],
+      "roads": [],
+      "expected": {
+        "moved": 1,
+        "food_deposits": {
+          "6,5": {
+            "remaining": 800,
+            "capacity": 800,
+            "kind": "game",
+            "home": "5,5"
+          }
+        }
+      }
+    },
+    {
+      "name": "two_herds_sorted",
+      "tick": 10,
+      "world": {
+        "seed": "herd-test",
+        "width": 12,
+        "height": 12,
+        "blocked_cells": []
+      },
+      "food_deposits": {
+        "7,5": {
+          "remaining": 800,
+          "capacity": 800,
+          "kind": "game",
+          "home": "7,5"
+        },
+        "2,2": {
+          "remaining": 600,
+          "capacity": 800,
+          "kind": "game",
+          "home": "2,2"
+        }
+      },
+      "wood_deposits": {},
+      "stone_deposits": {},
+      "buildings": [],
+      "roads": [],
+      "expected": {
+        "moved": 2,
+        "food_deposits": {
+          "3,2": {
+            "remaining": 600,
+            "capacity": 800,
+            "kind": "game",
+            "home": "2,2"
+          },
+          "8,5": {
+            "remaining": 800,
+            "capacity": 800,
+            "kind": "game",
+            "home": "7,5"
+          }
+        }
+      }
+    }
+  ],
+  "range_cases": [
+    {
+      "name": "living_herd_home",
+      "key": "7,5",
+      "food_deposits": {
+        "7,5": {
+          "remaining": 800,
+          "capacity": 800,
+          "kind": "game",
+          "home": "5,5"
+        }
+      },
+      "expected": [
+        "5,3",
+        "4,4",
+        "5,4",
+        "6,4",
+        "3,5",
+        "4,5",
+        "6,5",
+        "7,5",
+        "4,6",
+        "5,6",
+        "6,6",
+        "5,7"
+      ]
+    },
+    {
+      "name": "living_herd_no_home",
+      "key": "3,4",
+      "food_deposits": {
+        "3,4": {
+          "remaining": 800,
+          "capacity": 800,
+          "kind": "game"
+        }
+      },
+      "expected": [
+        "3,2",
+        "2,3",
+        "3,3",
+        "4,3",
+        "1,4",
+        "2,4",
+        "4,4",
+        "5,4",
+        "2,5",
+        "3,5",
+        "4,5",
+        "3,6"
+      ]
+    },
+    {
+      "name": "dead_herd",
+      "key": "5,5",
+      "food_deposits": {
+        "5,5": {
+          "remaining": 0,
+          "capacity": 800,
+          "kind": "game",
+          "home": "5,5"
+        }
+      },
+      "expected": []
+    },
+    {
+      "name": "forage_ground",
+      "key": "5,5",
+      "food_deposits": {
+        "5,5": {
+          "remaining": 500,
+          "capacity": 2000
+        }
+      },
+      "expected": []
+    },
+    {
+      "name": "unknown_key",
+      "key": "1,1",
+      "food_deposits": {},
+      "expected": []
+    }
+  ]
+}

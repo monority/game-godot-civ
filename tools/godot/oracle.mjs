@@ -27,6 +27,23 @@ export function write_oracle(name, oracle) {
   console.log("oracle ecrit : " + name + "_oracle.json");
 }
 
+/** Copie profonde de donnees JSON (les cas d'oracle sont des donnees pures). */
+export const clone_data = (value) => JSON.parse(JSON.stringify(value));
+
+/** Forme comparable des gisements : les champs optionnels vides sont omis. */
+export const serialize_deposits = (deposits) =>
+  Object.fromEntries(
+    Object.entries(deposits).map(([key, deposit]) => [
+      key,
+      {
+        remaining: deposit.remaining,
+        capacity: deposit.capacity,
+        ...(deposit.kind === undefined ? {} : { kind: deposit.kind }),
+        ...(deposit.home === undefined ? {} : { home: deposit.home }),
+      },
+    ]),
+  );
+
 /** Charge les modules TS par Vite SSR, puis ferme le serveur. */
 export async function with_modules(run) {
   const server = await createServer({

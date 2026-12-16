@@ -159,7 +159,7 @@ func test_seasons_gathering_and_openings_match_oracle() -> void:
 	)
 
 
-func test_openings_water_and_world_match_oracle() -> void:
+func test_openings_and_water_match_oracle() -> void:
 	var data := oracle("content")
 	same_check(OpeningContent.D2_OPENING, data["openings"]["d2_opening"], "ouverture D2")
 	same_check(OpeningContent.START_KIT, data["openings"]["start_kit"], "kit de depart")
@@ -169,4 +169,70 @@ func test_openings_water_and_world_match_oracle() -> void:
 			data["water_labels"][level],
 			"libelle d'eau %s" % level,
 		)
-	same_check(WorldContent.SHIPPED_WORLD_CONFIG, data["world"], "carte livree")
+
+
+## La carte Godot n'est plus la carte TS (decision du proprietaire) : on
+## verifie ses invariants a la place.
+func test_world_map_is_sound() -> void:
+	var config := WorldContent.WORLD_CONFIG
+	equal(config["seed"], "nova-default", "graine de la carte")
+	equal(config["width"], 24, "largeur de la carte")
+	equal(config["height"], 24, "hauteur de la carte")
+	equal(config["blocked_cells"].size(), 35, "cases de massif")
+	var world := World.create(config)
+	check(world != null, "monde cree")
+	if world == null:
+		return
+	var wood := Deposits.normalize(config["wood_deposits"])
+	var stone := Deposits.normalize(config["stone_deposits"])
+	var food := Deposits.normalize(config["food_deposits"])
+	equal(wood.size(), 8, "8 bois")
+	equal(stone.size(), 6, "6 pierres")
+	equal(food.size(), 22, "16 cueillettes et 6 gibiers")
+	var forage := 0
+	var game := 0
+	for key in food:
+		var deposit: Deposit = food[key]
+		if deposit.kind == "game":
+			game += 1
+			equal(deposit.home, key, "%s : aire du gibier" % key)
+		else:
+			forage += 1
+	equal(forage, 16, "16 cueillettes")
+	equal(game, 6, "6 gibiers")
+	var cells := _all_deposit_cells(config)
+	equal(cells.size(), 36, "36 cases de gisement distinctes")
+	_check_world_deposit_cells(world, config, cells)
+
+
+func _all_deposit_cells(config: Dictionary) -> Dictionary:
+	var cells := {}
+	for field in ["wood_deposits", "stone_deposits", "food_deposits"]:
+		for key in Deposits.normalize(config[field]):
+			cells[key] = true
+	return cells
+
+
+func _has_free_neighbor(world: World, cells: Dictionary, x: int, y: int) -> bool:
+	for cell in Cells.orthogonal_neighbors(x, y):
+		if not world.in_bounds(cell.x, cell.y) or world.is_blocked(cell.x, cell.y):
+			continue
+		if not cells.has(Cells.cell_key(cell.x, cell.y)):
+			return true
+	return false
+
+
+func _check_world_deposit_cells(world: World, config: Dictionary, cells: Dictionary) -> void:
+	var mountains := cell_set(config["blocked_cells"])
+	for key in cells:
+		var cell := Cells.parse_cell_key(str(key))
+		check(world.in_bounds(cell.x, cell.y), "%s : gisement sur la carte" % key)
+		check(not world.is_blocked(cell.x, cell.y), "%s : gisement hors case bloquee" % key)
+		check(_has_free_neighbor(world, cells, cell.x, cell.y), "%s : voisine libre" % key)
+	for key in Deposits.normalize(config["stone_deposits"]):
+		var cell := Cells.parse_cell_key(str(key))
+		var at_foot := false
+		for neighbor in Cells.orthogonal_neighbors(cell.x, cell.y):
+			if mountains.has(Cells.cell_key(neighbor.x, neighbor.y)):
+				at_foot = true
+		check(at_foot, "%s : pierre au pied d'un massif" % key)

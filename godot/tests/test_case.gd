@@ -70,3 +70,25 @@ func roads_from(items: Array) -> Dictionary:
 		var road := Road.create(item["id"], cells)
 		roads[road.id] = road
 	return roads
+
+
+## Construit un dictionnaire de gisements depuis `{cle: {remaining, ...}}`.
+func deposits_from(items: Dictionary) -> Dictionary:
+	var deposits := {}
+	for key in items:
+		var item: Dictionary = items[key]
+		var deposit := Deposit.new()
+		deposit.remaining = int(item["remaining"])
+		deposit.capacity = int(item["capacity"])
+		deposit.kind = str(item.get("kind", ""))
+		deposit.home = str(item.get("home", ""))
+		deposits[key] = deposit
+	return deposits
+
+
+## Forme comparable a l'oracle d'un dictionnaire de gisements.
+func deposits_to_dict(deposits: Dictionary) -> Dictionary:
+	var data := {}
+	for key in deposits:
+		data[key] = (deposits[key] as Deposit).to_dict()
+	return data

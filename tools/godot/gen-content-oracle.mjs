@@ -36,7 +36,6 @@ await with_modules(async (load) => {
   const seasons = await load("/src/content/seasons.ts");
   const gathering = await load("/src/content/gathering.ts");
   const openings = await load("/src/content/openings.ts");
-  const world = await load("/src/content/world.ts");
 
   const buildingTypes = Object.keys(buildings.BUILDING_DEFINITIONS);
 
@@ -135,7 +134,6 @@ await with_modules(async (load) => {
       d2_opening: normalize(openings.D2_OPENING),
       start_kit: normalize(openings.START_KIT),
     },
-    world: normalize(world.SHIPPED_WORLD_CONFIG),
   };
 
   write_oracle("content", oracle);
