@@ -1,0 +1,602 @@
+{
+  "cases": [
+    {
+      "name": "staffed_well_produces",
+      "building_id": "w1",
+      "config": {
+        "seed": "activity-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 0,
+      "age": 1,
+      "population": 1,
+      "resources": {},
+      "resting_workplaces": {},
+      "roads": [],
+      "buildings": [
+        {
+          "id": "center",
+          "type": "colonyCenter",
+          "x": 2,
+          "y": 2,
+          "status": "operational",
+          "construction_ticks_left": 0,
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "w1",
+          "type": "well",
+          "x": 1,
+          "y": 2,
+          "status": "operational",
+          "construction_ticks_left": 0,
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        }
+      ],
+      "deposits": {
+        "wood": [],
+        "stone": [],
+        "food": []
+      },
+      "expected": "operational"
+    },
+    {
+      "name": "no_worker_left",
+      "building_id": "w1",
+      "config": {
+        "seed": "activity-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 0,
+      "age": 1,
+      "population": 0,
+      "resources": {},
+      "resting_workplaces": {},
+      "roads": [],
+      "buildings": [
+        {
+          "id": "center",
+          "type": "colonyCenter",
+          "x": 2,
+          "y": 2,
+          "status": "operational",
+          "construction_ticks_left": 0,
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "w1",
+          "type": "well",
+          "x": 1,
+          "y": 2,
+          "status": "operational",
+          "construction_ticks_left": 0,
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        }
+      ],
+      "deposits": {
+        "wood": [],
+        "stone": [],
+        "food": []
+      },
+      "expected": "no_workers"
+    },
+    {
+      "name": "disconnected_well",
+      "building_id": "w1",
+      "config": {
+        "seed": "activity-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 0,
+      "age": 1,
+      "population": 2,
+      "resources": {},
+      "resting_workplaces": {},
+      "roads": [],
+      "buildings": [
+        {
+          "id": "center",
+          "type": "colonyCenter",
+          "x": 2,
+          "y": 2,
+          "status": "operational",
+          "construction_ticks_left": 0,
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "w1",
+          "type": "well",
+          "x": 0,
+          "y": 0,
+          "status": "operational",
+          "construction_ticks_left": 0,
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        }
+      ],
+      "deposits": {
+        "wood": [],
+        "stone": [],
+        "food": []
+      },
+      "expected": "disconnected"
+    },
+    {
+      "name": "inactive_well",
+      "building_id": "w1",
+      "config": {
+        "seed": "activity-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 0,
+      "age": 1,
+      "population": 2,
+      "resources": {},
+      "resting_workplaces": {},
+      "roads": [],
+      "buildings": [
+        {
+          "id": "center",
+          "type": "colonyCenter",
+          "x": 2,
+          "y": 2,
+          "status": "operational",
+          "construction_ticks_left": 0,
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "w1",
+          "type": "well",
+          "x": 1,
+          "y": 2,
+          "status": "operational",
+          "construction_ticks_left": 0,
+          "active": false,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        }
+      ],
+      "deposits": {
+        "wood": [],
+        "stone": [],
+        "food": []
+      },
+      "expected": "inactive"
+    },
+    {
+      "name": "under_construction_well",
+      "building_id": "w1",
+      "config": {
+        "seed": "activity-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 0,
+      "age": 1,
+      "population": 2,
+      "resources": {},
+      "resting_workplaces": {},
+      "roads": [],
+      "buildings": [
+        {
+          "id": "center",
+          "type": "colonyCenter",
+          "x": 2,
+          "y": 2,
+          "status": "operational",
+          "construction_ticks_left": 0,
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "w1",
+          "type": "well",
+          "x": 1,
+          "y": 2,
+          "status": "underConstruction",
+          "construction_ticks_left": 3,
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        }
+      ],
+      "deposits": {
+        "wood": [],
+        "stone": [],
+        "food": []
+      },
+      "expected": "under_construction"
+    },
+    {
+      "name": "lumber_camp_empty_deposit",
+      "building_id": "c1",
+      "config": {
+        "seed": "activity-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 0,
+      "age": 1,
+      "population": 2,
+      "resources": {},
+      "resting_workplaces": {},
+      "roads": [],
+      "buildings": [
+        {
+          "id": "center",
+          "type": "colonyCenter",
+          "x": 2,
+          "y": 2,
+          "status": "operational",
+          "construction_ticks_left": 0,
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "c1",
+          "type": "lumberCamp",
+          "x": 1,
+          "y": 2,
+          "status": "operational",
+          "construction_ticks_left": 0,
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        }
+      ],
+      "deposits": {
+        "wood": [],
+        "stone": [],
+        "food": []
+      },
+      "expected": "insufficient_input"
+    },
+    {
+      "name": "lumber_camp_has_deposit",
+      "building_id": "c1",
+      "config": {
+        "seed": "activity-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 0,
+      "age": 1,
+      "population": 2,
+      "resources": {},
+      "resting_workplaces": {},
+      "roads": [],
+      "buildings": [
+        {
+          "id": "center",
+          "type": "colonyCenter",
+          "x": 2,
+          "y": 2,
+          "status": "operational",
+          "construction_ticks_left": 0,
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "c1",
+          "type": "lumberCamp",
+          "x": 1,
+          "y": 2,
+          "status": "operational",
+          "construction_ticks_left": 0,
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        }
+      ],
+      "deposits": {
+        "wood": [
+          {
+            "x": 0,
+            "y": 2,
+            "amount": 10
+          }
+        ],
+        "stone": [],
+        "food": []
+      },
+      "expected": "operational"
+    },
+    {
+      "name": "gathering_hut_empty_ground",
+      "building_id": "h1",
+      "config": {
+        "seed": "activity-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 0,
+      "age": 1,
+      "population": 2,
+      "resources": {},
+      "resting_workplaces": {},
+      "roads": [],
+      "buildings": [
+        {
+          "id": "center",
+          "type": "colonyCenter",
+          "x": 2,
+          "y": 2,
+          "status": "operational",
+          "construction_ticks_left": 0,
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "h1",
+          "type": "gatheringHut",
+          "x": 1,
+          "y": 2,
+          "status": "operational",
+          "construction_ticks_left": 0,
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        }
+      ],
+      "deposits": {
+        "wood": [],
+        "stone": [],
+        "food": []
+      },
+      "expected": "insufficient_input"
+    },
+    {
+      "name": "gathering_hut_game_only",
+      "building_id": "h1",
+      "config": {
+        "seed": "activity-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 0,
+      "age": 1,
+      "population": 2,
+      "resources": {},
+      "resting_workplaces": {},
+      "roads": [],
+      "buildings": [
+        {
+          "id": "center",
+          "type": "colonyCenter",
+          "x": 2,
+          "y": 2,
+          "status": "operational",
+          "construction_ticks_left": 0,
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "h1",
+          "type": "gatheringHut",
+          "x": 1,
+          "y": 2,
+          "status": "operational",
+          "construction_ticks_left": 0,
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        }
+      ],
+      "deposits": {
+        "wood": [],
+        "stone": [],
+        "food": [
+          {
+            "x": 0,
+            "y": 2,
+            "amount": 20,
+            "kind": "game"
+          }
+        ]
+      },
+      "expected": "insufficient_input"
+    },
+    {
+      "name": "hunting_camp_game_ground",
+      "building_id": "k1",
+      "config": {
+        "seed": "activity-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 0,
+      "age": 1,
+      "population": 2,
+      "resources": {},
+      "resting_workplaces": {},
+      "roads": [],
+      "buildings": [
+        {
+          "id": "center",
+          "type": "colonyCenter",
+          "x": 2,
+          "y": 2,
+          "status": "operational",
+          "construction_ticks_left": 0,
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "k1",
+          "type": "huntingCamp",
+          "x": 1,
+          "y": 2,
+          "status": "operational",
+          "construction_ticks_left": 0,
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        }
+      ],
+      "deposits": {
+        "wood": [],
+        "stone": [],
+        "food": [
+          {
+            "x": 0,
+            "y": 2,
+            "amount": 20,
+            "kind": "game"
+          }
+        ]
+      },
+      "expected": "operational"
+    },
+    {
+      "name": "well_resting_for_tools",
+      "building_id": "w1",
+      "config": {
+        "seed": "activity-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 0,
+      "age": 1,
+      "population": 2,
+      "resources": {},
+      "resting_workplaces": {
+        "w1": true
+      },
+      "roads": [],
+      "buildings": [
+        {
+          "id": "center",
+          "type": "colonyCenter",
+          "x": 2,
+          "y": 2,
+          "status": "operational",
+          "construction_ticks_left": 0,
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "w1",
+          "type": "well",
+          "x": 1,
+          "y": 2,
+          "status": "operational",
+          "construction_ticks_left": 0,
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        }
+      ],
+      "deposits": {
+        "wood": [],
+        "stone": [],
+        "food": []
+      },
+      "expected": "no_tools"
+    },
+    {
+      "name": "hut_disconnected_before_input",
+      "building_id": "h1",
+      "config": {
+        "seed": "activity-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 0,
+      "age": 1,
+      "population": 2,
+      "resources": {},
+      "resting_workplaces": {},
+      "roads": [],
+      "buildings": [
+        {
+          "id": "center",
+          "type": "colonyCenter",
+          "x": 2,
+          "y": 2,
+          "status": "operational",
+          "construction_ticks_left": 0,
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "h1",
+          "type": "gatheringHut",
+          "x": 0,
+          "y": 0,
+          "status": "operational",
+          "construction_ticks_left": 0,
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        }
+      ],
+      "deposits": {
+        "wood": [],
+        "stone": [],
+        "food": []
+      },
+      "expected": "disconnected"
+    }
+  ]
+}

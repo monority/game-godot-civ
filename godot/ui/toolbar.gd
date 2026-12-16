@@ -14,6 +14,7 @@ var buttons: Dictionary = {}
 var cancel_button: Button
 var resource_bar: ResourceBar
 var time_bar: TimeBar
+var info_panel: InfoPanel
 var status_label: Label
 var _layout: MarginContainer
 
@@ -107,6 +108,17 @@ func _build_resources(column: VBoxContainer) -> void:
 	time_bar.name = "TimeBar"
 	time_bar.setup()
 	row.add_child(time_bar)
+	var info_row := HBoxContainer.new()
+	info_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(info_row)
+	var info_spacer := Control.new()
+	info_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	info_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info_row.add_child(info_spacer)
+	info_panel = InfoPanel.new()
+	info_panel.name = "InfoPanel"
+	info_panel.setup()
+	info_row.add_child(info_panel)
 
 
 func _build_bar(column: VBoxContainer) -> void:
