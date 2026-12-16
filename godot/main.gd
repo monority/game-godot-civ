@@ -1,12 +1,13 @@
 extends Node3D
-## Scene principale : apercu de la carte de l'age 1 en primitives.
+## Scene principale : ouverture reelle de l'age 1 en primitives.
 
 @onready var camera: Camera3D = $Camera3D
 @onready var world_view: WorldView = $WorldView
 
 
 func _ready() -> void:
-	var state := PreviewState.build()
+	var cell := OpeningContent.DEFAULT_CENTER_CELL
+	var state := GameOpening.build(cell.x, cell.y)
 	world_view.build(state)
 	if state.world != null:
 		_frame_camera(state.world)

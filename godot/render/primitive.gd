@@ -38,6 +38,12 @@ static func cone(radius: float, height: float, sides: int = 6) -> CylinderMesh:
 	return cylinder(radius, 0.0, height, sides)
 
 
+static func prism(size: Vector3) -> PrismMesh:
+	var mesh := PrismMesh.new()
+	mesh.size = size
+	return mesh
+
+
 static func sphere(radius: float, segments: int = 8) -> SphereMesh:
 	var mesh := SphereMesh.new()
 	mesh.radius = radius
@@ -63,6 +69,21 @@ static func multi(
 	node.multimesh = multi_mesh
 	node.material_override = material(color)
 	return node
+
+
+## Ajoute a `parent` un lot nomme, saute s'il n'y a aucune instance.
+static func add_group(
+	parent: Node3D,
+	group_name: String,
+	mesh: Mesh,
+	color: Color,
+	transforms: Array[Transform3D],
+) -> void:
+	if transforms.is_empty():
+		return
+	var node := multi(mesh, color, transforms)
+	node.name = group_name
+	parent.add_child(node)
 
 
 ## Transform d'une forme posee a (x, y, z), avec une echelle uniforme.

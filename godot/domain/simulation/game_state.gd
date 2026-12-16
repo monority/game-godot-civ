@@ -7,6 +7,10 @@ extends RefCounted
 ## Horloge de simulation, en ticks.
 var tick := 0
 var world: World
+## Population de la colonie (habitants).
+var population := 0
+## Stocks de la colonie (`ResourceStock`).
+var resources := ResourceStock.new()
 ## Batiments par identifiant (`Building`).
 var buildings := {}
 ## Routes par identifiant (`Road`).

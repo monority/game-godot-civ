@@ -1,8 +1,13 @@
 extends "res://tests/test_case.gd"
 ## Vues de rendu primitif : terrain, foret libre, reperes de gisements.
 
+func _opening_state() -> GameState:
+	var cell := OpeningContent.DEFAULT_CENTER_CELL
+	return GameOpening.build(cell.x, cell.y)
+
+
 func test_terrain_view_builds_mountains_and_obstacles() -> void:
-	var state := PreviewState.build()
+	var state := _opening_state()
 	check(state.world != null, "monde cree")
 	if state.world == null:
 		return
@@ -25,7 +30,7 @@ func test_terrain_view_builds_mountains_and_obstacles() -> void:
 
 
 func test_forest_spots_are_free_deterministic_and_off_grid() -> void:
-	var state := PreviewState.build()
+	var state := _opening_state()
 	check(state.world != null, "monde cree")
 	if state.world == null:
 		return
@@ -61,11 +66,12 @@ func test_forest_spots_are_free_deterministic_and_off_grid() -> void:
 
 
 func test_world_view_builds_terrain_forest_and_markers() -> void:
-	var state := PreviewState.build()
+	var state := _opening_state()
 	var view := WorldView.new()
 	view.build(state)
 	check(view.get_node_or_null("Terrain") is TerrainView, "terrain present")
 	check(view.get_node_or_null("Forest") is ForestView, "foret presente")
+	check(view.get_node_or_null("Buildings") is BuildingView, "batiments presents")
 	check(view.get_node_or_null("Markers") is MarkerView, "reperes presents")
 	if view.terrain == null or view.forest == null or view.markers == null:
 		view.free()
@@ -77,4 +83,12 @@ func test_world_view_builds_terrain_forest_and_markers() -> void:
 	equal(view.markers.stone_count, 6, "pierres")
 	check(view.get_node_or_null("Forest/Trunks") is MultiMeshInstance3D, "troncs")
 	check(view.get_node_or_null("Markers/Game") is MultiMeshInstance3D, "jetons gibier")
+	check(view.buildings != null, "vue des batiments")
+	if view.buildings != null:
+		equal(view.buildings.center_count, 1, "Centre de colonie")
+		equal(view.buildings.depot_count, 1, "depot de depart")
+	check(
+		view.get_node_or_null("Buildings/CentersWalls") is MultiMeshInstance3D,
+		"murs du Centre",
+	)
 	view.free()

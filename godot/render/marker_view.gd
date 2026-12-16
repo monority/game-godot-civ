@@ -27,8 +27,8 @@ func build(state: GameState) -> void:
 			forage.append(Transform3D(Basis.IDENTITY, center))
 	forage_count = forage.size()
 	game_count = game.size()
-	_add_group("Forage", Primitive.sphere(0.13, 8), FORAGE_COLOR, forage)
-	_add_group("Game", Primitive.sphere(0.19, 8), GAME_COLOR, game)
+	Primitive.add_group(self, "Forage", Primitive.sphere(0.13, 8), FORAGE_COLOR, forage)
+	Primitive.add_group(self, "Game", Primitive.sphere(0.19, 8), GAME_COLOR, game)
 	_build_stone(state)
 
 
@@ -44,17 +44,4 @@ func _build_stone(state: GameState) -> void:
 			Vector3(cell.x + 0.5, 0.18, cell.y + 0.5),
 		))
 	stone_count = stone.size()
-	_add_group("Stone", Primitive.sphere(0.22, 6), STONE_COLOR, stone)
-
-
-func _add_group(
-	group_name: String,
-	mesh: Mesh,
-	color: Color,
-	transforms: Array[Transform3D],
-) -> void:
-	if transforms.is_empty():
-		return
-	var node := Primitive.multi(mesh, color, transforms)
-	node.name = group_name
-	add_child(node)
+	Primitive.add_group(self, "Stone", Primitive.sphere(0.22, 6), STONE_COLOR, stone)

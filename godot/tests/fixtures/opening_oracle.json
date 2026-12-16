@@ -1,0 +1,130 @@
+{
+  "kit": {
+    "population": 5,
+    "resources": {
+      "food": 0,
+      "water": 0,
+      "money": 0,
+      "wood": 30,
+      "stone": 0,
+      "planks": 0
+    }
+  },
+  "place_cases": [
+    {
+      "name": "blocked_neighbor_skipped",
+      "config": {
+        "seed": "open-a",
+        "width": 6,
+        "height": 5,
+        "blocked_cells": [
+          "3,2"
+        ]
+      },
+      "center": {
+        "x": 2,
+        "y": 2
+      },
+      "expected": {
+        "buildings": {
+          "colony-center": {
+            "type": "colonyCenter",
+            "x": 2,
+            "y": 2,
+            "status": "operational",
+            "construction_ticks_left": 0
+          },
+          "depot-starting": {
+            "type": "depot",
+            "x": 1,
+            "y": 2,
+            "status": "operational",
+            "construction_ticks_left": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "deposit_and_blocked_skipped",
+      "config": {
+        "seed": "open-b",
+        "width": 6,
+        "height": 5,
+        "blocked_cells": [
+          "3,2"
+        ],
+        "stone_deposits": [
+          {
+            "x": 1,
+            "y": 2,
+            "amount": 100
+          }
+        ],
+        "food_deposits": [
+          {
+            "x": 2,
+            "y": 1,
+            "amount": 100
+          }
+        ]
+      },
+      "center": {
+        "x": 2,
+        "y": 2
+      },
+      "expected": {
+        "buildings": {
+          "colony-center": {
+            "type": "colonyCenter",
+            "x": 2,
+            "y": 2,
+            "status": "operational",
+            "construction_ticks_left": 0
+          },
+          "depot-starting": {
+            "type": "depot",
+            "x": 2,
+            "y": 3,
+            "status": "operational",
+            "construction_ticks_left": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "no_free_neighbor",
+      "config": {
+        "seed": "open-c",
+        "width": 3,
+        "height": 3,
+        "blocked_cells": [
+          "2,1",
+          "0,1",
+          "1,2"
+        ],
+        "food_deposits": [
+          {
+            "x": 1,
+            "y": 0,
+            "amount": 100
+          }
+        ]
+      },
+      "center": {
+        "x": 1,
+        "y": 1
+      },
+      "expected": {
+        "buildings": {
+          "colony-center": {
+            "type": "colonyCenter",
+            "x": 1,
+            "y": 1,
+            "status": "operational",
+            "construction_ticks_left": 0
+          }
+        }
+      }
+    }
+  ]
+}

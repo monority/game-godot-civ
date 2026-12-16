@@ -12,3 +12,7 @@ const D2_OPENING: Dictionary = {
 const START_KIT: Dictionary = {
 	population = 5, food = 0, water = 0, wood = 30, planks = 0,
 }
+
+## Case de pose du Centre pour la scene de l'age 1, tant qu'il n'y a pas
+## encore d'entree joueur : libre sur la carte, pres d'une cueillette.
+const DEFAULT_CENTER_CELL := Vector2i(12, 12)

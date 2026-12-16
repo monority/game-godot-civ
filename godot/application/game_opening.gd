@@ -1,11 +1,10 @@
-class_name PreviewState
+class_name GameOpening
 extends RefCounted
-## Etat de presentation de la carte de l'age 1, en attendant l'ouverture
-## reelle : monde cree depuis `WorldContent.WORLD_CONFIG` et gisements
-## normalises (bois, pierre, nourriture). Aucune regle d'age 2 ou 3.
+## Ouverture reelle de l'age 1 : la carte Godot (monde + gisements), le kit
+## de depart et la pose du Centre avec son depot de depart. Remplace l'apercu.
 
 
-static func build() -> GameState:
+static func build(center_x: int, center_y: int) -> GameState:
 	var config := WorldContent.WORLD_CONFIG
 	var state := GameState.new()
 	var world := World.create(config)
@@ -15,4 +14,6 @@ static func build() -> GameState:
 	state.wood_deposits = Deposits.normalize(config["wood_deposits"])
 	state.stone_deposits = Deposits.normalize(config["stone_deposits"])
 	state.food_deposits = Deposits.normalize(config["food_deposits"])
+	Opening.grant_start_kit(state)
+	Opening.place_colony_center(state, center_x, center_y)
 	return state

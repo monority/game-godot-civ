@@ -62,19 +62,6 @@ func build(state: GameState, forests: Array) -> void:
 		else:
 			light.append(canopy)
 	tree_count = spots.size()
-	_add_group("Trunks", Primitive.cylinder(0.07, 0.045, 0.35, 5), TRUNK_COLOR, trunks)
-	_add_group("CanopyDark", Primitive.cone(0.32, 0.7, 6), FOLIAGE_DARK, dark)
-	_add_group("CanopyLight", Primitive.cone(0.32, 0.7, 6), FOLIAGE_LIGHT, light)
-
-
-func _add_group(
-	group_name: String,
-	mesh: Mesh,
-	color: Color,
-	transforms: Array[Transform3D],
-) -> void:
-	if transforms.is_empty():
-		return
-	var node := Primitive.multi(mesh, color, transforms)
-	node.name = group_name
-	add_child(node)
+	Primitive.add_group(self, "Trunks", Primitive.cylinder(0.07, 0.045, 0.35, 5), TRUNK_COLOR, trunks)
+	Primitive.add_group(self, "CanopyDark", Primitive.cone(0.32, 0.7, 6), FOLIAGE_DARK, dark)
+	Primitive.add_group(self, "CanopyLight", Primitive.cone(0.32, 0.7, 6), FOLIAGE_LIGHT, light)
