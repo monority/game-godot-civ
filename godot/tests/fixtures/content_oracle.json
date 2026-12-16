@@ -1,0 +1,1226 @@
+{
+  "buildings": {
+    "residence": {
+      "type": "residence",
+      "display_name": "Maison",
+      "display_name_plural": "Maisons",
+      "construction_ticks": 2,
+      "money_cost": 0,
+      "wood_cost": 3,
+      "plank_cost": 0,
+      "stone_cost": 0,
+      "water_cost": 0,
+      "job_capacity": 0,
+      "housing_capacity": 1,
+      "required_age": 1,
+      "requires_tech": ""
+    },
+    "farm": {
+      "type": "farm",
+      "display_name": "Ferme",
+      "display_name_plural": "Fermes",
+      "construction_ticks": 2,
+      "required_age": 2,
+      "money_cost": 0,
+      "wood_cost": 3,
+      "plank_cost": 0,
+      "stone_cost": 0,
+      "water_cost": 0,
+      "job_capacity": 1,
+      "housing_capacity": 0,
+      "requires_tech": ""
+    },
+    "gatheringHut": {
+      "type": "gatheringHut",
+      "display_name": "Hutte de cueillette",
+      "display_name_plural": "Huttes de cueillette",
+      "construction_ticks": 2,
+      "money_cost": 0,
+      "wood_cost": 2,
+      "plank_cost": 0,
+      "stone_cost": 0,
+      "water_cost": 0,
+      "job_capacity": 1,
+      "housing_capacity": 0,
+      "required_age": 1,
+      "requires_tech": ""
+    },
+    "huntingCamp": {
+      "type": "huntingCamp",
+      "display_name": "Camp de chasseurs",
+      "display_name_plural": "Camps de chasseurs",
+      "construction_ticks": 2,
+      "money_cost": 0,
+      "wood_cost": 2,
+      "plank_cost": 0,
+      "stone_cost": 1,
+      "water_cost": 0,
+      "job_capacity": 1,
+      "housing_capacity": 0,
+      "required_age": 1,
+      "requires_tech": ""
+    },
+    "well": {
+      "type": "well",
+      "display_name": "Puits",
+      "display_name_plural": "Puits",
+      "construction_ticks": 2,
+      "money_cost": 0,
+      "wood_cost": 5,
+      "plank_cost": 0,
+      "stone_cost": 1,
+      "water_cost": 0,
+      "job_capacity": 1,
+      "housing_capacity": 0,
+      "required_age": 1,
+      "requires_tech": ""
+    },
+    "workshop": {
+      "type": "workshop",
+      "display_name": "Atelier",
+      "display_name_plural": "Ateliers",
+      "construction_ticks": 2,
+      "required_age": 2,
+      "money_cost": 0,
+      "wood_cost": 6,
+      "plank_cost": 0,
+      "stone_cost": 2,
+      "water_cost": 1,
+      "job_capacity": 1,
+      "housing_capacity": 0,
+      "requires_tech": ""
+    },
+    "lumberCamp": {
+      "type": "lumberCamp",
+      "display_name": "Camp de bûcherons",
+      "display_name_plural": "Camps de bûcherons",
+      "construction_ticks": 2,
+      "money_cost": 0,
+      "wood_cost": 0,
+      "plank_cost": 0,
+      "stone_cost": 2,
+      "water_cost": 0,
+      "job_capacity": 1,
+      "housing_capacity": 0,
+      "required_age": 1,
+      "requires_tech": ""
+    },
+    "quarry": {
+      "type": "quarry",
+      "display_name": "Carrière",
+      "display_name_plural": "Carrières",
+      "construction_ticks": 2,
+      "money_cost": 0,
+      "wood_cost": 8,
+      "plank_cost": 0,
+      "stone_cost": 0,
+      "water_cost": 0,
+      "job_capacity": 1,
+      "housing_capacity": 0,
+      "required_age": 1,
+      "requires_tech": ""
+    },
+    "colonyCenter": {
+      "type": "colonyCenter",
+      "display_name": "Centre de colonie",
+      "display_name_plural": "Centres de colonie",
+      "construction_ticks": 2,
+      "money_cost": 0,
+      "wood_cost": 0,
+      "plank_cost": 0,
+      "stone_cost": 0,
+      "water_cost": 0,
+      "job_capacity": 0,
+      "housing_capacity": 0,
+      "required_age": 1,
+      "requires_tech": ""
+    },
+    "park": {
+      "type": "park",
+      "display_name": "Parc",
+      "display_name_plural": "Parcs",
+      "construction_ticks": 2,
+      "required_age": 2,
+      "money_cost": 0,
+      "wood_cost": 4,
+      "plank_cost": 0,
+      "stone_cost": 0,
+      "water_cost": 0,
+      "job_capacity": 0,
+      "housing_capacity": 0,
+      "requires_tech": ""
+    },
+    "depot": {
+      "type": "depot",
+      "display_name": "Dépôt",
+      "display_name_plural": "Dépôts",
+      "construction_ticks": 2,
+      "required_age": 1,
+      "money_cost": 0,
+      "wood_cost": 5,
+      "plank_cost": 0,
+      "stone_cost": 0,
+      "water_cost": 0,
+      "job_capacity": 0,
+      "housing_capacity": 0,
+      "requires_tech": ""
+    },
+    "largeDepot": {
+      "type": "largeDepot",
+      "display_name": "Grand dépôt",
+      "display_name_plural": "Grands dépôts",
+      "construction_ticks": 2,
+      "required_age": 2,
+      "requires_tech": "masonry",
+      "money_cost": 0,
+      "wood_cost": 0,
+      "plank_cost": 4,
+      "stone_cost": 8,
+      "water_cost": 0,
+      "job_capacity": 0,
+      "housing_capacity": 0
+    },
+    "warehouse": {
+      "type": "warehouse",
+      "display_name": "Entrepôt",
+      "display_name_plural": "Entrepôts",
+      "construction_ticks": 2,
+      "required_age": 2,
+      "requires_tech": "masonry",
+      "money_cost": 0,
+      "wood_cost": 0,
+      "plank_cost": 2,
+      "stone_cost": 8,
+      "water_cost": 0,
+      "job_capacity": 0,
+      "housing_capacity": 0
+    }
+  },
+  "material_costs": [
+    {
+      "type": "residence",
+      "age": 1,
+      "wood": 3,
+      "planks": 0
+    },
+    {
+      "type": "residence",
+      "age": 2,
+      "wood": 0,
+      "planks": 3
+    },
+    {
+      "type": "residence",
+      "age": 3,
+      "wood": 0,
+      "planks": 3
+    },
+    {
+      "type": "farm",
+      "age": 1,
+      "wood": 3,
+      "planks": 0
+    },
+    {
+      "type": "farm",
+      "age": 2,
+      "wood": 0,
+      "planks": 3
+    },
+    {
+      "type": "farm",
+      "age": 3,
+      "wood": 0,
+      "planks": 3
+    },
+    {
+      "type": "gatheringHut",
+      "age": 1,
+      "wood": 2,
+      "planks": 0
+    },
+    {
+      "type": "gatheringHut",
+      "age": 2,
+      "wood": 0,
+      "planks": 2
+    },
+    {
+      "type": "gatheringHut",
+      "age": 3,
+      "wood": 0,
+      "planks": 2
+    },
+    {
+      "type": "huntingCamp",
+      "age": 1,
+      "wood": 2,
+      "planks": 0
+    },
+    {
+      "type": "huntingCamp",
+      "age": 2,
+      "wood": 2,
+      "planks": 0
+    },
+    {
+      "type": "huntingCamp",
+      "age": 3,
+      "wood": 2,
+      "planks": 0
+    },
+    {
+      "type": "well",
+      "age": 1,
+      "wood": 5,
+      "planks": 0
+    },
+    {
+      "type": "well",
+      "age": 2,
+      "wood": 0,
+      "planks": 5
+    },
+    {
+      "type": "well",
+      "age": 3,
+      "wood": 0,
+      "planks": 5
+    },
+    {
+      "type": "workshop",
+      "age": 1,
+      "wood": 6,
+      "planks": 0
+    },
+    {
+      "type": "workshop",
+      "age": 2,
+      "wood": 6,
+      "planks": 0
+    },
+    {
+      "type": "workshop",
+      "age": 3,
+      "wood": 6,
+      "planks": 0
+    },
+    {
+      "type": "lumberCamp",
+      "age": 1,
+      "wood": 0,
+      "planks": 0
+    },
+    {
+      "type": "lumberCamp",
+      "age": 2,
+      "wood": 0,
+      "planks": 0
+    },
+    {
+      "type": "lumberCamp",
+      "age": 3,
+      "wood": 0,
+      "planks": 0
+    },
+    {
+      "type": "quarry",
+      "age": 1,
+      "wood": 8,
+      "planks": 0
+    },
+    {
+      "type": "quarry",
+      "age": 2,
+      "wood": 8,
+      "planks": 0
+    },
+    {
+      "type": "quarry",
+      "age": 3,
+      "wood": 8,
+      "planks": 0
+    },
+    {
+      "type": "colonyCenter",
+      "age": 1,
+      "wood": 0,
+      "planks": 0
+    },
+    {
+      "type": "colonyCenter",
+      "age": 2,
+      "wood": 0,
+      "planks": 0
+    },
+    {
+      "type": "colonyCenter",
+      "age": 3,
+      "wood": 0,
+      "planks": 0
+    },
+    {
+      "type": "park",
+      "age": 1,
+      "wood": 4,
+      "planks": 0
+    },
+    {
+      "type": "park",
+      "age": 2,
+      "wood": 0,
+      "planks": 4
+    },
+    {
+      "type": "park",
+      "age": 3,
+      "wood": 0,
+      "planks": 4
+    },
+    {
+      "type": "depot",
+      "age": 1,
+      "wood": 5,
+      "planks": 0
+    },
+    {
+      "type": "depot",
+      "age": 2,
+      "wood": 5,
+      "planks": 0
+    },
+    {
+      "type": "depot",
+      "age": 3,
+      "wood": 5,
+      "planks": 0
+    },
+    {
+      "type": "largeDepot",
+      "age": 1,
+      "wood": 0,
+      "planks": 4
+    },
+    {
+      "type": "largeDepot",
+      "age": 2,
+      "wood": 0,
+      "planks": 4
+    },
+    {
+      "type": "largeDepot",
+      "age": 3,
+      "wood": 0,
+      "planks": 4
+    },
+    {
+      "type": "warehouse",
+      "age": 1,
+      "wood": 0,
+      "planks": 2
+    },
+    {
+      "type": "warehouse",
+      "age": 2,
+      "wood": 0,
+      "planks": 2
+    },
+    {
+      "type": "warehouse",
+      "age": 3,
+      "wood": 0,
+      "planks": 2
+    }
+  ],
+  "stone_costs": [
+    {
+      "type": "residence",
+      "age": 1,
+      "stone": 0
+    },
+    {
+      "type": "residence",
+      "age": 2,
+      "stone": 0
+    },
+    {
+      "type": "residence",
+      "age": 3,
+      "stone": 0
+    },
+    {
+      "type": "farm",
+      "age": 1,
+      "stone": 0
+    },
+    {
+      "type": "farm",
+      "age": 2,
+      "stone": 0
+    },
+    {
+      "type": "farm",
+      "age": 3,
+      "stone": 0
+    },
+    {
+      "type": "gatheringHut",
+      "age": 1,
+      "stone": 0
+    },
+    {
+      "type": "gatheringHut",
+      "age": 2,
+      "stone": 0
+    },
+    {
+      "type": "gatheringHut",
+      "age": 3,
+      "stone": 0
+    },
+    {
+      "type": "huntingCamp",
+      "age": 1,
+      "stone": 1
+    },
+    {
+      "type": "huntingCamp",
+      "age": 2,
+      "stone": 1
+    },
+    {
+      "type": "huntingCamp",
+      "age": 3,
+      "stone": 1
+    },
+    {
+      "type": "well",
+      "age": 1,
+      "stone": 0
+    },
+    {
+      "type": "well",
+      "age": 2,
+      "stone": 1
+    },
+    {
+      "type": "well",
+      "age": 3,
+      "stone": 1
+    },
+    {
+      "type": "workshop",
+      "age": 1,
+      "stone": 2
+    },
+    {
+      "type": "workshop",
+      "age": 2,
+      "stone": 2
+    },
+    {
+      "type": "workshop",
+      "age": 3,
+      "stone": 2
+    },
+    {
+      "type": "lumberCamp",
+      "age": 1,
+      "stone": 2
+    },
+    {
+      "type": "lumberCamp",
+      "age": 2,
+      "stone": 2
+    },
+    {
+      "type": "lumberCamp",
+      "age": 3,
+      "stone": 2
+    },
+    {
+      "type": "quarry",
+      "age": 1,
+      "stone": 0
+    },
+    {
+      "type": "quarry",
+      "age": 2,
+      "stone": 0
+    },
+    {
+      "type": "quarry",
+      "age": 3,
+      "stone": 0
+    },
+    {
+      "type": "colonyCenter",
+      "age": 1,
+      "stone": 0
+    },
+    {
+      "type": "colonyCenter",
+      "age": 2,
+      "stone": 0
+    },
+    {
+      "type": "colonyCenter",
+      "age": 3,
+      "stone": 0
+    },
+    {
+      "type": "park",
+      "age": 1,
+      "stone": 0
+    },
+    {
+      "type": "park",
+      "age": 2,
+      "stone": 0
+    },
+    {
+      "type": "park",
+      "age": 3,
+      "stone": 0
+    },
+    {
+      "type": "depot",
+      "age": 1,
+      "stone": 0
+    },
+    {
+      "type": "depot",
+      "age": 2,
+      "stone": 0
+    },
+    {
+      "type": "depot",
+      "age": 3,
+      "stone": 0
+    },
+    {
+      "type": "largeDepot",
+      "age": 1,
+      "stone": 8
+    },
+    {
+      "type": "largeDepot",
+      "age": 2,
+      "stone": 8
+    },
+    {
+      "type": "largeDepot",
+      "age": 3,
+      "stone": 8
+    },
+    {
+      "type": "warehouse",
+      "age": 1,
+      "stone": 8
+    },
+    {
+      "type": "warehouse",
+      "age": 2,
+      "stone": 8
+    },
+    {
+      "type": "warehouse",
+      "age": 3,
+      "stone": 8
+    }
+  ],
+  "requiring_tech": {
+    "cropRotation": [],
+    "wellShafts": [],
+    "masonry": [
+      "largeDepot",
+      "warehouse"
+    ],
+    "tradeRoutes": [],
+    "irrigation": [],
+    "deepMining": [],
+    "wheelbarrow": [],
+    "cobbledRoads": [],
+    "winterWheat": []
+  },
+  "techs": {
+    "cropRotation": {
+      "id": "cropRotation",
+      "display_name": "Rotation des cultures",
+      "cost": 0,
+      "wood_cost": 10,
+      "age": 2,
+      "research_ticks": 2,
+      "effect": "farmFood",
+      "requires": "",
+      "shipped": true
+    },
+    "wellShafts": {
+      "id": "wellShafts",
+      "display_name": "Puits à galerie",
+      "cost": 0,
+      "wood_cost": 10,
+      "age": 1,
+      "research_ticks": 2,
+      "effect": "wellWater",
+      "shipped": false,
+      "requires": ""
+    },
+    "masonry": {
+      "id": "masonry",
+      "display_name": "Maçonnerie",
+      "cost": 0,
+      "wood_cost": 10,
+      "age": 1,
+      "research_ticks": 2,
+      "effect": "quarryStone",
+      "requires": "",
+      "shipped": true
+    },
+    "tradeRoutes": {
+      "id": "tradeRoutes",
+      "display_name": "Routes commerciales",
+      "cost": 150,
+      "wood_cost": 0,
+      "age": 2,
+      "research_ticks": 2,
+      "effect": "workshopCommerce",
+      "requires": "",
+      "shipped": true
+    },
+    "irrigation": {
+      "id": "irrigation",
+      "display_name": "Irrigation",
+      "cost": 150,
+      "wood_cost": 0,
+      "age": 2,
+      "requires": "cropRotation",
+      "research_ticks": 2,
+      "effect": "farmFood",
+      "shipped": true
+    },
+    "deepMining": {
+      "id": "deepMining",
+      "display_name": "Mines profondes",
+      "cost": 150,
+      "wood_cost": 0,
+      "age": 2,
+      "requires": "masonry",
+      "research_ticks": 2,
+      "effect": "quarryStone",
+      "shipped": true
+    },
+    "wheelbarrow": {
+      "id": "wheelbarrow",
+      "display_name": "Brouette",
+      "cost": 150,
+      "wood_cost": 0,
+      "age": 2,
+      "research_ticks": 2,
+      "effect": "logisticsRadius",
+      "requires": "",
+      "shipped": true
+    },
+    "cobbledRoads": {
+      "id": "cobbledRoads",
+      "display_name": "Routes pavées",
+      "cost": 800,
+      "wood_cost": 0,
+      "age": 3,
+      "requires": "wheelbarrow",
+      "research_ticks": 3,
+      "effect": "logisticsRadius",
+      "shipped": true
+    },
+    "winterWheat": {
+      "id": "winterWheat",
+      "display_name": "Blé d'hiver",
+      "cost": 1200,
+      "wood_cost": 0,
+      "age": 3,
+      "requires": "irrigation",
+      "research_ticks": 3,
+      "effect": "farmFood",
+      "shipped": true
+    }
+  },
+  "progression": {
+    "starting_age": 1,
+    "max_age": 3,
+    "age_names": {
+      "1": "Âge de la Fondation",
+      "2": "Âge de l'Expansion",
+      "3": "Âge de la Prospérité"
+    },
+    "age_milestones": {
+      "1": [
+        {
+          "id": "pop28",
+          "label": "24 habitants",
+          "dimension": "population",
+          "threshold": 24,
+          "building_type": "",
+          "resource": "",
+          "ticks": 0
+        },
+        {
+          "id": "granier200",
+          "label": "Nourriture 200",
+          "dimension": "stock",
+          "threshold": 200,
+          "resource": "food",
+          "building_type": "",
+          "ticks": 0
+        },
+        {
+          "id": "satCorrect",
+          "label": "Satisfaction 70 % tenue 30 ticks",
+          "dimension": "satisfaction",
+          "threshold": 70,
+          "ticks": 30,
+          "building_type": "",
+          "resource": ""
+        },
+        {
+          "id": "tech1",
+          "label": "1 technologie",
+          "dimension": "techs",
+          "threshold": 1,
+          "building_type": "",
+          "resource": "",
+          "ticks": 0
+        }
+      ],
+      "2": [
+        {
+          "id": "pop50",
+          "label": "50 habitants",
+          "dimension": "population",
+          "threshold": 50,
+          "building_type": "",
+          "resource": "",
+          "ticks": 0
+        },
+        {
+          "id": "satProspere",
+          "label": "Satisfaction 85 % tenue 60 ticks",
+          "dimension": "satisfaction",
+          "threshold": 85,
+          "ticks": 60,
+          "building_type": "",
+          "resource": ""
+        },
+        {
+          "id": "tech2",
+          "label": "2 technologies",
+          "dimension": "techs",
+          "threshold": 2,
+          "building_type": "",
+          "resource": "",
+          "ticks": 0
+        }
+      ],
+      "3": [
+        {
+          "id": "pop20",
+          "label": "Population 20",
+          "dimension": "population",
+          "threshold": 20,
+          "building_type": "",
+          "resource": "",
+          "ticks": 0
+        },
+        {
+          "id": "food75",
+          "label": "Nourriture 75",
+          "dimension": "stock",
+          "threshold": 75,
+          "resource": "food",
+          "building_type": "",
+          "ticks": 0
+        },
+        {
+          "id": "bld30",
+          "label": "30 bâtiments opérationnels",
+          "dimension": "buildings",
+          "threshold": 30,
+          "building_type": "",
+          "resource": "",
+          "ticks": 0
+        },
+        {
+          "id": "housing20",
+          "label": "20 couchages",
+          "dimension": "housing",
+          "threshold": 20,
+          "building_type": "",
+          "resource": "",
+          "ticks": 0
+        }
+      ]
+    }
+  },
+  "residence": {
+    "levels": [
+      {
+        "level": 1,
+        "housing": 4
+      },
+      {
+        "level": 2,
+        "housing": 5
+      },
+      {
+        "level": 3,
+        "housing": 6
+      }
+    ],
+    "starting_level": 1,
+    "max_level": 3,
+    "definitions": [
+      {
+        "level": -1,
+        "definition": null
+      },
+      {
+        "level": 0,
+        "definition": null
+      },
+      {
+        "level": 1,
+        "definition": {
+          "level": 1,
+          "housing": 4
+        }
+      },
+      {
+        "level": 2,
+        "definition": {
+          "level": 2,
+          "housing": 5
+        }
+      },
+      {
+        "level": 3,
+        "definition": {
+          "level": 3,
+          "housing": 6
+        }
+      },
+      {
+        "level": 4,
+        "definition": null
+      }
+    ]
+  },
+  "research": {
+    "floor": 0.5,
+    "satisfaction_divisor": 200
+  },
+  "conservation": {
+    "food_spoilage_rate_per_tick": 0.002,
+    "lean_season_spoilage_surcharge": 0.002
+  },
+  "heating": {
+    "house_chest_wood_by_age": [
+      32,
+      40,
+      48
+    ],
+    "wood_per_carrier_per_tick": 4,
+    "houses_per_carrier": 4,
+    "population_per_carrier": 6,
+    "heating_satisfaction_bonus": 10
+  },
+  "roads": {
+    "money_cost_per_cell": 5,
+    "costs": [
+      {
+        "age": 1,
+        "cost": 0
+      },
+      {
+        "age": 2,
+        "cost": 0
+      },
+      {
+        "age": 3,
+        "cost": 5
+      },
+      {
+        "age": 4,
+        "cost": 5
+      }
+    ]
+  },
+  "water_labels": {
+    "normal": "normal",
+    "tension": "tension",
+    "crisis": "crise",
+    "grave": "grave",
+    "critical": "critique"
+  },
+  "seasons": {
+    "length_ticks": 30,
+    "seasons": [
+      {
+        "id": "spring",
+        "label": "Printemps",
+        "ticks": 30,
+        "lean": false,
+        "heating_wood_per_bed_per_tick": 0
+      },
+      {
+        "id": "summer",
+        "label": "Été",
+        "ticks": 30,
+        "lean": false,
+        "heating_wood_per_bed_per_tick": 0
+      },
+      {
+        "id": "autumn",
+        "label": "Automne",
+        "ticks": 30,
+        "lean": false,
+        "heating_wood_per_bed_per_tick": 0
+      },
+      {
+        "id": "winter",
+        "label": "Hiver",
+        "ticks": 30,
+        "lean": true,
+        "heating_wood_per_bed_per_tick": 0.25
+      }
+    ],
+    "lean_idle_farm_share": 0.5,
+    "lean_affordable_stock_share": 0.6
+  },
+  "gathering": {
+    "food_ground_amount_per_cell": 1000,
+    "d2_food_grounds": 5,
+    "game_ground_amount_per_cell": 800,
+    "game_reproduction_min_share": 0.25,
+    "food_per_hunting_camp_per_tick": 12,
+    "game_herd_range": 2,
+    "game_herd_move_every": 10,
+    "game_herd_move_chance": 0.5,
+    "food_ground_regrowth_ticks": 2,
+    "food_ground_winter_regrowth_ticks": 4
+  },
+  "openings": {
+    "d2_opening": {
+      "population": 10,
+      "residences": 10,
+      "wells": 5,
+      "parks": 1,
+      "food": 60,
+      "water": 40,
+      "wood": 12,
+      "planks": 0
+    },
+    "start_kit": {
+      "population": 5,
+      "food": 0,
+      "water": 0,
+      "wood": 30,
+      "planks": 0
+    }
+  },
+  "world": {
+    "seed": "nova-default",
+    "width": 24,
+    "height": 24,
+    "wood_deposits": [
+      {
+        "x": 4,
+        "y": 4,
+        "amount": 400
+      },
+      {
+        "x": 18,
+        "y": 6,
+        "amount": 400
+      },
+      {
+        "x": 12,
+        "y": 2,
+        "amount": 400
+      },
+      {
+        "x": 20,
+        "y": 20,
+        "amount": 400
+      },
+      {
+        "x": 2,
+        "y": 9,
+        "amount": 400
+      },
+      {
+        "x": 21,
+        "y": 4,
+        "amount": 400
+      },
+      {
+        "x": 9,
+        "y": 3,
+        "amount": 400
+      },
+      {
+        "x": 22,
+        "y": 12,
+        "amount": 400
+      }
+    ],
+    "stone_deposits": [
+      {
+        "x": 7,
+        "y": 18,
+        "amount": 300
+      },
+      {
+        "x": 17,
+        "y": 17,
+        "amount": 300
+      },
+      {
+        "x": 4,
+        "y": 15,
+        "amount": 300
+      },
+      {
+        "x": 20,
+        "y": 10,
+        "amount": 300
+      },
+      {
+        "x": 14,
+        "y": 20,
+        "amount": 300
+      },
+      {
+        "x": 1,
+        "y": 13,
+        "amount": 300
+      }
+    ],
+    "food_deposits": [
+      {
+        "x": 6,
+        "y": 6,
+        "amount": 2000
+      },
+      {
+        "x": 10,
+        "y": 6,
+        "amount": 2000
+      },
+      {
+        "x": 14,
+        "y": 8,
+        "amount": 2000
+      },
+      {
+        "x": 8,
+        "y": 10,
+        "amount": 2000
+      },
+      {
+        "x": 16,
+        "y": 10,
+        "amount": 2000
+      },
+      {
+        "x": 12,
+        "y": 12,
+        "amount": 2000
+      },
+      {
+        "x": 6,
+        "y": 12,
+        "amount": 2000
+      },
+      {
+        "x": 18,
+        "y": 14,
+        "amount": 2000
+      },
+      {
+        "x": 10,
+        "y": 16,
+        "amount": 2000
+      },
+      {
+        "x": 14,
+        "y": 16,
+        "amount": 2000
+      },
+      {
+        "x": 12,
+        "y": 18,
+        "amount": 2000
+      },
+      {
+        "x": 8,
+        "y": 20,
+        "amount": 2000
+      },
+      {
+        "x": 2,
+        "y": 20,
+        "amount": 2000
+      },
+      {
+        "x": 22,
+        "y": 8,
+        "amount": 2000
+      },
+      {
+        "x": 2,
+        "y": 2,
+        "amount": 2000
+      },
+      {
+        "x": 22,
+        "y": 22,
+        "amount": 2000
+      },
+      {
+        "x": 16,
+        "y": 4,
+        "amount": 800,
+        "kind": "game"
+      },
+      {
+        "x": 3,
+        "y": 6,
+        "amount": 800,
+        "kind": "game"
+      },
+      {
+        "x": 13,
+        "y": 6,
+        "amount": 800,
+        "kind": "game"
+      },
+      {
+        "x": 19,
+        "y": 15,
+        "amount": 800,
+        "kind": "game"
+      },
+      {
+        "x": 6,
+        "y": 17,
+        "amount": 800,
+        "kind": "game"
+      },
+      {
+        "x": 21,
+        "y": 17,
+        "amount": 800,
+        "kind": "game"
+      }
+    ]
+  }
+}

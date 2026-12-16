@@ -36,6 +36,6 @@ Après la clôture d'un pas ou du lot, on revient au temps 1 pour le pas suivant
 | But | Commande |
 |---|---|
 | Tests Godot | `godot --headless --path godot --script res://tests/run.gd` |
-| Générer l'oracle TS | `node tools/godot/gen-shared-oracle.mjs` (ou `pnpm run oracle:godot`) |
+| Générer les oracles TS | `pnpm run oracle:godot` (`tools/godot/gen-shared-oracle.mjs` et `gen-content-oracle.mjs`) |
 | Capture | `~/.agent-box/game-build.sh shots --project godot --name nova` |
 | Export Windows | `~/.agent-box/game-build.sh build --target win --project godot --name nova` |
