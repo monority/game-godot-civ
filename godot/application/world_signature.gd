@@ -11,9 +11,11 @@ static func of(state: GameState) -> String:
 		var building: Building = state.buildings[id]
 		parts.append("%s:%s:%s" % [str(id), building.type, building.status])
 		if building.status == "underConstruction":
-			parts.append(
-				"t:%d:%d" % [building.travel_ticks_left, building.construction_ticks_left]
-			)
+			parts.append("t:%d:%d:%d" % [
+				building.travel_ticks_left,
+				building.construction_ticks_left,
+				1 if building.priority else 0,
+			])
 	for key in state.food_deposits:
 		if (state.food_deposits[key] as Deposit).remaining > 0:
 			parts.append("f:%s" % str(key))

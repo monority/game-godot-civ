@@ -14,8 +14,7 @@ var state: GameState
 var rig: CameraRig
 var _rotating := false
 var _panning := false
-var _road_dragging := false
-var _road_path: Array[String] = []
+var _road := RoadDrawing.new()
 var _last_mouse := Vector2.ZERO
 var _has_mouse := false
 var clock := RunClock.new()
@@ -79,6 +78,8 @@ func _handle_key(event: InputEventKey) -> void:
 		_toggle_pause()
 	elif key == KEY_R:
 		toolbar.select_tool(Toolbar.ROAD)
+	elif key == KEY_P:
+		_toggle_priority()
 	elif key == KEY_C:
 		rig.reset()
 		rig.apply(camera)
@@ -138,50 +139,34 @@ func _handle_mouse_motion(event: InputEventMouseMotion) -> void:
 	elif _panning:
 		rig.pan_drag(event.relative.x, event.relative.y)
 		rig.apply(camera)
-	if _road_dragging:
+	if _road.dragging:
 		_add_road_cell(event.position)
 	_refresh_preview_at(event.position)
 
 
 func _start_road(cell: Vector2i) -> void:
-	var key := Cells.cell_key(cell.x, cell.y)
-	var single: Array[String] = [key]
-	var result := Placement.validate_roads(state, single)
+	var result := _road.begin(state, cell)
 	if not bool(result["ok"]):
 		toolbar.set_status(ActionCopy.refusal_line(str(result["reason"])))
 		return
-	_road_dragging = true
-	_road_path = single
 	preview.show_cell(cell, true)
 
 
 func _add_road_cell(screen_pos: Vector2) -> void:
 	var cell := _cell_at(screen_pos)
-	if cell == CellPicker.NO_CELL:
-		return
-	var key := Cells.cell_key(cell.x, cell.y)
-	if _road_path.has(key):
-		return
-	var candidate: Array[String] = []
-	candidate.assign(_road_path)
-	candidate.append(key)
-	if bool(Placement.validate_roads(state, candidate)["ok"]):
-		_road_path.append(key)
+	if cell != CellPicker.NO_CELL:
+		_road.add(cell)
 
 
 func _finish_road() -> void:
-	if not _road_dragging:
+	if not _road.dragging:
 		return
-	_road_dragging = false
-	var path := _road_path
-	_road_path = []
-	if path.is_empty():
-		return
-	var result := Commands.place_roads(state, path)
+	var count := _road.path.size()
+	var result := _road.finish()
 	if not bool(result["ok"]):
 		toolbar.set_status(ActionCopy.refusal_line(str(result["reason"])))
 		return
-	toolbar.set_status(ActionCopy.road_placed_line(path.size()))
+	toolbar.set_status(ActionCopy.road_placed_line(count))
 	_after_change()
 
 
@@ -244,8 +229,7 @@ func _select_building(building_id: String) -> void:
 
 
 func _on_tool_changed(tool: String) -> void:
-	_road_dragging = false
-	_road_path = []
+	_road.cancel()
 	_select_building("")
 	toolbar.set_status(ActionCopy.tool_line(tool))
 	if _has_mouse:
@@ -263,7 +247,7 @@ func _refresh_preview_at(screen_pos: Vector2) -> void:
 		return
 	var result := _hover_validation(tool, cell)
 	preview.show_cell(cell, bool(result["ok"]))
-	if _road_dragging:
+	if _road.dragging:
 		return
 	if bool(result["ok"]):
 		toolbar.set_status(ActionCopy.tool_line(tool))
@@ -273,18 +257,21 @@ func _refresh_preview_at(screen_pos: Vector2) -> void:
 
 func _hover_validation(tool: String, cell: Vector2i) -> Dictionary:
 	if tool == Toolbar.ROAD:
-		var key := Cells.cell_key(cell.x, cell.y)
-		var cells: Array[String] = []
-		if _road_dragging:
-			cells.assign(_road_path)
-			if not cells.has(key):
-				cells.append(key)
-			if cells.size() == _road_path.size():
-				return Placement.accepted()
-		else:
-			cells.append(key)
-		return Placement.validate_roads(state, cells)
+		return _road.validate(cell)
 	return Placement.validate_placement(state, tool, cell.x, cell.y)
+
+
+## Bascule la priorite du chantier selectionne (touche P) et met a jour la
+## file, le decor et le panneau.
+func _toggle_priority() -> void:
+	if _selected_building == "":
+		return
+	var result := Commands.toggle_priority(state, _selected_building)
+	if not bool(result["ok"]):
+		toolbar.set_status(ActionCopy.refusal_line(str(result["reason"])))
+		return
+	toolbar.set_status(ActionCopy.priority_line(_selected_building, state))
+	_after_change()
 
 
 func _cell_at(screen_pos: Vector2) -> Vector2i:

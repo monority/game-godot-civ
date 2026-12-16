@@ -27,39 +27,96 @@ func test_info_copy_colony_lines() -> void:
 	equal(InfoCopy.season_line(95), "Saison : Hiver (25 ticks restants)", "hiver au tick 95")
 
 
-func test_info_copy_building_lines() -> void:
+func test_info_copy_site_lines() -> void:
+	var state := GameState.new()
 	var well := Building.create_building("w", "well", 0, 0)
-	well.status = "operational"
-	equal(InfoCopy.building_title(well), "Puits — opérationnel", "titre puits operationnel")
+	state.buildings["w"] = well
 	well.construction_ticks_left = 3
 	well.status = "underConstruction"
 	equal(InfoCopy.building_title(well), "Puits — en chantier", "titre puits en chantier")
 	equal(
-		InfoCopy.activity_line(well, Activity.UNDER_CONSTRUCTION),
+		InfoCopy.activity_line(state, well, Activity.UNDER_CONSTRUCTION),
+		"En attente d'un manœuvre (rang 1 sur 1)",
+		"sans main libre : en attente",
+	)
+	state.population = 2
+	equal(
+		InfoCopy.activity_line(state, well, Activity.UNDER_CONSTRUCTION),
 		"En construction (3 ticks restants)",
 		"chantier avec ticks restants",
 	)
+	well.travel_ticks_left = 2
+	equal(
+		InfoCopy.activity_line(state, well, Activity.UNDER_CONSTRUCTION),
+		"Matériaux en route (2 ticks restants)",
+		"materiaux en route",
+	)
+	well.travel_ticks_left = 0
+	well.priority = true
+	equal(
+		InfoCopy.activity_line(state, well, Activity.UNDER_CONSTRUCTION),
+		"Prioritaire · En construction (3 ticks restants)",
+		"chantier prioritaire",
+	)
+	well.priority = false
+	state.population = 1
+	var extra := Building.create_building("w2", "well", 1, 0)
+	state.buildings["w2"] = extra
+	equal(
+		InfoCopy.activity_line(state, extra, Activity.UNDER_CONSTRUCTION),
+		"En attente d'un manœuvre (rang 2 sur 2)",
+		"second chantier en attente",
+	)
+	state.buildings.erase("w2")
+	well.priority = false
 	well.status = "operational"
+	well.travel_ticks_left = 0
+	state.population = 2
+
+
+func test_info_copy_operational_lines() -> void:
+	var state := GameState.new()
+	var well := Building.create_building("w", "well", 0, 0)
+	state.buildings["w"] = well
+	well.status = "operational"
+	equal(InfoCopy.building_title(well), "Puits — opérationnel", "titre puits operationnel")
 	well.active = false
 	equal(InfoCopy.building_title(well), "Puits — arrêté", "titre puits arrete")
-	equal(InfoCopy.activity_line(well, Activity.INACTIVE), "Bâtiment au repos", "batiment au repos")
-	well.status = "operational"
-	equal(InfoCopy.activity_line(well, Activity.NO_WORKERS), "Aucun travailleur disponible", "sans ouvrier")
 	equal(
-		InfoCopy.activity_line(well, Activity.INSUFFICIENT_INPUT),
+		InfoCopy.activity_line(state, well, Activity.INACTIVE),
+		"Bâtiment au repos",
+		"batiment au repos",
+	)
+	well.status = "operational"
+	equal(
+		InfoCopy.activity_line(state, well, Activity.NO_WORKERS),
+		"Aucun travailleur disponible",
+		"sans ouvrier",
+	)
+	equal(
+		InfoCopy.activity_line(state, well, Activity.INSUFFICIENT_INPUT),
 		"Matière première insuffisante",
 		"matiere insuffisante",
 	)
 	equal(
-		InfoCopy.activity_line(well, Activity.DISCONNECTED),
+		InfoCopy.activity_line(state, well, Activity.DISCONNECTED),
 		"Connexion logistique manquante",
 		"hors reseau",
 	)
-	equal(InfoCopy.activity_line(well, Activity.NO_TOOLS), "Outils épuisés", "outils epuises")
-	equal(InfoCopy.activity_line(well, Activity.OPERATIONAL), "Opérationnel", "operationnel")
-	var house := Building.create_building("h", "residence", 0, 0)
 	equal(
-		InfoCopy.activity_line(house, Activity.NO_WORKERS),
+		InfoCopy.activity_line(state, well, Activity.NO_TOOLS),
+		"Outils épuisés",
+		"outils epuises",
+	)
+	equal(
+		InfoCopy.activity_line(state, well, Activity.OPERATIONAL),
+		"Opérationnel",
+		"operationnel",
+	)
+	var house := Building.create_building("h", "residence", 0, 0)
+	state.buildings["h"] = house
+	equal(
+		InfoCopy.activity_line(state, house, Activity.NO_WORKERS),
 		"Aucun poste de travail.",
 		"maison sans poste de travail",
 	)
@@ -134,3 +191,6 @@ func test_inspector_finds_building_and_signature_tracks_changes() -> void:
 	var running := WorldSignature.of(state)
 	build_site.construction_ticks_left = 2
 	check(WorldSignature.of(state) != running, "la signature change quand le chantier avance")
+	var waiting := WorldSignature.of(state)
+	build_site.priority = true
+	check(WorldSignature.of(state) != waiting, "la signature change quand la priorite change")

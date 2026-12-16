@@ -18,9 +18,11 @@ const REFUSALS: Dictionary = {
 	"insufficientPlanks": "planches insuffisantes",
 	"insufficientStone": "pierre insuffisante",
 	"emptyPath": "aucune case de route",
+	"unknownBuilding": "batiment inconnu",
+	"notUnderConstruction": "seul un chantier peut etre prioritaire",
 }
 
-const NO_TOOL_HINT := "Choisis un batiment (1-7) ou une route (R)."
+const NO_TOOL_HINT := "Choisis un batiment (1-7), une route (R) ou priorise un chantier (P)."
 const ROAD_HINT := "Route : glisse sur les cases, relache pour poser."
 
 
@@ -36,6 +38,19 @@ static func placed_line(type: String) -> String:
 static func road_placed_line(count: int) -> String:
 	var suffix := "case" if count == 1 else "cases"
 	return "Route posee : %d %s." % [count, suffix]
+
+
+## Confirmation de la bascule de priorite d'un chantier (touche P).
+static func priority_line(building_id: String, state: GameState) -> String:
+	var building: Building = state.buildings.get(building_id)
+	if building == null:
+		return ""
+	var definition: Dictionary = BuildingContent.DEFINITIONS.get(building.type, {})
+	var name := str(definition.get("display_name", building.type))
+	if not building.priority:
+		return "Priorite retiree : %s." % name
+	var rank := ConstructionQueue.rank_of(state, building_id)
+	return "Priorite mise : %s (rang %d dans la file)." % [name, rank]
 
 
 ## Prix d'un batiment a l'age de depart, en bois et en pierre.

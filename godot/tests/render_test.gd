@@ -149,6 +149,30 @@ func test_age_one_buildings_roads_and_refresh() -> void:
 	view.free()
 
 
+func test_priority_site_shows_flag() -> void:
+	var state := GameState.new()
+	state.world = World.create({"seed": "flag-view", "width": 8, "height": 8, "blocked_cells": []})
+	state.resources.wood = 50
+	Commands.place_building(state, "colonyCenter", 2, 2)
+	var placed := Commands.place_building(state, "residence", 2, 3)
+	check(bool(placed["ok"]), "maison posee")
+	if not bool(placed["ok"]):
+		return
+	var view := BuildingView.new()
+	view.build(state)
+	check(view.get_node_or_null("SitePriorityFlags") == null, "aucun drapeau sans priorite")
+	var site: Building = state.buildings["building-1"]
+	site.priority = true
+	view.build(state)
+	var flags := view.get_node_or_null("SitePriorityFlags") as MultiMeshInstance3D
+	check(flags != null and flags.multimesh.instance_count == 1, "un drapeau prioritaire")
+	check(view.get_node_or_null("SitePriorityPoles") is MultiMeshInstance3D, "mat du drapeau")
+	site.priority = false
+	view.build(state)
+	check(view.get_node_or_null("SitePriorityFlags") == null, "drapeau retire")
+	view.free()
+
+
 func test_construction_site_shows_progress_and_completes() -> void:
 	var state := GameState.new()
 	state.world = World.create({"seed": "site-view", "width": 8, "height": 8, "blocked_cells": []})

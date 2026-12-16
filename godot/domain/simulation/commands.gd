@@ -47,6 +47,19 @@ static func place_roads(state: GameState, cells: Array[String]) -> Dictionary:
 	return Placement.accepted()
 
 
+## Bascule la priorite d'un chantier : il passe en tete de la file, ou
+## revient a l'ordre des identifiants. Refus si le batiment n'existe pas ou
+## n'est pas un chantier ; un refus ne modifie rien.
+static func toggle_priority(state: GameState, building_id: String) -> Dictionary:
+	if not state.buildings.has(building_id):
+		return Placement.refused("unknownBuilding")
+	var building: Building = state.buildings[building_id]
+	if building.status != "underConstruction":
+		return Placement.refused("notUnderConstruction")
+	building.priority = not building.priority
+	return {"ok": true, "reason": "", "priority": building.priority}
+
+
 static func _unique_sorted(cells: Array[String]) -> Array[String]:
 	var seen := {}
 	var unique: Array[String] = []

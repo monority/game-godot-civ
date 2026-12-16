@@ -8,14 +8,9 @@ extends RefCounted
 const MANOEUVRE_POOL_MAX := 4
 
 
-## Chantiers en cours, dans l'ordre des identifiants.
+## Chantiers en cours, dans l'ordre de la file (`ConstructionQueue`).
 static func construction_sites(state: GameState) -> Array[Building]:
-	var sites: Array[Building] = []
-	for building: Building in state.buildings.values():
-		if building.status == "underConstruction":
-			sites.append(building)
-	sites.sort_custom(func(a: Building, b: Building) -> bool: return a.id < b.id)
-	return sites
+	return ConstructionQueue.ordered(state)
 
 
 ## Mains libres : population - postes dotes - porteurs.

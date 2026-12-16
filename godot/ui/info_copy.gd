@@ -74,20 +74,32 @@ static func building_title(building: Building) -> String:
 
 
 ## Ligne de production d'un batiment a partir de la raison de la loi `Activity`.
-## Un batiment sans poste de travail (maison, depot, Centre) ne dit pas
-## « aucun travailleur » : il n'a simplement pas de poste.
-static func activity_line(building: Building, reason: String) -> String:
+## Un chantier dit sa place dans la file (`ConstructionQueue`) et le temps qui
+## reste ; un batiment sans poste de travail (maison, depot, Centre) ne dit
+## pas « aucun travailleur » : il n'a simplement pas de poste.
+static func activity_line(state: GameState, building: Building, reason: String) -> String:
+	if reason == Activity.UNDER_CONSTRUCTION:
+		return _site_line(state, building)
 	var definition: Dictionary = BuildingContent.DEFINITIONS.get(building.type, {})
 	var capacity := int(definition.get("job_capacity", 0))
-	if (
-		capacity <= 0
-		and reason != Activity.UNDER_CONSTRUCTION
-		and reason != Activity.INACTIVE
-	):
+	if capacity <= 0 and reason != Activity.INACTIVE:
 		return "Aucun poste de travail."
-	var label := str(ACTIVITY_LABELS.get(reason, reason))
-	if reason == Activity.UNDER_CONSTRUCTION and building.construction_ticks_left > 0:
-		var left := building.construction_ticks_left
-		var rest := "1 tick restant" if left == 1 else "%d ticks restants" % left
-		return "%s (%s)" % [label, rest]
-	return label
+	return str(ACTIVITY_LABELS.get(reason, reason))
+
+
+## Ligne d'un chantier : prioritaire, en attente d'un manoeuvre (avec son rang
+## dans la file), materiaux en route ou construction avec ses ticks restants.
+static func _site_line(state: GameState, building: Building) -> String:
+	var prefix := "Prioritaire · " if building.priority else ""
+	var rank := ConstructionQueue.rank_of(state, building.id)
+	if rank > 0 and rank > Manoeuvres.manoeuvre_count(state):
+		var total := ConstructionQueue.size(state)
+		return "%sEn attente d'un manœuvre (rang %d sur %d)" % [prefix, rank, total]
+	if building.travel_ticks_left > 0:
+		return prefix + "Matériaux en route (%s)" % _ticks_rest(building.travel_ticks_left)
+	var label := str(ACTIVITY_LABELS.get(Activity.UNDER_CONSTRUCTION, Activity.UNDER_CONSTRUCTION))
+	return prefix + "%s (%s)" % [label, _ticks_rest(maxi(0, building.construction_ticks_left))]
+
+
+static func _ticks_rest(count: int) -> String:
+	return "1 tick restant" if count == 1 else "%d ticks restants" % count

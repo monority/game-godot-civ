@@ -36,3 +36,45 @@ func test_main_selection_marks_and_clears_building_in_scene() -> void:
 	scene._select_building("")
 	check(not selection.is_shown(), "repere efface apres deselection")
 	scene.free()
+
+
+func test_p_key_toggles_priority_of_selected_site() -> void:
+	var packed: PackedScene = load("res://main.tscn")
+	check(packed != null, "main.tscn illisible")
+	if packed == null:
+		return
+	var scene := packed.instantiate()
+	scene._ready()
+	scene.state.resources.wood = 50
+	var result := Commands.place_building(scene.state, "residence", 10, 10)
+	check(bool(result["ok"]), "maison posee")
+	if not bool(result["ok"]):
+		scene.free()
+		return
+	scene._select_building("building-1")
+	scene._handle_key(_key(KEY_P))
+	var site: Building = scene.state.buildings["building-1"]
+	check(site.priority, "priorite posee par P")
+	check(
+		scene.toolbar.info_panel.building_line.text.begins_with("Prioritaire"),
+		"panneau mis a jour apres P",
+	)
+	equal(
+		scene.toolbar.status_label.text,
+		"Priorite mise : Maison (rang 1 dans la file).",
+		"confirmation affichee",
+	)
+	scene._handle_key(_key(KEY_P))
+	check(not site.priority, "seconde pression retire la priorite")
+	check(
+		not scene.toolbar.info_panel.building_line.text.begins_with("Prioritaire"),
+		"panneau sans priorite apres seconde pression",
+	)
+	scene.free()
+
+
+func _key(code: Key) -> InputEventKey:
+	var event := InputEventKey.new()
+	event.physical_keycode = code
+	event.pressed = true
+	return event

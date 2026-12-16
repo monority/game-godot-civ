@@ -16,6 +16,10 @@ const POST_SIZE := Vector3(0.05, 1.0, 0.05)
 const BAR_SIZE := Vector3(0.9, 0.045, 0.045)
 const FOUNDATION_SIZE := Vector3(0.86, 0.05, 0.86)
 const PILE_SIZE := Vector3(0.3, 0.08, 0.18)
+## Drapeau des chantiers prioritaires (meme ambre que la selection).
+const PRIORITY_COLOR := Color(0.96, 0.78, 0.24)
+const POLE_SIZE := Vector3(0.04, 0.52, 0.04)
+const FLAG_SIZE := Vector3(0.22, 0.14, 0.03)
 
 ## Forme de chaque type de l'age 1. `wall` : shape ("box" ou "cylinder"),
 ## width ou radius, height, color. `roof` (optionnel) : shape ("prism" ou
@@ -94,6 +98,7 @@ func _register(building: Building, groups: Dictionary, sites: Array[Dictionary])
 			"spec": spec,
 			"base": base,
 			"work": SiteProgress.work_fraction(building),
+			"priority": building.priority,
 		})
 		return
 	var key := _prefix(building.type) + "Work"
@@ -129,14 +134,19 @@ func _build_sites(sites: Array[Dictionary]) -> void:
 	var piles: Array[Transform3D] = []
 	var posts: Array[Transform3D] = []
 	var bars: Array[Transform3D] = []
+	var poles: Array[Transform3D] = []
+	var flags: Array[Transform3D] = []
 	var walls := {}
 	for site in sites:
 		var base: Vector3 = site["base"]
 		var spec: Dictionary = site["spec"]
+		var height := float(spec["wall"]["height"])
 		foundations.append(Transform3D(Basis.IDENTITY, Vector3(base.x, 0.03, base.z)))
 		_add_pile(base, piles)
-		_add_scaffold(base, float(spec["wall"]["height"]), posts, bars)
+		_add_scaffold(base, height, posts, bars)
 		_add_site_wall(site, walls)
+		if bool(site["priority"]):
+			_add_flag(base, height, poles, flags)
 	Primitive.add_group(
 		self, "SiteFoundations", Primitive.box(FOUNDATION_SIZE), FOUNDATION_COLOR, foundations,
 	)
@@ -148,6 +158,12 @@ func _build_sites(sites: Array[Dictionary]) -> void:
 	)
 	Primitive.add_group(
 		self, "SiteMaterials", Primitive.box(PILE_SIZE), MATERIAL_COLOR, piles,
+	)
+	Primitive.add_group(
+		self, "SitePriorityPoles", Primitive.box(POLE_SIZE), PRIORITY_COLOR, poles,
+	)
+	Primitive.add_group(
+		self, "SitePriorityFlags", Primitive.box(FLAG_SIZE), PRIORITY_COLOR, flags,
 	)
 	for type_name in walls:
 		var group: Dictionary = walls[type_name]
@@ -188,6 +204,18 @@ static func _add_scaffold(
 	for side in [-0.42, 0.42]:
 		bars.append(Transform3D(along_x, Vector3(base.x, top, base.z + side)))
 		bars.append(Transform3D(along_z, Vector3(base.x + side, top, base.z)))
+
+
+## Drapeau au-dessus de l'echafaudage d'un chantier prioritaire.
+static func _add_flag(
+	base: Vector3,
+	height: float,
+	poles: Array[Transform3D],
+	flags: Array[Transform3D],
+) -> void:
+	var bottom := height + 0.34
+	poles.append(Transform3D(Basis.IDENTITY, Vector3(base.x - 0.3, bottom + 0.26, base.z)))
+	flags.append(Transform3D(Basis.IDENTITY, Vector3(base.x - 0.17, bottom + 0.45, base.z)))
 
 
 ## Transform d'un mur de chantier : hauteur `wall_height` fois `work`,

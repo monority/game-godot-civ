@@ -64,7 +64,7 @@ func set_building(state: GameState, building_id: String) -> void:
 	var building: Building = state.buildings[building_id]
 	building_title.text = InfoCopy.building_title(building)
 	var reason := Activity.building_activity(state, building)
-	building_line.text = InfoCopy.activity_line(building, reason)
+	building_line.text = InfoCopy.activity_line(state, building, reason)
 	building_line.add_theme_color_override("font_color", _line_color(building, reason))
 
 
