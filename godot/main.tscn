@@ -1,7 +1,9 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://main.gd" id="1"]
 [ext_resource type="Script" path="res://render/world_view.gd" id="2"]
+[ext_resource type="Script" path="res://render/preview_view.gd" id="3"]
+[ext_resource type="Script" path="res://ui/toolbar.gd" id="4"]
 
 [sub_resource type="Environment" id="Env_1"]
 background_mode = 1
@@ -26,3 +28,9 @@ shadow_enabled = true
 
 [node name="WorldView" type="Node3D" parent="."]
 script = ExtResource("2")
+
+[node name="PreviewView" type="Node3D" parent="."]
+script = ExtResource("3")
+
+[node name="Toolbar" type="CanvasLayer" parent="."]
+script = ExtResource("4")

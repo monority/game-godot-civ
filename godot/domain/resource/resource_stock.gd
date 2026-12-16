@@ -2,8 +2,7 @@ class_name ResourceStock
 extends RefCounted
 ## Stocks de la colonie — debut du portage de `src/domain/resource/resource.ts`.
 ## L'argent est une tresorerie comptee, sans plafond, jamais negative ; les
-## autres stocks seront portes avec leurs lots (les outils suivront).
-
+## debits sont plafonnes au stock et rendent le montant vraiment pris.
 
 var food := 0
 var water := 0
@@ -17,3 +16,39 @@ var planks := 0
 ## partiel ne cree jamais de dette.
 func add_money(amount: int) -> void:
 	money = maxi(0, money + amount)
+
+
+func deduct_food(amount: int) -> int:
+	var taken := mini(food, amount)
+	food -= taken
+	return taken
+
+
+func deduct_water(amount: int) -> int:
+	var taken := mini(water, amount)
+	water -= taken
+	return taken
+
+
+func deduct_money(amount: int) -> int:
+	var taken := mini(money, amount)
+	money -= taken
+	return taken
+
+
+func deduct_wood(amount: int) -> int:
+	var taken := mini(wood, amount)
+	wood -= taken
+	return taken
+
+
+func deduct_stone(amount: int) -> int:
+	var taken := mini(stone, amount)
+	stone -= taken
+	return taken
+
+
+func deduct_planks(amount: int) -> int:
+	var taken := mini(planks, amount)
+	planks -= taken
+	return taken

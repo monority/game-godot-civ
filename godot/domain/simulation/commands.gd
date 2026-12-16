@@ -1,0 +1,53 @@
+class_name Commands
+extends RefCounted
+## Commandes du joueur, age 1 — portage de `placeBuilding` et `placeRoads`
+## de `src/domain/simulation/commands.ts`. Une validation precede toujours la
+## mutation : un refus ne modifie rien. Le prix est celui de l'age courant.
+
+
+## Pose un batiment : valide, pose le Centre (gratuit, avec son depot) ou
+## debite le prix puis cree `building-N` (chantier, ou operationnel si le
+## catalogue ne donne aucun tick de chantier).
+static func place_building(state: GameState, type: String, x: int, y: int) -> Dictionary:
+	var validation := Placement.validate_placement(state, type, x, y)
+	if not validation["ok"]:
+		return validation
+	if type == "colonyCenter":
+		Opening.place_colony_center(state, x, y)
+		return Placement.accepted()
+	var definition: Dictionary = BuildingContent.DEFINITIONS[type]
+	var material := PriceContent.building_material_cost(type, state.age)
+	state.resources.deduct_money(int(definition["money_cost"]))
+	state.resources.deduct_water(int(definition["water_cost"]))
+	state.resources.deduct_wood(int(material["wood"]))
+	state.resources.deduct_planks(int(material["planks"]))
+	state.resources.deduct_stone(PriceContent.building_stone_cost(type, state.age))
+	var id := "building-%d" % state.building_counter
+	state.building_counter += 1
+	state.buildings[id] = Building.create_building(id, type, x, y)
+	return Placement.accepted()
+
+
+## Pose une route : valide, garde les cases uniques en ordre canonique, paie
+## le prix par case de l'age courant puis cree `road-N`.
+static func place_roads(state: GameState, cells: Array[String]) -> Dictionary:
+	var validation := Placement.validate_roads(state, cells)
+	if not validation["ok"]:
+		return validation
+	var unique := _unique_sorted(cells)
+	state.resources.deduct_money(unique.size() * RoadContent.money_cost_per_cell(state.age))
+	var id := "road-%d" % state.road_counter
+	state.road_counter += 1
+	state.roads[id] = Road.create(id, unique)
+	return Placement.accepted()
+
+
+static func _unique_sorted(cells: Array[String]) -> Array[String]:
+	var seen := {}
+	var unique: Array[String] = []
+	for key in cells:
+		if seen.has(key):
+			continue
+		seen[key] = true
+		unique.append(key)
+	return Cells.sorted_cell_keys(unique)

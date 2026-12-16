@@ -1,0 +1,72 @@
+extends "res://tests/test_case.gd"
+## Barre d'outils (outils de l'age 1, selection, stocks, statut) et textes
+## joueur des refus et des poses.
+
+
+func test_toolbar_lists_age_one_tools_and_selection() -> void:
+	same_check(
+		Toolbar.building_tools(),
+		["residence", "gatheringHut", "huntingCamp", "well", "lumberCamp", "quarry", "depot"],
+		"sept batiments de l'age 1 dans l'ordre du catalogue",
+	)
+	var toolbar := Toolbar.new()
+	toolbar.setup()
+	equal(toolbar.buttons.size(), 8, "sept batiments et la route")
+	for type in Toolbar.building_tools():
+		var button := toolbar.tool_button(type)
+		check(button != null, "bouton present : %s" % type)
+		if button != null:
+			var name: String = BuildingContent.DEFINITIONS[type]["display_name"]
+			check(button.text.contains(name), "libelle du bouton : %s" % type)
+	var changes: Array[String] = []
+	toolbar.tool_changed.connect(func(tool: String) -> void: changes.append(tool))
+	var residence := toolbar.tool_button("residence")
+	check(residence != null, "bouton maison")
+	if residence != null:
+		residence.pressed.emit()
+	equal(toolbar.active_tool, "residence", "maison choisie par le bouton")
+	equal(changes, ["residence"] as Array[String], "signal emis une fois")
+	if residence != null:
+		check(residence.button_pressed, "bouton maison allume")
+	var road := toolbar.tool_button(Toolbar.ROAD)
+	check(road != null, "bouton route")
+	if road != null:
+		road.pressed.emit()
+	equal(toolbar.active_tool, Toolbar.ROAD, "route choisie")
+	equal(toolbar.tool_button("residence").button_pressed, false, "maison eteinte")
+	if road != null:
+		road.pressed.emit()
+	equal(toolbar.active_tool, Toolbar.NONE, "second clic annule")
+	toolbar.select_tool("inconnu")
+	equal(toolbar.active_tool, Toolbar.NONE, "outil inconnu refuse")
+	toolbar.select_tool("well")
+	toolbar.clear_selection()
+	equal(toolbar.active_tool, Toolbar.NONE, "annuler vide la selection")
+	check(toolbar.cancel_button != null, "bouton annuler")
+	if toolbar.cancel_button != null:
+		toolbar.select_tool("quarry")
+		toolbar.cancel_button.pressed.emit()
+		equal(toolbar.active_tool, Toolbar.NONE, "bouton annuler vide la selection")
+	toolbar.set_stocks(30, 2)
+	check(toolbar.stocks_label.text.contains("30"), "bois affiche")
+	check(toolbar.stocks_label.text.contains("2"), "pierre affichee")
+	toolbar.set_status("Pose reussie.")
+	equal(toolbar.status_label.text, "Pose reussie.", "ligne de statut")
+	toolbar.free()
+
+
+func test_action_copy_speaks_french() -> void:
+	for reason in Placement.PLACEMENT_REFUSALS + Placement.ROAD_REFUSALS:
+		var line := ActionCopy.refusal_line(reason)
+		check(line != reason, "refus traduit : %s" % reason)
+		check(not line.is_empty(), "refus non vide : %s" % reason)
+	equal(ActionCopy.placed_line("residence"), "Pose reussie : Maison.", "pose maison")
+	equal(ActionCopy.road_placed_line(1), "Route posee : 1 case.", "une case")
+	equal(ActionCopy.road_placed_line(3), "Route posee : 3 cases.", "trois cases")
+	equal(ActionCopy.price_label("residence"), "3 bois", "prix maison")
+	equal(ActionCopy.price_label("huntingCamp"), "2 bois, 1 pierre", "prix camp de chasseurs")
+	equal(ActionCopy.price_label("lumberCamp"), "2 pierre", "prix camp de bucherons")
+	check(ActionCopy.price_label("well") == "5 bois", "puits sans pierre a l'age 1")
+	check(ActionCopy.tool_line(Toolbar.NONE) == ActionCopy.NO_TOOL_HINT, "aide sans outil")
+	equal(ActionCopy.tool_line(Toolbar.ROAD), ActionCopy.ROAD_HINT, "aide route")
+	check(ActionCopy.tool_line("well").contains("5 bois"), "aide puits avec son prix")

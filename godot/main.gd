@@ -1,19 +1,237 @@
 extends Node3D
-## Scene principale : ouverture reelle de l'age 1 en primitives.
+## Scene principale : ouverture reelle de l'age 1, camera libre autour de la
+## carte, survol de la case visee et pose des batiments et des routes par le
+## joueur. Les regles vivent dans `Placement` et `Commands`.
 
 @onready var camera: Camera3D = $Camera3D
 @onready var world_view: WorldView = $WorldView
+@onready var preview: PreviewView = $PreviewView
+@onready var toolbar: Toolbar = $Toolbar
+
+var state: GameState
+var rig: CameraRig
+var _rotating := false
+var _panning := false
+var _road_dragging := false
+var _road_path: Array[String] = []
+var _last_mouse := Vector2.ZERO
+var _has_mouse := false
 
 
 func _ready() -> void:
 	var cell := OpeningContent.DEFAULT_CENTER_CELL
-	var state := GameOpening.build(cell.x, cell.y)
-	world_view.build(state)
+	state = GameOpening.build(cell.x, cell.y)
 	if state.world != null:
-		_frame_camera(state.world)
+		rig = CameraRig.for_world(state.world)
+		rig.apply(camera)
+	world_view.refresh(state)
+	toolbar.setup()
+	toolbar.tool_changed.connect(_on_tool_changed)
+	toolbar.set_stocks(state.resources.wood, state.resources.stone)
+	toolbar.set_status(ActionCopy.tool_line(""))
 
 
-func _frame_camera(world: World) -> void:
-	var center := Vector3(world.width * 0.5, 0.0, world.height * 0.5)
-	camera.position = center + Vector3(0.0, 27.0, 21.0)
-	camera.look_at(center, Vector3.UP)
+func _process(delta: float) -> void:
+	if rig == null:
+		return
+	var right := _axis(KEY_D, KEY_RIGHT) - _axis(KEY_A, KEY_LEFT)
+	var forward := _axis(KEY_W, KEY_UP) - _axis(KEY_S, KEY_DOWN)
+	if right == 0.0 and forward == 0.0:
+		return
+	rig.move_ground(right, forward, delta)
+	rig.apply(camera)
+	if _has_mouse:
+		_refresh_preview_at(_last_mouse)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if state == null or state.world == null or rig == null:
+		return
+	if event is InputEventMouseButton:
+		_handle_mouse_button(event)
+	elif event is InputEventMouseMotion:
+		_handle_mouse_motion(event)
+	elif event is InputEventKey and event.pressed and not event.echo:
+		_handle_key(event)
+
+
+func _handle_key(event: InputEventKey) -> void:
+	var key := event.physical_keycode
+	if key == KEY_ESCAPE:
+		toolbar.clear_selection()
+	elif key == KEY_R:
+		toolbar.select_tool(Toolbar.ROAD)
+	elif key == KEY_C:
+		rig.reset()
+		rig.apply(camera)
+		if _has_mouse:
+			_refresh_preview_at(_last_mouse)
+	elif key >= KEY_1 and key <= KEY_7:
+		var tools := Toolbar.building_tools()
+		var index := key - KEY_1
+		if index < tools.size():
+			toolbar.select_tool(tools[index])
+
+
+func _handle_mouse_button(event: InputEventMouseButton) -> void:
+	if event.button_index == MOUSE_BUTTON_WHEEL_UP and event.pressed:
+		rig.zoom(1)
+		rig.apply(camera)
+	elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN and event.pressed:
+		rig.zoom(-1)
+		rig.apply(camera)
+	elif event.button_index == MOUSE_BUTTON_RIGHT:
+		_rotating = event.pressed
+		return
+	elif event.button_index == MOUSE_BUTTON_MIDDLE:
+		_panning = event.pressed
+		return
+	elif event.button_index == MOUSE_BUTTON_LEFT:
+		_handle_left(event)
+		return
+	else:
+		return
+	if _has_mouse:
+		_refresh_preview_at(_last_mouse)
+
+
+func _handle_left(event: InputEventMouseButton) -> void:
+	if not event.pressed:
+		_finish_road()
+		return
+	var cell := _cell_at(event.position)
+	if cell == CellPicker.NO_CELL:
+		return
+	var tool := toolbar.active_tool
+	if tool == Toolbar.NONE:
+		return
+	if tool == Toolbar.ROAD:
+		_start_road(cell)
+	else:
+		_place_building(tool, cell)
+
+
+func _handle_mouse_motion(event: InputEventMouseMotion) -> void:
+	_has_mouse = true
+	if _rotating:
+		rig.orbit(event.relative.x, event.relative.y)
+		rig.apply(camera)
+	elif _panning:
+		rig.pan_drag(event.relative.x, event.relative.y)
+		rig.apply(camera)
+	if _road_dragging:
+		_add_road_cell(event.position)
+	_refresh_preview_at(event.position)
+
+
+func _start_road(cell: Vector2i) -> void:
+	var key := Cells.cell_key(cell.x, cell.y)
+	var single: Array[String] = [key]
+	var result := Placement.validate_roads(state, single)
+	if not bool(result["ok"]):
+		toolbar.set_status(ActionCopy.refusal_line(str(result["reason"])))
+		return
+	_road_dragging = true
+	_road_path = single
+	preview.show_cell(cell, true)
+
+
+func _add_road_cell(screen_pos: Vector2) -> void:
+	var cell := _cell_at(screen_pos)
+	if cell == CellPicker.NO_CELL:
+		return
+	var key := Cells.cell_key(cell.x, cell.y)
+	if _road_path.has(key):
+		return
+	var candidate: Array[String] = []
+	candidate.assign(_road_path)
+	candidate.append(key)
+	if bool(Placement.validate_roads(state, candidate)["ok"]):
+		_road_path.append(key)
+
+
+func _finish_road() -> void:
+	if not _road_dragging:
+		return
+	_road_dragging = false
+	var path := _road_path
+	_road_path = []
+	if path.is_empty():
+		return
+	var result := Commands.place_roads(state, path)
+	if not bool(result["ok"]):
+		toolbar.set_status(ActionCopy.refusal_line(str(result["reason"])))
+		return
+	toolbar.set_status(ActionCopy.road_placed_line(path.size()))
+	_after_change()
+
+
+func _place_building(type: String, cell: Vector2i) -> void:
+	var result := Commands.place_building(state, type, cell.x, cell.y)
+	if not bool(result["ok"]):
+		toolbar.set_status(ActionCopy.refusal_line(str(result["reason"])))
+		return
+	toolbar.clear_selection()
+	toolbar.set_status(ActionCopy.placed_line(type))
+	_after_change()
+
+
+func _after_change() -> void:
+	world_view.refresh(state)
+	toolbar.set_stocks(state.resources.wood, state.resources.stone)
+	if _has_mouse:
+		_refresh_preview_at(_last_mouse)
+
+
+func _on_tool_changed(tool: String) -> void:
+	_road_dragging = false
+	_road_path = []
+	toolbar.set_status(ActionCopy.tool_line(tool))
+	if _has_mouse:
+		_refresh_preview_at(_last_mouse)
+	else:
+		preview.clear()
+
+
+func _refresh_preview_at(screen_pos: Vector2) -> void:
+	_last_mouse = screen_pos
+	var cell := _cell_at(screen_pos)
+	var tool := toolbar.active_tool
+	if cell == CellPicker.NO_CELL or tool == Toolbar.NONE:
+		preview.clear()
+		return
+	var result := _hover_validation(tool, cell)
+	preview.show_cell(cell, bool(result["ok"]))
+	if _road_dragging:
+		return
+	if bool(result["ok"]):
+		toolbar.set_status(ActionCopy.tool_line(tool))
+	else:
+		toolbar.set_status(ActionCopy.refusal_line(str(result["reason"])))
+
+
+func _hover_validation(tool: String, cell: Vector2i) -> Dictionary:
+	if tool == Toolbar.ROAD:
+		var key := Cells.cell_key(cell.x, cell.y)
+		var cells: Array[String] = []
+		if _road_dragging:
+			cells.assign(_road_path)
+			if not cells.has(key):
+				cells.append(key)
+			if cells.size() == _road_path.size():
+				return Placement.accepted()
+		else:
+			cells.append(key)
+		return Placement.validate_roads(state, cells)
+	return Placement.validate_placement(state, tool, cell.x, cell.y)
+
+
+func _cell_at(screen_pos: Vector2) -> Vector2i:
+	var view := get_viewport().get_visible_rect().size
+	return CellPicker.pick_cell(camera, screen_pos, view, state.world)
+
+
+static func _axis(physical_key: Key, arrow_key: Key) -> float:
+	if Input.is_physical_key_pressed(physical_key) or Input.is_key_pressed(arrow_key):
+		return 1.0
+	return 0.0

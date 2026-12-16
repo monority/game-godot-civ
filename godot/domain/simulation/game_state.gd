@@ -6,6 +6,8 @@ extends RefCounted
 
 ## Horloge de simulation, en ticks.
 var tick := 0
+## Age courant de la colonie (1 = age de la Fondation).
+var age := ProgressionContent.STARTING_AGE
 var world: World
 ## Population de la colonie (habitants).
 var population := 0
@@ -19,3 +21,8 @@ var roads := {}
 var wood_deposits := {}
 var stone_deposits := {}
 var food_deposits := {}
+## Technologies etudiees (identifiants du catalogue).
+var researched_techs: Array[String] = []
+## Prochains identifiants deterministes (`building-N` / `road-N`).
+var building_counter := 1
+var road_counter := 1

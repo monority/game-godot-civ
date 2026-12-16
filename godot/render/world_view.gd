@@ -1,31 +1,49 @@
 class_name WorldView
 extends Node3D
 ## Assemble le decor du monde de l'age 1 : sol et massifs, foret libre,
-## batiments, reperes des gisements.
+## batiments, routes, reperes des gisements. `refresh` vide la vue avant de
+## la reconstruire : poser un batiment ne laisse aucun ancien nœud.
 
 var terrain: TerrainView
 var forest: ForestView
 var buildings: BuildingView
+var roads: RoadView
 var markers: MarkerView
 
 
-func build(state: GameState) -> void:
+func refresh(state: GameState) -> void:
+	_clear()
 	if state.world == null:
 		return
 	var config := WorldContent.WORLD_CONFIG
 	terrain = TerrainView.new()
-	terrain.name = "Terrain"
+	_attach(terrain, "Terrain")
 	terrain.build(state.world, config["blocked_cells"])
-	add_child(terrain)
 	forest = ForestView.new()
-	forest.name = "Forest"
+	_attach(forest, "Forest")
 	forest.build(state, config["forests"])
-	add_child(forest)
 	buildings = BuildingView.new()
-	buildings.name = "Buildings"
+	_attach(buildings, "Buildings")
 	buildings.build(state)
-	add_child(buildings)
+	roads = RoadView.new()
+	_attach(roads, "Roads")
+	roads.build(state)
 	markers = MarkerView.new()
-	markers.name = "Markers"
+	_attach(markers, "Markers")
 	markers.build(state)
-	add_child(markers)
+
+
+func _clear() -> void:
+	for child in get_children():
+		remove_child(child)
+		child.free()
+	terrain = null
+	forest = null
+	buildings = null
+	roads = null
+	markers = null
+
+
+func _attach(node: Node3D, node_name: String) -> void:
+	node.name = node_name
+	add_child(node)

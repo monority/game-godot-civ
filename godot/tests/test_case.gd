@@ -92,3 +92,64 @@ func deposits_to_dict(deposits: Dictionary) -> Dictionary:
 	for key in deposits:
 		data[key] = (deposits[key] as Deposit).to_dict()
 	return data
+
+
+## Etat d'un cas d'oracle de pose : monde et gisements depuis `config`,
+## kit de depart, age, Centre (absent si `center` vaut null), stocks forces,
+## routes semees (`seed-road-N`).
+func state_from_case(case: Dictionary) -> GameState:
+	var config: Dictionary = case["config"]
+	var state := GameState.new()
+	state.world = World.create({
+		"seed": config["seed"],
+		"width": config["width"],
+		"height": config["height"],
+		"blocked_cells": config.get("blocked_cells", []),
+	})
+	state.wood_deposits = Deposits.normalize(config.get("wood_deposits", []))
+	state.stone_deposits = Deposits.normalize(config.get("stone_deposits", []))
+	state.food_deposits = Deposits.normalize(config.get("food_deposits", []))
+	Opening.grant_start_kit(state)
+	state.age = int(case.get("age", 1))
+	var center: Variant = case.get("center")
+	if center is Dictionary:
+		Opening.place_colony_center(state, int(center["x"]), int(center["y"]))
+	var resources: Dictionary = case.get("resources", {})
+	for field in ["food", "water", "money", "wood", "stone", "planks"]:
+		if resources.has(field):
+			state.resources.set(field, int(resources[field]))
+	var roads: Array = case.get("roads", [])
+	for index in roads.size():
+		var road_id := "seed-road-%d" % index
+		var cells: Array[String] = [str(roads[index])]
+		state.roads[road_id] = Road.create(road_id, cells)
+	return state
+
+
+## Forme comparable a l'oracle d'un etat apres commande.
+func state_snapshot(state: GameState) -> Dictionary:
+	var resources := {}
+	for field in ["food", "water", "money", "wood", "stone", "planks"]:
+		resources[field] = state.resources.get(field)
+	var buildings := {}
+	for id in state.buildings:
+		var building: Building = state.buildings[id]
+		buildings[id] = {
+			"type": building.type,
+			"x": building.x,
+			"y": building.y,
+			"status": building.status,
+			"construction_ticks_left": building.construction_ticks_left,
+		}
+	var roads := {}
+	for id in state.roads:
+		var road: Road = state.roads[id]
+		roads[id] = {"cells": road.cells}
+	return {
+		"age": state.age,
+		"resources": resources,
+		"buildings": buildings,
+		"roads": roads,
+		"building_counter": state.building_counter,
+		"road_counter": state.road_counter,
+	}

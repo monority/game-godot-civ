@@ -1,9 +1,25 @@
 extends "res://tests/test_case.gd"
-## Vues de rendu primitif : terrain, foret libre, reperes de gisements.
+## Vues de rendu primitif : terrain, foret libre, reperes de gisements,
+## batiments de l'age 1, routes, rafraichissement de la vue.
 
 func _opening_state() -> GameState:
 	var cell := OpeningContent.DEFAULT_CENTER_CELL
 	return GameOpening.build(cell.x, cell.y)
+
+
+func _render_state() -> GameState:
+	var state := GameState.new()
+	state.world = World.create({"seed": "render", "width": 8, "height": 8, "blocked_cells": []})
+	state.resources.wood = 100
+	state.resources.stone = 100
+	Commands.place_building(state, "colonyCenter", 4, 4)
+	for item in [
+		["residence", 0, 0], ["gatheringHut", 1, 0], ["huntingCamp", 2, 0],
+		["well", 3, 0], ["lumberCamp", 0, 1], ["quarry", 1, 1], ["depot", 2, 1],
+	]:
+		Commands.place_building(state, item[0], item[1], item[2])
+	Commands.place_roads(state, ["3,2", "4,2"])
+	return state
 
 
 func test_terrain_view_builds_mountains_and_obstacles() -> void:
@@ -68,10 +84,11 @@ func test_forest_spots_are_free_deterministic_and_off_grid() -> void:
 func test_world_view_builds_terrain_forest_and_markers() -> void:
 	var state := _opening_state()
 	var view := WorldView.new()
-	view.build(state)
+	view.refresh(state)
 	check(view.get_node_or_null("Terrain") is TerrainView, "terrain present")
 	check(view.get_node_or_null("Forest") is ForestView, "foret presente")
 	check(view.get_node_or_null("Buildings") is BuildingView, "batiments presents")
+	check(view.get_node_or_null("Roads") is RoadView, "routes presentes")
 	check(view.get_node_or_null("Markers") is MarkerView, "reperes presents")
 	if view.terrain == null or view.forest == null or view.markers == null:
 		view.free()
@@ -85,10 +102,46 @@ func test_world_view_builds_terrain_forest_and_markers() -> void:
 	check(view.get_node_or_null("Markers/Game") is MultiMeshInstance3D, "jetons gibier")
 	check(view.buildings != null, "vue des batiments")
 	if view.buildings != null:
-		equal(view.buildings.center_count, 1, "Centre de colonie")
-		equal(view.buildings.depot_count, 1, "depot de depart")
+		equal(view.buildings.counts.get("colonyCenter", 0), 1, "Centre de colonie")
+		equal(view.buildings.counts.get("depot", 0), 1, "depot de depart")
+		equal(view.buildings.site_count, 0, "aucun chantier a l'ouverture")
 	check(
-		view.get_node_or_null("Buildings/CentersWalls") is MultiMeshInstance3D,
+		view.get_node_or_null("Buildings/ColonyCenterWorkWalls") is MultiMeshInstance3D,
 		"murs du Centre",
 	)
+	view.free()
+
+
+func test_age_one_buildings_roads_and_refresh() -> void:
+	var state := _render_state()
+	var view := WorldView.new()
+	view.refresh(state)
+	equal(state.buildings.size(), 9, "Centre, depot de depart et sept poses")
+	equal(state.roads.size(), 1, "une route posee")
+	if view.buildings == null or view.roads == null:
+		view.free()
+		return
+	equal(view.buildings.counts.size(), 8, "huit types rendus")
+	for type in [
+		"colonyCenter", "depot", "residence", "gatheringHut",
+		"huntingCamp", "well", "lumberCamp", "quarry",
+	]:
+		check(view.buildings.counts.get(type, 0) >= 1, "type rendu : %s" % type)
+	equal(view.buildings.counts.get("depot", 0), 2, "depot de depart et depot pose")
+	equal(view.buildings.site_count, 7, "sept chantiers")
+	check(view.get_node_or_null("Buildings/ResidenceSiteWalls") is MultiMeshInstance3D, "murs maison")
+	check(view.get_node_or_null("Buildings/ResidenceSiteRoofs") is MultiMeshInstance3D, "toit maison")
+	check(view.get_node_or_null("Buildings/WellSiteRoofs") is MultiMeshInstance3D, "toit puits")
+	var quarry_roofs := view.get_node_or_null("Buildings/QuarrySiteRoofs")
+	check(quarry_roofs == null, "carriere sans toit")
+	var well_walls := view.get_node_or_null("Buildings/WellSiteWalls") as MultiMeshInstance3D
+	check(well_walls != null and well_walls.multimesh.mesh is CylinderMesh, "puits en cylindre")
+	equal(view.roads.road_cell_count, 2, "deux cases de route")
+	check(view.get_node_or_null("Roads/RoadCells") is MultiMeshInstance3D, "dalles de route")
+	# Un second rafraichissement ne duplique ni les nœuds ni les compteurs.
+	view.refresh(state)
+	equal(view.get_child_count(), 5, "cinq familles apres rafraichissement")
+	check(view.get_node_or_null("Buildings/ResidenceSiteWalls") is MultiMeshInstance3D, "maison unique")
+	equal(view.buildings.counts.get("residence", 0), 1, "compteur non double")
+	equal(view.roads.road_cell_count, 2, "routes non doublees")
 	view.free()
