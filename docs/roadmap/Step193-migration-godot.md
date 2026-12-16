@@ -166,3 +166,17 @@ pendant la migration. Chaque phase se termine par une porte de sortie vérifiée
 
 Réponse attendue : un choix par point, puis je crée la fiche du premier lot et
 je code.
+
+## 7. Décisions retenues (2026-12-16)
+
+1. **Stratégie A** : portage complet en GDScript dans `godot/`, l'ancien
+   TypeScript reste la référence de parité jusqu'en phase 5.
+2. **GDScript seul** : le container n'a ni Godot .NET ni SDK .NET.
+3. **Rendu Compatibility (OpenGL 3)** : pas de pilote Vulkan dans le container.
+4. **Rythme** : phase 0 d'abord, puis phase 1.
+
+Essai préalable validé par le propriétaire le 2026-12-16 : le projet Godot
+minimal `godot/` s'exporte en `.exe` Windows (`nova.exe`) et « un cube qui
+tourne » s'affiche à l'ouverture sur Windows (`features/godot-projet-essai`,
+commit `4b80004`). La phase 0 est la fiche
+`docs/roadmap/Step194-godot-phase-0.md`.

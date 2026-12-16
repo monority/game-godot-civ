@@ -1,0 +1,32 @@
+extends SceneTree
+## Lanceur de tests sans ecran :
+##   godot --headless --path godot --script res://tests/run.gd
+## Code de sortie 0 si tout passe, 1 sinon.
+
+const TEST_SCRIPTS: Array[String] = [
+	"res://tests/structure_test.gd",
+	"res://tests/scene_test.gd",
+]
+
+
+func _init() -> void:
+	var passed := 0
+	var failed := 0
+	for path in TEST_SCRIPTS:
+		var suite: Variant = load(path).new()
+		for method in suite.get_method_list():
+			var name: String = method.name
+			if not name.begins_with("test_"):
+				continue
+			suite.test_name = name
+			suite.failures.clear()
+			suite.call(name)
+			if suite.failures.is_empty():
+				passed += 1
+				print("PASS %s::%s" % [path.get_file(), name])
+			else:
+				failed += 1
+				for message in suite.failures:
+					print("FAIL %s" % message)
+	print("%d passes, %d echecs" % [passed, failed])
+	quit(0 if failed == 0 else 1)
