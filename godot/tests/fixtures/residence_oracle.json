@@ -1,0 +1,3941 @@
+{
+  "level_for_age": [
+    {
+      "age": -2,
+      "expected": 1
+    },
+    {
+      "age": 0,
+      "expected": 1
+    },
+    {
+      "age": 1,
+      "expected": 1
+    },
+    {
+      "age": 2,
+      "expected": 2
+    },
+    {
+      "age": 3,
+      "expected": 3
+    },
+    {
+      "age": 4,
+      "expected": 3
+    },
+    {
+      "age": 10,
+      "expected": 3
+    }
+  ],
+  "housing_of": [
+    {
+      "type": "residence",
+      "level": 0,
+      "expected": 1
+    },
+    {
+      "type": "residence",
+      "level": 1,
+      "expected": 4
+    },
+    {
+      "type": "residence",
+      "level": 2,
+      "expected": 5
+    },
+    {
+      "type": "residence",
+      "level": 3,
+      "expected": 6
+    },
+    {
+      "type": "residence",
+      "level": 4,
+      "expected": 1
+    },
+    {
+      "type": "colonyCenter",
+      "level": 1,
+      "expected": 0
+    },
+    {
+      "type": "park",
+      "level": 1,
+      "expected": 0
+    },
+    {
+      "type": "depot",
+      "level": 1,
+      "expected": 0
+    },
+    {
+      "type": "well",
+      "level": 1,
+      "expected": 0
+    },
+    {
+      "type": "farm",
+      "level": 1,
+      "expected": 0
+    },
+    {
+      "type": "gatheringHut",
+      "level": 1,
+      "expected": 0
+    },
+    {
+      "type": "huntingCamp",
+      "level": 1,
+      "expected": 0
+    },
+    {
+      "type": "lumberCamp",
+      "level": 1,
+      "expected": 0
+    },
+    {
+      "type": "quarry",
+      "level": 1,
+      "expected": 0
+    },
+    {
+      "type": "workshop",
+      "level": 1,
+      "expected": 0
+    },
+    {
+      "type": "warehouse",
+      "level": 1,
+      "expected": 0
+    },
+    {
+      "type": "largeDepot",
+      "level": 1,
+      "expected": 0
+    }
+  ],
+  "write_levels_cases": [
+    {
+      "name": "age_one_keeps_level_one",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 0,
+      "age": 1,
+      "population": 0,
+      "resources": {},
+      "roads": [],
+      "buildings": [
+        {
+          "id": "h",
+          "type": "residence",
+          "x": 0,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        }
+      ],
+      "expected": {
+        "state": {
+          "tick": 0,
+          "age": 1,
+          "population": 0,
+          "resources": {
+            "food": 0,
+            "water": 0,
+            "money": 0,
+            "wood": 0,
+            "stone": 0,
+            "planks": 0,
+            "tools": 0
+          },
+          "buildings": {
+            "h": {
+              "type": "residence",
+              "x": 0,
+              "y": 0,
+              "status": "operational",
+              "active": true,
+              "staffed": false,
+              "level": 1,
+              "wood": 0
+            }
+          },
+          "roads": {}
+        }
+      }
+    },
+    {
+      "name": "age_two_raises_and_keeps",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 0,
+      "age": 2,
+      "population": 0,
+      "resources": {},
+      "roads": [],
+      "buildings": [
+        {
+          "id": "a",
+          "type": "residence",
+          "x": 0,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "b",
+          "type": "residence",
+          "x": 1,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 3,
+          "wood": 0
+        }
+      ],
+      "expected": {
+        "state": {
+          "tick": 0,
+          "age": 2,
+          "population": 0,
+          "resources": {
+            "food": 0,
+            "water": 0,
+            "money": 0,
+            "wood": 0,
+            "stone": 0,
+            "planks": 0,
+            "tools": 0
+          },
+          "buildings": {
+            "a": {
+              "type": "residence",
+              "x": 0,
+              "y": 0,
+              "status": "operational",
+              "active": true,
+              "staffed": false,
+              "level": 2,
+              "wood": 0
+            },
+            "b": {
+              "type": "residence",
+              "x": 1,
+              "y": 0,
+              "status": "operational",
+              "active": true,
+              "staffed": false,
+              "level": 3,
+              "wood": 0
+            }
+          },
+          "roads": {}
+        }
+      }
+    },
+    {
+      "name": "age_three_other_types_untouched",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 0,
+      "age": 3,
+      "population": 0,
+      "resources": {},
+      "roads": [],
+      "buildings": [
+        {
+          "id": "h",
+          "type": "residence",
+          "x": 0,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "w",
+          "type": "well",
+          "x": 1,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        }
+      ],
+      "expected": {
+        "state": {
+          "tick": 0,
+          "age": 3,
+          "population": 0,
+          "resources": {
+            "food": 0,
+            "water": 0,
+            "money": 0,
+            "wood": 0,
+            "stone": 0,
+            "planks": 0,
+            "tools": 0
+          },
+          "buildings": {
+            "h": {
+              "type": "residence",
+              "x": 0,
+              "y": 0,
+              "status": "operational",
+              "active": true,
+              "staffed": false,
+              "level": 3,
+              "wood": 0
+            },
+            "w": {
+              "type": "well",
+              "x": 1,
+              "y": 0,
+              "status": "operational",
+              "active": true,
+              "staffed": false,
+              "level": 1,
+              "wood": 0
+            }
+          },
+          "roads": {}
+        }
+      }
+    },
+    {
+      "name": "inactive_house_raised_too",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 0,
+      "age": 2,
+      "population": 0,
+      "resources": {},
+      "roads": [],
+      "buildings": [
+        {
+          "id": "h",
+          "type": "residence",
+          "x": 0,
+          "y": 0,
+          "status": "underConstruction",
+          "active": false,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        }
+      ],
+      "expected": {
+        "state": {
+          "tick": 0,
+          "age": 2,
+          "population": 0,
+          "resources": {
+            "food": 0,
+            "water": 0,
+            "money": 0,
+            "wood": 0,
+            "stone": 0,
+            "planks": 0,
+            "tools": 0
+          },
+          "buildings": {
+            "h": {
+              "type": "residence",
+              "x": 0,
+              "y": 0,
+              "status": "underConstruction",
+              "active": false,
+              "staffed": false,
+              "level": 2,
+              "wood": 0
+            }
+          },
+          "roads": {}
+        }
+      }
+    }
+  ],
+  "upkeep_cases": [
+    {
+      "name": "not_bill_tick",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 19,
+      "age": 1,
+      "population": 0,
+      "resources": {
+        "planks": 10,
+        "tools": 10,
+        "wood": 5
+      },
+      "roads": [],
+      "buildings": [
+        {
+          "id": "h",
+          "type": "residence",
+          "x": 0,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 3,
+          "wood": 0
+        }
+      ],
+      "expected": {
+        "owing": [
+          "h"
+        ],
+        "due": {
+          "planks": 0,
+          "tools": 0
+        },
+        "unpaid": 0,
+        "state": {
+          "tick": 19,
+          "age": 1,
+          "population": 0,
+          "resources": {
+            "food": 0,
+            "water": 0,
+            "money": 0,
+            "wood": 5,
+            "stone": 0,
+            "planks": 10,
+            "tools": 10
+          },
+          "buildings": {
+            "h": {
+              "type": "residence",
+              "x": 0,
+              "y": 0,
+              "status": "operational",
+              "active": true,
+              "staffed": false,
+              "level": 3,
+              "wood": 0
+            }
+          },
+          "roads": {}
+        }
+      }
+    },
+    {
+      "name": "paid_in_full",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 20,
+      "age": 1,
+      "population": 0,
+      "resources": {
+        "planks": 10,
+        "tools": 10,
+        "wood": 5
+      },
+      "roads": [],
+      "buildings": [
+        {
+          "id": "h",
+          "type": "residence",
+          "x": 0,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 3,
+          "wood": 0
+        }
+      ],
+      "expected": {
+        "owing": [
+          "h"
+        ],
+        "due": {
+          "planks": 2,
+          "tools": 1
+        },
+        "unpaid": 0,
+        "state": {
+          "tick": 20,
+          "age": 1,
+          "population": 0,
+          "resources": {
+            "food": 0,
+            "water": 0,
+            "money": 0,
+            "wood": 5,
+            "stone": 0,
+            "planks": 8,
+            "tools": 9
+          },
+          "buildings": {
+            "h": {
+              "type": "residence",
+              "x": 0,
+              "y": 0,
+              "status": "operational",
+              "active": true,
+              "staffed": false,
+              "level": 3,
+              "wood": 0
+            }
+          },
+          "roads": {}
+        }
+      }
+    },
+    {
+      "name": "partial_second_house_unpaid",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 20,
+      "age": 1,
+      "population": 0,
+      "resources": {
+        "planks": 3,
+        "tools": 1
+      },
+      "roads": [],
+      "buildings": [
+        {
+          "id": "h1",
+          "type": "residence",
+          "x": 0,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 3,
+          "wood": 0
+        },
+        {
+          "id": "h2",
+          "type": "residence",
+          "x": 1,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 3,
+          "wood": 0
+        }
+      ],
+      "expected": {
+        "owing": [
+          "h1",
+          "h2"
+        ],
+        "due": {
+          "planks": 4,
+          "tools": 2
+        },
+        "unpaid": 1,
+        "state": {
+          "tick": 20,
+          "age": 1,
+          "population": 0,
+          "resources": {
+            "food": 0,
+            "water": 0,
+            "money": 0,
+            "wood": 0,
+            "stone": 0,
+            "planks": 0,
+            "tools": 0
+          },
+          "buildings": {
+            "h1": {
+              "type": "residence",
+              "x": 0,
+              "y": 0,
+              "status": "operational",
+              "active": true,
+              "staffed": false,
+              "level": 3,
+              "wood": 0
+            },
+            "h2": {
+              "type": "residence",
+              "x": 1,
+              "y": 0,
+              "status": "operational",
+              "active": true,
+              "staffed": false,
+              "level": 3,
+              "wood": 0
+            }
+          },
+          "roads": {}
+        }
+      }
+    },
+    {
+      "name": "inactive_excluded",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 20,
+      "age": 1,
+      "population": 0,
+      "resources": {
+        "planks": 10,
+        "tools": 10
+      },
+      "roads": [],
+      "buildings": [
+        {
+          "id": "h",
+          "type": "residence",
+          "x": 0,
+          "y": 0,
+          "status": "operational",
+          "active": false,
+          "staffed": false,
+          "level": 3,
+          "wood": 0
+        }
+      ],
+      "expected": {
+        "owing": [],
+        "due": {
+          "planks": 0,
+          "tools": 0
+        },
+        "unpaid": 0,
+        "state": {
+          "tick": 20,
+          "age": 1,
+          "population": 0,
+          "resources": {
+            "food": 0,
+            "water": 0,
+            "money": 0,
+            "wood": 0,
+            "stone": 0,
+            "planks": 10,
+            "tools": 10
+          },
+          "buildings": {
+            "h": {
+              "type": "residence",
+              "x": 0,
+              "y": 0,
+              "status": "operational",
+              "active": false,
+              "staffed": false,
+              "level": 3,
+              "wood": 0
+            }
+          },
+          "roads": {}
+        }
+      }
+    },
+    {
+      "name": "level_two_excluded",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 20,
+      "age": 1,
+      "population": 0,
+      "resources": {
+        "planks": 10,
+        "tools": 10
+      },
+      "roads": [],
+      "buildings": [
+        {
+          "id": "h",
+          "type": "residence",
+          "x": 0,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 2,
+          "wood": 0
+        }
+      ],
+      "expected": {
+        "owing": [],
+        "due": {
+          "planks": 0,
+          "tools": 0
+        },
+        "unpaid": 0,
+        "state": {
+          "tick": 20,
+          "age": 1,
+          "population": 0,
+          "resources": {
+            "food": 0,
+            "water": 0,
+            "money": 0,
+            "wood": 0,
+            "stone": 0,
+            "planks": 10,
+            "tools": 10
+          },
+          "buildings": {
+            "h": {
+              "type": "residence",
+              "x": 0,
+              "y": 0,
+              "status": "operational",
+              "active": true,
+              "staffed": false,
+              "level": 2,
+              "wood": 0
+            }
+          },
+          "roads": {}
+        }
+      }
+    },
+    {
+      "name": "under_construction_excluded",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 20,
+      "age": 1,
+      "population": 0,
+      "resources": {
+        "planks": 10,
+        "tools": 10
+      },
+      "roads": [],
+      "buildings": [
+        {
+          "id": "h",
+          "type": "residence",
+          "x": 0,
+          "y": 0,
+          "status": "underConstruction",
+          "active": true,
+          "staffed": false,
+          "level": 3,
+          "wood": 0
+        }
+      ],
+      "expected": {
+        "owing": [],
+        "due": {
+          "planks": 0,
+          "tools": 0
+        },
+        "unpaid": 0,
+        "state": {
+          "tick": 20,
+          "age": 1,
+          "population": 0,
+          "resources": {
+            "food": 0,
+            "water": 0,
+            "money": 0,
+            "wood": 0,
+            "stone": 0,
+            "planks": 10,
+            "tools": 10
+          },
+          "buildings": {
+            "h": {
+              "type": "residence",
+              "x": 0,
+              "y": 0,
+              "status": "underConstruction",
+              "active": true,
+              "staffed": false,
+              "level": 3,
+              "wood": 0
+            }
+          },
+          "roads": {}
+        }
+      }
+    },
+    {
+      "name": "cell_order_two_houses",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 40,
+      "age": 1,
+      "population": 0,
+      "resources": {
+        "planks": 4,
+        "tools": 2
+      },
+      "roads": [],
+      "buildings": [
+        {
+          "id": "z",
+          "type": "residence",
+          "x": 3,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 3,
+          "wood": 0
+        },
+        {
+          "id": "a",
+          "type": "residence",
+          "x": 1,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 3,
+          "wood": 0
+        }
+      ],
+      "expected": {
+        "owing": [
+          "a",
+          "z"
+        ],
+        "due": {
+          "planks": 4,
+          "tools": 2
+        },
+        "unpaid": 0,
+        "state": {
+          "tick": 40,
+          "age": 1,
+          "population": 0,
+          "resources": {
+            "food": 0,
+            "water": 0,
+            "money": 0,
+            "wood": 0,
+            "stone": 0,
+            "planks": 0,
+            "tools": 0
+          },
+          "buildings": {
+            "z": {
+              "type": "residence",
+              "x": 3,
+              "y": 0,
+              "status": "operational",
+              "active": true,
+              "staffed": false,
+              "level": 3,
+              "wood": 0
+            },
+            "a": {
+              "type": "residence",
+              "x": 1,
+              "y": 0,
+              "status": "operational",
+              "active": true,
+              "staffed": false,
+              "level": 3,
+              "wood": 0
+            }
+          },
+          "roads": {}
+        }
+      }
+    },
+    {
+      "name": "no_planks_tools_paid",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 60,
+      "age": 1,
+      "population": 0,
+      "resources": {
+        "planks": 0,
+        "tools": 5
+      },
+      "roads": [],
+      "buildings": [
+        {
+          "id": "h",
+          "type": "residence",
+          "x": 0,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 3,
+          "wood": 0
+        }
+      ],
+      "expected": {
+        "owing": [
+          "h"
+        ],
+        "due": {
+          "planks": 2,
+          "tools": 1
+        },
+        "unpaid": 1,
+        "state": {
+          "tick": 60,
+          "age": 1,
+          "population": 0,
+          "resources": {
+            "food": 0,
+            "water": 0,
+            "money": 0,
+            "wood": 0,
+            "stone": 0,
+            "planks": 0,
+            "tools": 4
+          },
+          "buildings": {
+            "h": {
+              "type": "residence",
+              "x": 0,
+              "y": 0,
+              "status": "operational",
+              "active": true,
+              "staffed": false,
+              "level": 3,
+              "wood": 0
+            }
+          },
+          "roads": {}
+        }
+      }
+    },
+    {
+      "name": "level_four_owes",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 20,
+      "age": 1,
+      "population": 0,
+      "resources": {
+        "planks": 2,
+        "tools": 1
+      },
+      "roads": [],
+      "buildings": [
+        {
+          "id": "h",
+          "type": "residence",
+          "x": 0,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 4,
+          "wood": 0
+        }
+      ],
+      "expected": {
+        "owing": [
+          "h"
+        ],
+        "due": {
+          "planks": 2,
+          "tools": 1
+        },
+        "unpaid": 0,
+        "state": {
+          "tick": 20,
+          "age": 1,
+          "population": 0,
+          "resources": {
+            "food": 0,
+            "water": 0,
+            "money": 0,
+            "wood": 0,
+            "stone": 0,
+            "planks": 0,
+            "tools": 0
+          },
+          "buildings": {
+            "h": {
+              "type": "residence",
+              "x": 0,
+              "y": 0,
+              "status": "operational",
+              "active": true,
+              "staffed": false,
+              "level": 4,
+              "wood": 0
+            }
+          },
+          "roads": {}
+        }
+      }
+    }
+  ],
+  "chest_cases": [
+    {
+      "age": -1,
+      "expected": 32
+    },
+    {
+      "age": 0,
+      "expected": 32
+    },
+    {
+      "age": 1,
+      "expected": 32
+    },
+    {
+      "age": 2,
+      "expected": 40
+    },
+    {
+      "age": 3,
+      "expected": 48
+    },
+    {
+      "age": 4,
+      "expected": 48
+    },
+    {
+      "age": 10,
+      "expected": 48
+    }
+  ],
+  "demand_cases": [
+    {
+      "name": "no_houses",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 90,
+      "age": 1,
+      "population": 0,
+      "resources": {},
+      "roads": [],
+      "buildings": [],
+      "expected": {
+        "demand": 0
+      }
+    },
+    {
+      "name": "spring",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 0,
+      "age": 1,
+      "population": 0,
+      "resources": {},
+      "roads": [],
+      "buildings": [
+        {
+          "id": "h",
+          "type": "residence",
+          "x": 0,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        }
+      ],
+      "expected": {
+        "demand": 0
+      }
+    },
+    {
+      "name": "summer",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 30,
+      "age": 1,
+      "population": 0,
+      "resources": {},
+      "roads": [],
+      "buildings": [
+        {
+          "id": "h",
+          "type": "residence",
+          "x": 0,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        }
+      ],
+      "expected": {
+        "demand": 0
+      }
+    },
+    {
+      "name": "autumn",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 60,
+      "age": 1,
+      "population": 0,
+      "resources": {},
+      "roads": [],
+      "buildings": [
+        {
+          "id": "h",
+          "type": "residence",
+          "x": 0,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        }
+      ],
+      "expected": {
+        "demand": 0
+      }
+    },
+    {
+      "name": "winter_one_house",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 90,
+      "age": 1,
+      "population": 0,
+      "resources": {},
+      "roads": [],
+      "buildings": [
+        {
+          "id": "h",
+          "type": "residence",
+          "x": 0,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        }
+      ],
+      "expected": {
+        "demand": 1
+      }
+    },
+    {
+      "name": "winter_two_houses",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 90,
+      "age": 1,
+      "population": 0,
+      "resources": {},
+      "roads": [],
+      "buildings": [
+        {
+          "id": "a",
+          "type": "residence",
+          "x": 0,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "b",
+          "type": "residence",
+          "x": 1,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        }
+      ],
+      "expected": {
+        "demand": 2
+      }
+    },
+    {
+      "name": "winter_four_houses",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 95,
+      "age": 1,
+      "population": 0,
+      "resources": {},
+      "roads": [],
+      "buildings": [
+        {
+          "id": "a",
+          "type": "residence",
+          "x": 0,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "b",
+          "type": "residence",
+          "x": 1,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "c",
+          "type": "residence",
+          "x": 2,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "d",
+          "type": "residence",
+          "x": 3,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        }
+      ],
+      "expected": {
+        "demand": 4
+      }
+    },
+    {
+      "name": "winter_level_two_t90",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 90,
+      "age": 1,
+      "population": 0,
+      "resources": {},
+      "roads": [],
+      "buildings": [
+        {
+          "id": "h",
+          "type": "residence",
+          "x": 0,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 2,
+          "wood": 0
+        }
+      ],
+      "expected": {
+        "demand": 1
+      }
+    },
+    {
+      "name": "winter_level_two_t91",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 91,
+      "age": 1,
+      "population": 0,
+      "resources": {},
+      "roads": [],
+      "buildings": [
+        {
+          "id": "h",
+          "type": "residence",
+          "x": 0,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 2,
+          "wood": 0
+        }
+      ],
+      "expected": {
+        "demand": 1
+      }
+    },
+    {
+      "name": "winter_level_two_t92",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 92,
+      "age": 1,
+      "population": 0,
+      "resources": {},
+      "roads": [],
+      "buildings": [
+        {
+          "id": "h",
+          "type": "residence",
+          "x": 0,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 2,
+          "wood": 0
+        }
+      ],
+      "expected": {
+        "demand": 2
+      }
+    },
+    {
+      "name": "winter_level_two_t93",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 93,
+      "age": 1,
+      "population": 0,
+      "resources": {},
+      "roads": [],
+      "buildings": [
+        {
+          "id": "h",
+          "type": "residence",
+          "x": 0,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 2,
+          "wood": 0
+        }
+      ],
+      "expected": {
+        "demand": 1
+      }
+    },
+    {
+      "name": "winter_inactive_ignored",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 90,
+      "age": 1,
+      "population": 0,
+      "resources": {},
+      "roads": [],
+      "buildings": [
+        {
+          "id": "a",
+          "type": "residence",
+          "x": 0,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "b",
+          "type": "residence",
+          "x": 1,
+          "y": 0,
+          "status": "operational",
+          "active": false,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        }
+      ],
+      "expected": {
+        "demand": 1
+      }
+    },
+    {
+      "name": "winter_second_year_t210",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 210,
+      "age": 1,
+      "population": 0,
+      "resources": {},
+      "roads": [],
+      "buildings": [
+        {
+          "id": "h",
+          "type": "residence",
+          "x": 0,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        }
+      ],
+      "expected": {
+        "demand": 1
+      }
+    }
+  ],
+  "carrier_cases": [
+    {
+      "name": "no_houses",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 70,
+      "age": 1,
+      "population": 10,
+      "resources": {
+        "wood": 50
+      },
+      "roads": [],
+      "buildings": [
+        {
+          "id": "colony-center",
+          "type": "colonyCenter",
+          "x": 2,
+          "y": 2,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        }
+      ],
+      "expected": {
+        "carriers": 0
+      }
+    },
+    {
+      "name": "not_autumn",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 10,
+      "age": 1,
+      "population": 6,
+      "resources": {
+        "wood": 50
+      },
+      "roads": [],
+      "buildings": [
+        {
+          "id": "colony-center",
+          "type": "colonyCenter",
+          "x": 2,
+          "y": 2,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "h",
+          "type": "residence",
+          "x": 1,
+          "y": 2,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        }
+      ],
+      "expected": {
+        "carriers": 0
+      }
+    },
+    {
+      "name": "no_population",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 70,
+      "age": 1,
+      "population": 0,
+      "resources": {
+        "wood": 50
+      },
+      "roads": [],
+      "buildings": [
+        {
+          "id": "colony-center",
+          "type": "colonyCenter",
+          "x": 2,
+          "y": 2,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "h",
+          "type": "residence",
+          "x": 1,
+          "y": 2,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        }
+      ],
+      "expected": {
+        "carriers": 0
+      }
+    },
+    {
+      "name": "no_wood",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 70,
+      "age": 1,
+      "population": 6,
+      "resources": {
+        "wood": 0
+      },
+      "roads": [],
+      "buildings": [
+        {
+          "id": "colony-center",
+          "type": "colonyCenter",
+          "x": 2,
+          "y": 2,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "h",
+          "type": "residence",
+          "x": 1,
+          "y": 2,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        }
+      ],
+      "expected": {
+        "carriers": 0
+      }
+    },
+    {
+      "name": "chest_full",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 70,
+      "age": 1,
+      "population": 6,
+      "resources": {
+        "wood": 50
+      },
+      "roads": [],
+      "buildings": [
+        {
+          "id": "colony-center",
+          "type": "colonyCenter",
+          "x": 2,
+          "y": 2,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "h",
+          "type": "residence",
+          "x": 1,
+          "y": 2,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 32
+        }
+      ],
+      "expected": {
+        "carriers": 0
+      }
+    },
+    {
+      "name": "one_house_one_colonist",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 70,
+      "age": 1,
+      "population": 1,
+      "resources": {
+        "wood": 50
+      },
+      "roads": [],
+      "buildings": [
+        {
+          "id": "colony-center",
+          "type": "colonyCenter",
+          "x": 2,
+          "y": 2,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "h",
+          "type": "residence",
+          "x": 1,
+          "y": 2,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        }
+      ],
+      "expected": {
+        "carriers": 1
+      }
+    },
+    {
+      "name": "four_houses_six_pop",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 70,
+      "age": 1,
+      "population": 6,
+      "resources": {
+        "wood": 50
+      },
+      "roads": [],
+      "buildings": [
+        {
+          "id": "colony-center",
+          "type": "colonyCenter",
+          "x": 2,
+          "y": 2,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "a",
+          "type": "residence",
+          "x": 1,
+          "y": 1,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "b",
+          "type": "residence",
+          "x": 2,
+          "y": 1,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "c",
+          "type": "residence",
+          "x": 3,
+          "y": 1,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "d",
+          "type": "residence",
+          "x": 1,
+          "y": 2,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        }
+      ],
+      "expected": {
+        "carriers": 1
+      }
+    },
+    {
+      "name": "five_houses_twelve_pop",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 70,
+      "age": 1,
+      "population": 12,
+      "resources": {
+        "wood": 50
+      },
+      "roads": [],
+      "buildings": [
+        {
+          "id": "colony-center",
+          "type": "colonyCenter",
+          "x": 2,
+          "y": 2,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "a",
+          "type": "residence",
+          "x": 1,
+          "y": 1,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "b",
+          "type": "residence",
+          "x": 2,
+          "y": 1,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "c",
+          "type": "residence",
+          "x": 3,
+          "y": 1,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "d",
+          "type": "residence",
+          "x": 1,
+          "y": 2,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "e",
+          "type": "residence",
+          "x": 3,
+          "y": 2,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        }
+      ],
+      "expected": {
+        "carriers": 2
+      }
+    },
+    {
+      "name": "five_houses_five_pop",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 70,
+      "age": 1,
+      "population": 5,
+      "resources": {
+        "wood": 50
+      },
+      "roads": [],
+      "buildings": [
+        {
+          "id": "colony-center",
+          "type": "colonyCenter",
+          "x": 2,
+          "y": 2,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "a",
+          "type": "residence",
+          "x": 1,
+          "y": 1,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "b",
+          "type": "residence",
+          "x": 2,
+          "y": 1,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "c",
+          "type": "residence",
+          "x": 3,
+          "y": 1,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "d",
+          "type": "residence",
+          "x": 1,
+          "y": 2,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "e",
+          "type": "residence",
+          "x": 3,
+          "y": 2,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        }
+      ],
+      "expected": {
+        "carriers": 1
+      }
+    },
+    {
+      "name": "posted_hands_block",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 70,
+      "age": 1,
+      "population": 1,
+      "resources": {
+        "wood": 50
+      },
+      "roads": [],
+      "buildings": [
+        {
+          "id": "colony-center",
+          "type": "colonyCenter",
+          "x": 2,
+          "y": 2,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "w",
+          "type": "well",
+          "x": 2,
+          "y": 3,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "h",
+          "type": "residence",
+          "x": 1,
+          "y": 2,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        }
+      ],
+      "expected": {
+        "carriers": 0
+      }
+    },
+    {
+      "name": "one_free_after_post",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 70,
+      "age": 1,
+      "population": 2,
+      "resources": {
+        "wood": 50
+      },
+      "roads": [],
+      "buildings": [
+        {
+          "id": "colony-center",
+          "type": "colonyCenter",
+          "x": 2,
+          "y": 2,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "w",
+          "type": "well",
+          "x": 2,
+          "y": 3,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "h",
+          "type": "residence",
+          "x": 1,
+          "y": 2,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        }
+      ],
+      "expected": {
+        "carriers": 1
+      }
+    },
+    {
+      "name": "unreachable_house_still_carrier",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 70,
+      "age": 1,
+      "population": 6,
+      "resources": {
+        "wood": 50
+      },
+      "roads": [],
+      "buildings": [
+        {
+          "id": "colony-center",
+          "type": "colonyCenter",
+          "x": 2,
+          "y": 2,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "far",
+          "type": "residence",
+          "x": 5,
+          "y": 5,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        }
+      ],
+      "expected": {
+        "carriers": 1
+      }
+    },
+    {
+      "name": "inactive_house",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 70,
+      "age": 1,
+      "population": 6,
+      "resources": {
+        "wood": 50
+      },
+      "roads": [],
+      "buildings": [
+        {
+          "id": "colony-center",
+          "type": "colonyCenter",
+          "x": 2,
+          "y": 2,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "h",
+          "type": "residence",
+          "x": 1,
+          "y": 2,
+          "status": "operational",
+          "active": false,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        }
+      ],
+      "expected": {
+        "carriers": 0
+      }
+    }
+  ],
+  "deliver_cases": [
+    {
+      "name": "summer_no_delivery",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 35,
+      "age": 1,
+      "population": 6,
+      "resources": {
+        "wood": 30
+      },
+      "roads": [],
+      "buildings": [
+        {
+          "id": "colony-center",
+          "type": "colonyCenter",
+          "x": 2,
+          "y": 2,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "h",
+          "type": "residence",
+          "x": 1,
+          "y": 2,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        }
+      ],
+      "expected": {
+        "run": {
+          "carriers": 0,
+          "delivered": 0,
+          "houses": 0
+        },
+        "state": {
+          "tick": 35,
+          "age": 1,
+          "population": 6,
+          "resources": {
+            "food": 0,
+            "water": 0,
+            "money": 0,
+            "wood": 30,
+            "stone": 0,
+            "planks": 0,
+            "tools": 0
+          },
+          "buildings": {
+            "colony-center": {
+              "type": "colonyCenter",
+              "x": 2,
+              "y": 2,
+              "status": "operational",
+              "active": true,
+              "staffed": false,
+              "level": 1,
+              "wood": 0
+            },
+            "h": {
+              "type": "residence",
+              "x": 1,
+              "y": 2,
+              "status": "operational",
+              "active": true,
+              "staffed": false,
+              "level": 1,
+              "wood": 0
+            }
+          },
+          "roads": {}
+        }
+      }
+    },
+    {
+      "name": "no_wood_stock",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 70,
+      "age": 1,
+      "population": 6,
+      "resources": {
+        "wood": 0
+      },
+      "roads": [],
+      "buildings": [
+        {
+          "id": "colony-center",
+          "type": "colonyCenter",
+          "x": 2,
+          "y": 2,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "h",
+          "type": "residence",
+          "x": 1,
+          "y": 2,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        }
+      ],
+      "expected": {
+        "run": {
+          "carriers": 0,
+          "delivered": 0,
+          "houses": 0
+        },
+        "state": {
+          "tick": 70,
+          "age": 1,
+          "population": 6,
+          "resources": {
+            "food": 0,
+            "water": 0,
+            "money": 0,
+            "wood": 0,
+            "stone": 0,
+            "planks": 0,
+            "tools": 0
+          },
+          "buildings": {
+            "colony-center": {
+              "type": "colonyCenter",
+              "x": 2,
+              "y": 2,
+              "status": "operational",
+              "active": true,
+              "staffed": false,
+              "level": 1,
+              "wood": 0
+            },
+            "h": {
+              "type": "residence",
+              "x": 1,
+              "y": 2,
+              "status": "operational",
+              "active": true,
+              "staffed": false,
+              "level": 1,
+              "wood": 0
+            }
+          },
+          "roads": {}
+        }
+      }
+    },
+    {
+      "name": "single_house_budget",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 70,
+      "age": 1,
+      "population": 6,
+      "resources": {
+        "wood": 30
+      },
+      "roads": [],
+      "buildings": [
+        {
+          "id": "colony-center",
+          "type": "colonyCenter",
+          "x": 2,
+          "y": 2,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "h",
+          "type": "residence",
+          "x": 1,
+          "y": 2,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        }
+      ],
+      "expected": {
+        "run": {
+          "carriers": 1,
+          "delivered": 4,
+          "houses": 1
+        },
+        "state": {
+          "tick": 70,
+          "age": 1,
+          "population": 6,
+          "resources": {
+            "food": 0,
+            "water": 0,
+            "money": 0,
+            "wood": 26,
+            "stone": 0,
+            "planks": 0,
+            "tools": 0
+          },
+          "buildings": {
+            "colony-center": {
+              "type": "colonyCenter",
+              "x": 2,
+              "y": 2,
+              "status": "operational",
+              "active": true,
+              "staffed": false,
+              "level": 1,
+              "wood": 0
+            },
+            "h": {
+              "type": "residence",
+              "x": 1,
+              "y": 2,
+              "status": "operational",
+              "active": true,
+              "staffed": false,
+              "level": 1,
+              "wood": 4
+            }
+          },
+          "roads": {}
+        }
+      }
+    },
+    {
+      "name": "capacity_cap",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 70,
+      "age": 1,
+      "population": 6,
+      "resources": {
+        "wood": 30
+      },
+      "roads": [],
+      "buildings": [
+        {
+          "id": "colony-center",
+          "type": "colonyCenter",
+          "x": 2,
+          "y": 2,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "h",
+          "type": "residence",
+          "x": 1,
+          "y": 2,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 30
+        }
+      ],
+      "expected": {
+        "run": {
+          "carriers": 1,
+          "delivered": 2,
+          "houses": 1
+        },
+        "state": {
+          "tick": 70,
+          "age": 1,
+          "population": 6,
+          "resources": {
+            "food": 0,
+            "water": 0,
+            "money": 0,
+            "wood": 28,
+            "stone": 0,
+            "planks": 0,
+            "tools": 0
+          },
+          "buildings": {
+            "colony-center": {
+              "type": "colonyCenter",
+              "x": 2,
+              "y": 2,
+              "status": "operational",
+              "active": true,
+              "staffed": false,
+              "level": 1,
+              "wood": 0
+            },
+            "h": {
+              "type": "residence",
+              "x": 1,
+              "y": 2,
+              "status": "operational",
+              "active": true,
+              "staffed": false,
+              "level": 1,
+              "wood": 32
+            }
+          },
+          "roads": {}
+        }
+      }
+    },
+    {
+      "name": "sorted_by_wood_then_id_limited_stock",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 70,
+      "age": 1,
+      "population": 12,
+      "resources": {
+        "wood": 6
+      },
+      "roads": [],
+      "buildings": [
+        {
+          "id": "colony-center",
+          "type": "colonyCenter",
+          "x": 2,
+          "y": 2,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "h-31",
+          "type": "residence",
+          "x": 1,
+          "y": 1,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 31
+        },
+        {
+          "id": "b-30",
+          "type": "residence",
+          "x": 2,
+          "y": 1,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 30
+        },
+        {
+          "id": "a-30",
+          "type": "residence",
+          "x": 3,
+          "y": 1,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 30
+        },
+        {
+          "id": "h-28",
+          "type": "residence",
+          "x": 1,
+          "y": 2,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 28
+        },
+        {
+          "id": "h-full",
+          "type": "residence",
+          "x": 2,
+          "y": 3,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 32
+        }
+      ],
+      "expected": {
+        "run": {
+          "carriers": 2,
+          "delivered": 6,
+          "houses": 2
+        },
+        "state": {
+          "tick": 70,
+          "age": 1,
+          "population": 12,
+          "resources": {
+            "food": 0,
+            "water": 0,
+            "money": 0,
+            "wood": 0,
+            "stone": 0,
+            "planks": 0,
+            "tools": 0
+          },
+          "buildings": {
+            "colony-center": {
+              "type": "colonyCenter",
+              "x": 2,
+              "y": 2,
+              "status": "operational",
+              "active": true,
+              "staffed": false,
+              "level": 1,
+              "wood": 0
+            },
+            "h-31": {
+              "type": "residence",
+              "x": 1,
+              "y": 1,
+              "status": "operational",
+              "active": true,
+              "staffed": false,
+              "level": 1,
+              "wood": 31
+            },
+            "b-30": {
+              "type": "residence",
+              "x": 2,
+              "y": 1,
+              "status": "operational",
+              "active": true,
+              "staffed": false,
+              "level": 1,
+              "wood": 30
+            },
+            "a-30": {
+              "type": "residence",
+              "x": 3,
+              "y": 1,
+              "status": "operational",
+              "active": true,
+              "staffed": false,
+              "level": 1,
+              "wood": 32
+            },
+            "h-28": {
+              "type": "residence",
+              "x": 1,
+              "y": 2,
+              "status": "operational",
+              "active": true,
+              "staffed": false,
+              "level": 1,
+              "wood": 32
+            },
+            "h-full": {
+              "type": "residence",
+              "x": 2,
+              "y": 3,
+              "status": "operational",
+              "active": true,
+              "staffed": false,
+              "level": 1,
+              "wood": 32
+            }
+          },
+          "roads": {}
+        }
+      }
+    },
+    {
+      "name": "unreachable_skipped",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 70,
+      "age": 1,
+      "population": 6,
+      "resources": {
+        "wood": 50
+      },
+      "roads": [],
+      "buildings": [
+        {
+          "id": "colony-center",
+          "type": "colonyCenter",
+          "x": 2,
+          "y": 2,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "near",
+          "type": "residence",
+          "x": 1,
+          "y": 2,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 32
+        },
+        {
+          "id": "far",
+          "type": "residence",
+          "x": 5,
+          "y": 5,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        }
+      ],
+      "expected": {
+        "run": {
+          "carriers": 1,
+          "delivered": 0,
+          "houses": 0
+        },
+        "state": {
+          "tick": 70,
+          "age": 1,
+          "population": 6,
+          "resources": {
+            "food": 0,
+            "water": 0,
+            "money": 0,
+            "wood": 50,
+            "stone": 0,
+            "planks": 0,
+            "tools": 0
+          },
+          "buildings": {
+            "colony-center": {
+              "type": "colonyCenter",
+              "x": 2,
+              "y": 2,
+              "status": "operational",
+              "active": true,
+              "staffed": false,
+              "level": 1,
+              "wood": 0
+            },
+            "near": {
+              "type": "residence",
+              "x": 1,
+              "y": 2,
+              "status": "operational",
+              "active": true,
+              "staffed": false,
+              "level": 1,
+              "wood": 32
+            },
+            "far": {
+              "type": "residence",
+              "x": 5,
+              "y": 5,
+              "status": "operational",
+              "active": true,
+              "staffed": false,
+              "level": 1,
+              "wood": 0
+            }
+          },
+          "roads": {}
+        }
+      }
+    },
+    {
+      "name": "road_makes_reachable",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 70,
+      "age": 1,
+      "population": 6,
+      "resources": {
+        "wood": 20
+      },
+      "roads": [
+        {
+          "id": "road-1",
+          "cells": [
+            "5,2"
+          ]
+        }
+      ],
+      "buildings": [
+        {
+          "id": "colony-center",
+          "type": "colonyCenter",
+          "x": 2,
+          "y": 2,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "far",
+          "type": "residence",
+          "x": 4,
+          "y": 2,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        }
+      ],
+      "expected": {
+        "run": {
+          "carriers": 1,
+          "delivered": 4,
+          "houses": 1
+        },
+        "state": {
+          "tick": 70,
+          "age": 1,
+          "population": 6,
+          "resources": {
+            "food": 0,
+            "water": 0,
+            "money": 0,
+            "wood": 16,
+            "stone": 0,
+            "planks": 0,
+            "tools": 0
+          },
+          "buildings": {
+            "colony-center": {
+              "type": "colonyCenter",
+              "x": 2,
+              "y": 2,
+              "status": "operational",
+              "active": true,
+              "staffed": false,
+              "level": 1,
+              "wood": 0
+            },
+            "far": {
+              "type": "residence",
+              "x": 4,
+              "y": 2,
+              "status": "operational",
+              "active": true,
+              "staffed": false,
+              "level": 1,
+              "wood": 4
+            }
+          },
+          "roads": {
+            "road-1": {
+              "cells": [
+                "5,2"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "inactive_house_no_delivery",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 70,
+      "age": 1,
+      "population": 6,
+      "resources": {
+        "wood": 30
+      },
+      "roads": [],
+      "buildings": [
+        {
+          "id": "colony-center",
+          "type": "colonyCenter",
+          "x": 2,
+          "y": 2,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "h",
+          "type": "residence",
+          "x": 1,
+          "y": 2,
+          "status": "operational",
+          "active": false,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        }
+      ],
+      "expected": {
+        "run": {
+          "carriers": 0,
+          "delivered": 0,
+          "houses": 0
+        },
+        "state": {
+          "tick": 70,
+          "age": 1,
+          "population": 6,
+          "resources": {
+            "food": 0,
+            "water": 0,
+            "money": 0,
+            "wood": 30,
+            "stone": 0,
+            "planks": 0,
+            "tools": 0
+          },
+          "buildings": {
+            "colony-center": {
+              "type": "colonyCenter",
+              "x": 2,
+              "y": 2,
+              "status": "operational",
+              "active": true,
+              "staffed": false,
+              "level": 1,
+              "wood": 0
+            },
+            "h": {
+              "type": "residence",
+              "x": 1,
+              "y": 2,
+              "status": "operational",
+              "active": false,
+              "staffed": false,
+              "level": 1,
+              "wood": 0
+            }
+          },
+          "roads": {}
+        }
+      }
+    }
+  ],
+  "burn_cases": [
+    {
+      "name": "summer_no_fire",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 35,
+      "age": 1,
+      "population": 0,
+      "resources": {},
+      "roads": [],
+      "buildings": [
+        {
+          "id": "h",
+          "type": "residence",
+          "x": 0,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 5
+        }
+      ],
+      "expected": {
+        "burn": {
+          "houses": 1,
+          "demand": 0,
+          "burned": 0,
+          "warmth": null
+        },
+        "state": {
+          "tick": 35,
+          "age": 1,
+          "population": 0,
+          "resources": {
+            "food": 0,
+            "water": 0,
+            "money": 0,
+            "wood": 0,
+            "stone": 0,
+            "planks": 0,
+            "tools": 0
+          },
+          "buildings": {
+            "h": {
+              "type": "residence",
+              "x": 0,
+              "y": 0,
+              "status": "operational",
+              "active": true,
+              "staffed": false,
+              "level": 1,
+              "wood": 5
+            }
+          },
+          "roads": {}
+        }
+      }
+    },
+    {
+      "name": "winter_no_house",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 90,
+      "age": 1,
+      "population": 0,
+      "resources": {},
+      "roads": [],
+      "buildings": [],
+      "expected": {
+        "burn": {
+          "houses": 0,
+          "demand": 0,
+          "burned": 0,
+          "warmth": null
+        },
+        "state": {
+          "tick": 90,
+          "age": 1,
+          "population": 0,
+          "resources": {
+            "food": 0,
+            "water": 0,
+            "money": 0,
+            "wood": 0,
+            "stone": 0,
+            "planks": 0,
+            "tools": 0
+          },
+          "buildings": {},
+          "roads": {}
+        }
+      }
+    },
+    {
+      "name": "winter_empty_chest",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 90,
+      "age": 1,
+      "population": 0,
+      "resources": {},
+      "roads": [],
+      "buildings": [
+        {
+          "id": "h",
+          "type": "residence",
+          "x": 0,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        }
+      ],
+      "expected": {
+        "burn": {
+          "houses": 1,
+          "demand": 1,
+          "burned": 0,
+          "warmth": 0
+        },
+        "state": {
+          "tick": 90,
+          "age": 1,
+          "population": 0,
+          "resources": {
+            "food": 0,
+            "water": 0,
+            "money": 0,
+            "wood": 0,
+            "stone": 0,
+            "planks": 0,
+            "tools": 0
+          },
+          "buildings": {
+            "h": {
+              "type": "residence",
+              "x": 0,
+              "y": 0,
+              "status": "operational",
+              "active": true,
+              "staffed": false,
+              "level": 1,
+              "wood": 0
+            }
+          },
+          "roads": {}
+        }
+      }
+    },
+    {
+      "name": "winter_one_log_burned",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 90,
+      "age": 1,
+      "population": 0,
+      "resources": {},
+      "roads": [],
+      "buildings": [
+        {
+          "id": "h",
+          "type": "residence",
+          "x": 0,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 2
+        }
+      ],
+      "expected": {
+        "burn": {
+          "houses": 1,
+          "demand": 1,
+          "burned": 1,
+          "warmth": 1
+        },
+        "state": {
+          "tick": 90,
+          "age": 1,
+          "population": 0,
+          "resources": {
+            "food": 0,
+            "water": 0,
+            "money": 0,
+            "wood": 0,
+            "stone": 0,
+            "planks": 0,
+            "tools": 0
+          },
+          "buildings": {
+            "h": {
+              "type": "residence",
+              "x": 0,
+              "y": 0,
+              "status": "operational",
+              "active": true,
+              "staffed": false,
+              "level": 1,
+              "wood": 1
+            }
+          },
+          "roads": {}
+        }
+      }
+    },
+    {
+      "name": "rotation_first_start",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 90,
+      "age": 1,
+      "population": 0,
+      "resources": {},
+      "roads": [],
+      "buildings": [
+        {
+          "id": "h1",
+          "type": "residence",
+          "x": 0,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 1
+        },
+        {
+          "id": "h2",
+          "type": "residence",
+          "x": 1,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "h3",
+          "type": "residence",
+          "x": 2,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        }
+      ],
+      "expected": {
+        "burn": {
+          "houses": 3,
+          "demand": 3,
+          "burned": 1,
+          "warmth": 0.3333333333333333
+        },
+        "state": {
+          "tick": 90,
+          "age": 1,
+          "population": 0,
+          "resources": {
+            "food": 0,
+            "water": 0,
+            "money": 0,
+            "wood": 0,
+            "stone": 0,
+            "planks": 0,
+            "tools": 0
+          },
+          "buildings": {
+            "h1": {
+              "type": "residence",
+              "x": 0,
+              "y": 0,
+              "status": "operational",
+              "active": true,
+              "staffed": false,
+              "level": 1,
+              "wood": 0
+            },
+            "h2": {
+              "type": "residence",
+              "x": 1,
+              "y": 0,
+              "status": "operational",
+              "active": true,
+              "staffed": false,
+              "level": 1,
+              "wood": 0
+            },
+            "h3": {
+              "type": "residence",
+              "x": 2,
+              "y": 0,
+              "status": "operational",
+              "active": true,
+              "staffed": false,
+              "level": 1,
+              "wood": 0
+            }
+          },
+          "roads": {}
+        }
+      }
+    },
+    {
+      "name": "rotation_shifted",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 91,
+      "age": 1,
+      "population": 0,
+      "resources": {},
+      "roads": [],
+      "buildings": [
+        {
+          "id": "h1",
+          "type": "residence",
+          "x": 0,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 1
+        },
+        {
+          "id": "h2",
+          "type": "residence",
+          "x": 1,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 1
+        },
+        {
+          "id": "h3",
+          "type": "residence",
+          "x": 2,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        }
+      ],
+      "expected": {
+        "burn": {
+          "houses": 3,
+          "demand": 3,
+          "burned": 2,
+          "warmth": 0.6666666666666666
+        },
+        "state": {
+          "tick": 91,
+          "age": 1,
+          "population": 0,
+          "resources": {
+            "food": 0,
+            "water": 0,
+            "money": 0,
+            "wood": 0,
+            "stone": 0,
+            "planks": 0,
+            "tools": 0
+          },
+          "buildings": {
+            "h1": {
+              "type": "residence",
+              "x": 0,
+              "y": 0,
+              "status": "operational",
+              "active": true,
+              "staffed": false,
+              "level": 1,
+              "wood": 0
+            },
+            "h2": {
+              "type": "residence",
+              "x": 1,
+              "y": 0,
+              "status": "operational",
+              "active": true,
+              "staffed": false,
+              "level": 1,
+              "wood": 0
+            },
+            "h3": {
+              "type": "residence",
+              "x": 2,
+              "y": 0,
+              "status": "operational",
+              "active": true,
+              "staffed": false,
+              "level": 1,
+              "wood": 0
+            }
+          },
+          "roads": {}
+        }
+      }
+    },
+    {
+      "name": "inactive_house_ignored",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 90,
+      "age": 1,
+      "population": 0,
+      "resources": {},
+      "roads": [],
+      "buildings": [
+        {
+          "id": "h1",
+          "type": "residence",
+          "x": 0,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 1
+        },
+        {
+          "id": "h2",
+          "type": "residence",
+          "x": 1,
+          "y": 0,
+          "status": "operational",
+          "active": false,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        }
+      ],
+      "expected": {
+        "burn": {
+          "houses": 1,
+          "demand": 1,
+          "burned": 1,
+          "warmth": 1
+        },
+        "state": {
+          "tick": 90,
+          "age": 1,
+          "population": 0,
+          "resources": {
+            "food": 0,
+            "water": 0,
+            "money": 0,
+            "wood": 0,
+            "stone": 0,
+            "planks": 0,
+            "tools": 0
+          },
+          "buildings": {
+            "h1": {
+              "type": "residence",
+              "x": 0,
+              "y": 0,
+              "status": "operational",
+              "active": true,
+              "staffed": false,
+              "level": 1,
+              "wood": 0
+            },
+            "h2": {
+              "type": "residence",
+              "x": 1,
+              "y": 0,
+              "status": "operational",
+              "active": false,
+              "staffed": false,
+              "level": 1,
+              "wood": 0
+            }
+          },
+          "roads": {}
+        }
+      }
+    },
+    {
+      "name": "fractional_due_two_logs",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 92,
+      "age": 1,
+      "population": 0,
+      "resources": {},
+      "roads": [],
+      "buildings": [
+        {
+          "id": "h",
+          "type": "residence",
+          "x": 0,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 2,
+          "wood": 5
+        }
+      ],
+      "expected": {
+        "burn": {
+          "houses": 1,
+          "demand": 2,
+          "burned": 2,
+          "warmth": 1
+        },
+        "state": {
+          "tick": 92,
+          "age": 1,
+          "population": 0,
+          "resources": {
+            "food": 0,
+            "water": 0,
+            "money": 0,
+            "wood": 0,
+            "stone": 0,
+            "planks": 0,
+            "tools": 0
+          },
+          "buildings": {
+            "h": {
+              "type": "residence",
+              "x": 0,
+              "y": 0,
+              "status": "operational",
+              "active": true,
+              "staffed": false,
+              "level": 2,
+              "wood": 3
+            }
+          },
+          "roads": {}
+        }
+      }
+    },
+    {
+      "name": "partial_warmth",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 90,
+      "age": 1,
+      "population": 0,
+      "resources": {},
+      "roads": [],
+      "buildings": [
+        {
+          "id": "h1",
+          "type": "residence",
+          "x": 0,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 1
+        },
+        {
+          "id": "h2",
+          "type": "residence",
+          "x": 1,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        }
+      ],
+      "expected": {
+        "burn": {
+          "houses": 2,
+          "demand": 2,
+          "burned": 1,
+          "warmth": 0.5
+        },
+        "state": {
+          "tick": 90,
+          "age": 1,
+          "population": 0,
+          "resources": {
+            "food": 0,
+            "water": 0,
+            "money": 0,
+            "wood": 0,
+            "stone": 0,
+            "planks": 0,
+            "tools": 0
+          },
+          "buildings": {
+            "h1": {
+              "type": "residence",
+              "x": 0,
+              "y": 0,
+              "status": "operational",
+              "active": true,
+              "staffed": false,
+              "level": 1,
+              "wood": 0
+            },
+            "h2": {
+              "type": "residence",
+              "x": 1,
+              "y": 0,
+              "status": "operational",
+              "active": true,
+              "staffed": false,
+              "level": 1,
+              "wood": 0
+            }
+          },
+          "roads": {}
+        }
+      }
+    },
+    {
+      "name": "rotation_wraps_on_extra_demand",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 92,
+      "age": 1,
+      "population": 0,
+      "resources": {},
+      "roads": [],
+      "buildings": [
+        {
+          "id": "h1",
+          "type": "residence",
+          "x": 0,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "h2",
+          "type": "residence",
+          "x": 1,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        },
+        {
+          "id": "h3",
+          "type": "residence",
+          "x": 2,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 2,
+          "wood": 2
+        }
+      ],
+      "expected": {
+        "burn": {
+          "houses": 3,
+          "demand": 4,
+          "burned": 2,
+          "warmth": 0.5
+        },
+        "state": {
+          "tick": 92,
+          "age": 1,
+          "population": 0,
+          "resources": {
+            "food": 0,
+            "water": 0,
+            "money": 0,
+            "wood": 0,
+            "stone": 0,
+            "planks": 0,
+            "tools": 0
+          },
+          "buildings": {
+            "h1": {
+              "type": "residence",
+              "x": 0,
+              "y": 0,
+              "status": "operational",
+              "active": true,
+              "staffed": false,
+              "level": 1,
+              "wood": 0
+            },
+            "h2": {
+              "type": "residence",
+              "x": 1,
+              "y": 0,
+              "status": "operational",
+              "active": true,
+              "staffed": false,
+              "level": 1,
+              "wood": 0
+            },
+            "h3": {
+              "type": "residence",
+              "x": 2,
+              "y": 0,
+              "status": "operational",
+              "active": true,
+              "staffed": false,
+              "level": 2,
+              "wood": 0
+            }
+          },
+          "roads": {}
+        }
+      }
+    }
+  ],
+  "warmth_cases": [
+    {
+      "name": "summer",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 35,
+      "age": 1,
+      "population": 0,
+      "resources": {},
+      "roads": [],
+      "buildings": [
+        {
+          "id": "h",
+          "type": "residence",
+          "x": 0,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 2
+        }
+      ],
+      "expected": {
+        "warmth": null
+      }
+    },
+    {
+      "name": "winter_no_house",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 90,
+      "age": 1,
+      "population": 0,
+      "resources": {},
+      "roads": [],
+      "buildings": [],
+      "expected": {
+        "warmth": null
+      }
+    },
+    {
+      "name": "winter_cold",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 90,
+      "age": 1,
+      "population": 0,
+      "resources": {},
+      "roads": [],
+      "buildings": [
+        {
+          "id": "h",
+          "type": "residence",
+          "x": 0,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        }
+      ],
+      "expected": {
+        "warmth": 0
+      }
+    },
+    {
+      "name": "winter_warm",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 90,
+      "age": 1,
+      "population": 0,
+      "resources": {},
+      "roads": [],
+      "buildings": [
+        {
+          "id": "h",
+          "type": "residence",
+          "x": 0,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 1
+        }
+      ],
+      "expected": {
+        "warmth": 1
+      }
+    },
+    {
+      "name": "winter_half",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 90,
+      "age": 1,
+      "population": 0,
+      "resources": {},
+      "roads": [],
+      "buildings": [
+        {
+          "id": "a",
+          "type": "residence",
+          "x": 0,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 1
+        },
+        {
+          "id": "b",
+          "type": "residence",
+          "x": 1,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        }
+      ],
+      "expected": {
+        "warmth": 0.5
+      }
+    },
+    {
+      "name": "winter_inactive_ignored",
+      "config": {
+        "seed": "res-world",
+        "width": 6,
+        "height": 6,
+        "blocked_cells": []
+      },
+      "tick": 90,
+      "age": 1,
+      "population": 0,
+      "resources": {},
+      "roads": [],
+      "buildings": [
+        {
+          "id": "a",
+          "type": "residence",
+          "x": 0,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "staffed": false,
+          "level": 1,
+          "wood": 1
+        },
+        {
+          "id": "b",
+          "type": "residence",
+          "x": 1,
+          "y": 0,
+          "status": "operational",
+          "active": false,
+          "staffed": false,
+          "level": 1,
+          "wood": 0
+        }
+      ],
+      "expected": {
+        "warmth": 1
+      }
+    }
+  ]
+}

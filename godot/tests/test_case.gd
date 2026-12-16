@@ -153,3 +153,73 @@ func state_snapshot(state: GameState) -> Dictionary:
 		"building_counter": state.building_counter,
 		"road_counter": state.road_counter,
 	}
+
+
+## Etat d'un cas d'oracle de batiment : monde, tick, age, population, stocks
+## (dont outils), routes et batiments complets (statut, actif, dote, palier,
+## coffre).
+func building_state_from(case: Dictionary) -> GameState:
+	var config: Dictionary = case["config"]
+	var state := GameState.new()
+	state.world = World.create({
+		"seed": config["seed"],
+		"width": config["width"],
+		"height": config["height"],
+		"blocked_cells": config.get("blocked_cells", []),
+	})
+	state.tick = int(case.get("tick", 0))
+	state.age = int(case.get("age", 1))
+	state.population = int(case.get("population", 0))
+	for field in ["food", "water", "money", "wood", "stone", "planks", "tools"]:
+		state.resources.set(field, 0)
+	var resources: Dictionary = case.get("resources", {})
+	for field in resources:
+		state.resources.set(field, int(resources[field]))
+	for item in case.get("roads", []):
+		var road_cells: Array[String] = []
+		road_cells.assign(item["cells"])
+		var road := Road.create(str(item["id"]), road_cells)
+		state.roads[road.id] = road
+	for item in case.get("buildings", []):
+		var building := Building.create_building(
+			str(item["id"]), str(item["type"]), int(item["x"]), int(item["y"])
+		)
+		building.status = str(item.get("status", "operational"))
+		building.active = bool(item.get("active", true))
+		building.staffed = bool(item.get("staffed", false))
+		building.level = int(item.get("level", 1))
+		building.wood = int(item.get("wood", 0))
+		state.buildings[building.id] = building
+	return state
+
+
+## Forme comparable a l'oracle d'un etat de batiment/chauffage.
+func building_state_snapshot(state: GameState) -> Dictionary:
+	var resources := {}
+	for field in ["food", "water", "money", "wood", "stone", "planks", "tools"]:
+		resources[field] = state.resources.get(field)
+	var buildings := {}
+	for id in state.buildings:
+		var building: Building = state.buildings[id]
+		buildings[id] = {
+			"type": building.type,
+			"x": building.x,
+			"y": building.y,
+			"status": building.status,
+			"active": building.active,
+			"staffed": building.staffed,
+			"level": building.level,
+			"wood": building.wood,
+		}
+	var roads := {}
+	for id in state.roads:
+		var road: Road = state.roads[id]
+		roads[id] = {"cells": road.cells}
+	return {
+		"tick": state.tick,
+		"age": state.age,
+		"population": state.population,
+		"resources": resources,
+		"buildings": buildings,
+		"roads": roads,
+	}

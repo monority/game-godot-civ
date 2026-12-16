@@ -10,6 +10,8 @@ var money := 0
 var wood := 0
 var stone := 0
 var planks := 0
+## Outils d'atelier (preleves par l'entretien des maisons de palier 3).
+var tools := 0
 
 
 ## Ajoute ou retire de l'argent. Un solde negatif est ramene a 0 : un paiement
@@ -51,4 +53,10 @@ func deduct_stone(amount: int) -> int:
 func deduct_planks(amount: int) -> int:
 	var taken := mini(planks, amount)
 	planks -= taken
+	return taken
+
+
+func deduct_tools(amount: int) -> int:
+	var taken := mini(tools, amount)
+	tools -= taken
 	return taken
