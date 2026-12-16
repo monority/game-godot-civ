@@ -12,38 +12,17 @@
  *
  * Usage : node tools/godot/gen-content-oracle.mjs
  */
-import { writeFileSync, mkdirSync } from "node:fs";
-import { createServer } from "vite";
+import { normalize, write_oracle, with_modules } from "./oracle.mjs";
 
 const AGES = [1, 2, 3];
 const ROAD_AGES = [1, 2, 3, 4];
 const RESIDENCE_LEVELS = [-1, 0, 1, 2, 3, 4];
 const WATER_LEVELS = ["normal", "tension", "crisis", "grave", "critical"];
 
-const snake = (key) => key.replace(/[A-Z]/g, (letter) => "_" + letter.toLowerCase());
-
-/** Normalise les cles d'un objet (champs), recursivement. */
-const normalize = (value) => {
-  if (Array.isArray(value)) return value.map(normalize);
-  if (value && typeof value === "object") {
-    return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [snake(key), normalize(item)]),
-    );
-  }
-  return value;
-};
-
-/** Normalise les valeurs d'une table indexee par identifiant (cles gardees). */
 const mapValues = (record, fn) =>
   Object.fromEntries(Object.entries(record).map(([key, value]) => [key, fn(value, key)]));
 
-const server = await createServer({
-  server: { middlewareMode: true },
-  appType: "custom",
-  logLevel: "error",
-});
-try {
-  const load = (path) => server.ssrLoadModule(path);
+await with_modules(async (load) => {
   const buildings = await load("/src/content/buildings.ts");
   const prices = await load("/src/content/prices.ts");
   const techs = await load("/src/content/techs.ts");
@@ -159,10 +138,5 @@ try {
     world: normalize(world.SHIPPED_WORLD_CONFIG),
   };
 
-  const dir = new URL("../../godot/tests/fixtures/", import.meta.url);
-  mkdirSync(dir, { recursive: true });
-  writeFileSync(new URL("content_oracle.json", dir), JSON.stringify(oracle, null, 2) + "\n");
-  console.log("oracle ecrit : content_oracle.json");
-} finally {
-  await server.close();
-}
+  write_oracle("content", oracle);
+});

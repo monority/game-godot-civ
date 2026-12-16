@@ -7,21 +7,7 @@
  *
  * Usage : node tools/godot/gen-storage-oracle.mjs
  */
-import { writeFileSync, mkdirSync } from "node:fs";
-import { createServer } from "vite";
-
-const snake = (key) => key.replace(/[A-Z]/g, (letter) => "_" + letter.toLowerCase());
-
-/** Normalise les cles d'un objet (champs), recursivement. */
-const normalize = (value) => {
-  if (Array.isArray(value)) return value.map(normalize);
-  if (value && typeof value === "object") {
-    return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [snake(key), normalize(item)]),
-    );
-  }
-  return value;
-};
+import { normalize, write_oracle, with_modules } from "./oracle.mjs";
 
 const warehouseUp = { type: "warehouse", status: "operational", active: true };
 const warehouseOff = { type: "warehouse", status: "operational", active: false };
@@ -69,14 +55,21 @@ const CASES = [
   },
 ];
 
-const server = await createServer({
-  server: { middlewareMode: true },
-  appType: "custom",
-  logLevel: "error",
-});
-try {
-  const storage = await server.ssrLoadModule("/src/domain/storage/storage.ts");
-  const difficulties = await server.ssrLoadModule("/src/content/difficulties.ts");
+/** Les pertes de l'ancien code, nommees comme les champs de `Storage.Waste`. */
+const wasteFields = (waste) => {
+  const fields = normalize(waste);
+  return {
+    food: fields.food_wasted,
+    water: fields.water_wasted,
+    wood: fields.wood_wasted,
+    stone: fields.stone_wasted,
+    planks: fields.planks_wasted,
+  };
+};
+
+await with_modules(async (load) => {
+  const storage = await load("/src/domain/storage/storage.ts");
+  const difficulties = await load("/src/content/difficulties.ts");
   const rules = difficulties.resolveRules("standard");
 
   const cases = CASES.map((item) => {
@@ -84,7 +77,7 @@ try {
       item.buildings.map((building, index) => [`b-${index}`, building]),
     );
     const state = { rules, buildings, resources: { ...item.resources } };
-    const waste = storage.clampStorage(state);
+    const waste = wasteFields(storage.clampStorage(state));
     return {
       name: item.name,
       buildings: item.buildings,
@@ -95,17 +88,11 @@ try {
           water: storage.waterCapacity(state),
           material: storage.materialCapacity(state),
         },
-        waste: normalize(waste),
+        waste,
         resources_after: state.resources,
       },
     };
   });
 
-  const oracle = { cases };
-  const dir = new URL("../../godot/tests/fixtures/", import.meta.url);
-  mkdirSync(dir, { recursive: true });
-  writeFileSync(new URL("storage_oracle.json", dir), JSON.stringify(oracle, null, 2) + "\n");
-  console.log("oracle ecrit : storage_oracle.json");
-} finally {
-  await server.close();
-}
+  write_oracle("storage", { cases });
+});

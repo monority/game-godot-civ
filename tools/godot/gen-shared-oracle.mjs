@@ -1,13 +1,12 @@
 #!/usr/bin/env node
 /**
  * Oracle de parite TS -> Godot pour `domain/shared` (rng, cells).
- * Lit l'ancien TypeScript par Vite (comme tools/testing/ai-age1.mjs) et ecrit
- * les valeurs de reference dans godot/tests/fixtures/.
+ * Lit l'ancien TypeScript par Vite et ecrit les valeurs de reference dans
+ * godot/tests/fixtures/.
  *
  * Usage : node tools/godot/gen-shared-oracle.mjs
  */
-import { writeFileSync, mkdirSync } from "node:fs";
-import { createServer } from "vite";
+import { write_oracle, with_modules } from "./oracle.mjs";
 
 const SEEDS = [0, 1, 7, 42, 123456789, 3735928559, 4294967295];
 const DRAWS = 8;
@@ -28,14 +27,9 @@ const NEIGHBORS = [
   { x: 0, y: 0 },
 ];
 
-const server = await createServer({
-  server: { middlewareMode: true },
-  appType: "custom",
-  logLevel: "error",
-});
-try {
-  const rng = await server.ssrLoadModule("/src/domain/shared/rng.ts");
-  const cells = await server.ssrLoadModule("/src/domain/shared/cells.ts");
+await with_modules(async (load) => {
+  const rng = await load("/src/domain/shared/rng.ts");
+  const cells = await load("/src/domain/shared/cells.ts");
 
   // Les flottants sont stockes en entiers exacts (numerateur sur 2^32) : le
   // lecteur JSON de Godot coupe les decimaux vers 15 chiffres.
@@ -68,11 +62,6 @@ try {
     idOrder: ID_CELLS.slice().sort(cells.compareCellsWithId),
   };
 
-  const dir = new URL("../../godot/tests/fixtures/", import.meta.url);
-  mkdirSync(dir, { recursive: true });
-  writeFileSync(new URL("rng_oracle.json", dir), JSON.stringify(rngOracle, null, 2) + "\n");
-  writeFileSync(new URL("cells_oracle.json", dir), JSON.stringify(cellsOracle, null, 2) + "\n");
-  console.log("oracle ecrit : rng_oracle.json, cells_oracle.json");
-} finally {
-  await server.close();
-}
+  write_oracle("rng", rngOracle);
+  write_oracle("cells", cellsOracle);
+});

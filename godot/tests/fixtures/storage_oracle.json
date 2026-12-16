@@ -17,11 +17,11 @@
           "material": 150
         },
         "waste": {
-          "food_wasted": 100,
-          "water_wasted": 100,
-          "wood_wasted": 40,
-          "stone_wasted": 2,
-          "planks_wasted": 0
+          "food": 100,
+          "water": 100,
+          "wood": 40,
+          "stone": 2,
+          "planks": 0
         },
         "resources_after": {
           "food": 600,
@@ -55,11 +55,11 @@
           "material": 150
         },
         "waste": {
-          "food_wasted": 100,
-          "water_wasted": 50,
-          "wood_wasted": 0,
-          "stone_wasted": 0,
-          "planks_wasted": 0
+          "food": 100,
+          "water": 50,
+          "wood": 0,
+          "stone": 0,
+          "planks": 0
         },
         "resources_after": {
           "food": 1200,
@@ -98,11 +98,11 @@
           "material": 150
         },
         "waste": {
-          "food_wasted": 10,
-          "water_wasted": 0,
-          "wood_wasted": 0,
-          "stone_wasted": 0,
-          "planks_wasted": 0
+          "food": 10,
+          "water": 0,
+          "wood": 0,
+          "stone": 0,
+          "planks": 0
         },
         "resources_after": {
           "food": 600,
@@ -136,11 +136,11 @@
           "material": 300
         },
         "waste": {
-          "food_wasted": 0,
-          "water_wasted": 0,
-          "wood_wasted": 0,
-          "stone_wasted": 20,
-          "planks_wasted": 0
+          "food": 0,
+          "water": 0,
+          "wood": 0,
+          "stone": 20,
+          "planks": 0
         },
         "resources_after": {
           "food": 0,
@@ -184,11 +184,11 @@
           "material": 900
         },
         "waste": {
-          "food_wasted": 0,
-          "water_wasted": 0,
-          "wood_wasted": 50,
-          "stone_wasted": 0,
-          "planks_wasted": 0
+          "food": 0,
+          "water": 0,
+          "wood": 50,
+          "stone": 0,
+          "planks": 0
         },
         "resources_after": {
           "food": 0,
@@ -222,11 +222,11 @@
           "material": 150
         },
         "waste": {
-          "food_wasted": 0,
-          "water_wasted": 0,
-          "wood_wasted": 1,
-          "stone_wasted": 0,
-          "planks_wasted": 0
+          "food": 0,
+          "water": 0,
+          "wood": 1,
+          "stone": 0,
+          "planks": 0
         },
         "resources_after": {
           "food": 0,
@@ -260,11 +260,11 @@
           "material": 150
         },
         "waste": {
-          "food_wasted": 0,
-          "water_wasted": 0,
-          "wood_wasted": 0,
-          "stone_wasted": 0,
-          "planks_wasted": 0
+          "food": 0,
+          "water": 0,
+          "wood": 0,
+          "stone": 0,
+          "planks": 0
         },
         "resources_after": {
           "food": 600,

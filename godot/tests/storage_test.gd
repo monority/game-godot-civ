@@ -1,106 +1,96 @@
 extends "res://tests/test_case.gd"
-## Comparaison de `domain/storage` (`Storage`) et `Building` a l'oracle
-## TypeScript (`tests/fixtures/storage_oracle.json`, ecrit par
+## Comparaison de `Storage`, `Building` et `ResourceStock` a l'oracle TypeScript
+## (`tests/fixtures/storage_oracle.json`, ecrit par
 ## tools/godot/gen-storage-oracle.mjs).
 
-var _oracle_cache: Dictionary = {}
 
-
-func _oracle() -> Dictionary:
-	if _oracle_cache.is_empty():
-		var parsed: Variant = JSON.parse_string(
-			FileAccess.get_file_as_string("res://tests/fixtures/storage_oracle.json")
-		)
-		check(parsed is Dictionary, "oracle storage illisible")
-		if parsed is Dictionary:
-			_oracle_cache = parsed
-	return _oracle_cache
-
-
-func _same(actual: Variant, expected: Variant) -> bool:
-	if actual is Dictionary and expected is Dictionary:
-		if actual.size() != expected.size():
-			return false
-		for key in expected:
-			if not actual.has(key) or not _same(actual[key], expected[key]):
-				return false
-		return true
-	if actual is Array and expected is Array:
-		if actual.size() != expected.size():
-			return false
-		for index in actual.size():
-			if not _same(actual[index], expected[index]):
-				return false
-		return true
-	return actual == expected
-
-
-func _state_for(case: Dictionary) -> Dictionary:
+func _buildings(case: Dictionary) -> Dictionary:
 	var buildings := {}
 	var index := 0
-	for building in case["buildings"]:
-		buildings["b-%d" % index] = {
-			"type": building["type"],
-			"status": building["status"],
-			"active": building["active"],
-		}
+	for item in case["buildings"]:
+		var building := Building.new()
+		building.type = item["type"]
+		building.status = item["status"]
+		building.active = item["active"]
+		buildings["b-%d" % index] = building
 		index += 1
-	var resources := {}
-	for key in ["food", "water", "wood", "stone", "planks"]:
-		resources[key] = int(case["resources"][key])
-	return {"rules": Rules.resolve(), "buildings": buildings, "resources": resources}
+	return buildings
+
+
+func _resources(case: Dictionary) -> ResourceStock:
+	var stock := ResourceStock.new()
+	stock.food = int(case["resources"]["food"])
+	stock.water = int(case["resources"]["water"])
+	stock.wood = int(case["resources"]["wood"])
+	stock.stone = int(case["resources"]["stone"])
+	stock.planks = int(case["resources"]["planks"])
+	return stock
+
+
+func _stock_dict(stock: ResourceStock) -> Dictionary:
+	return {
+		"food": stock.food,
+		"water": stock.water,
+		"wood": stock.wood,
+		"stone": stock.stone,
+		"planks": stock.planks,
+	}
+
+
+func _waste_dict(waste: Storage.Waste) -> Dictionary:
+	return {
+		"food": waste.food,
+		"water": waste.water,
+		"wood": waste.wood,
+		"stone": waste.stone,
+		"planks": waste.planks,
+	}
 
 
 func test_capacities_and_waste_match_oracle() -> void:
-	for case in _oracle()["cases"]:
-		var state := _state_for(case)
-		var expected: Dictionary = case["expected"]
-		var caps: Dictionary = expected["capacities"]
-		equal(Storage.food_capacity(state), caps["food"], "%s : plafond nourriture" % case["name"])
-		equal(Storage.water_capacity(state), caps["water"], "%s : plafond eau" % case["name"])
+	var rules := Rules.resolve()
+	for case in oracle("storage")["cases"]:
+		var buildings := _buildings(case)
+		var caps: Dictionary = case["expected"]["capacities"]
+		var name: String = case["name"]
+		equal(Storage.food_capacity(rules, buildings), caps["food"], "%s : plafond nourriture" % name)
+		equal(Storage.water_capacity(rules, buildings), caps["water"], "%s : plafond eau" % name)
 		equal(
-			Storage.material_capacity(state),
+			Storage.material_capacity(rules, buildings),
 			caps["material"],
-			"%s : plafond materiaux" % case["name"],
+			"%s : plafond materiaux" % name,
 		)
-		check(
-			_same(Storage.clamp_storage(state), expected["waste"]),
-			"%s : pertes (oracle %s)" % [case["name"], str(expected["waste"])],
-		)
+		var waste := Storage.clamp_stocks(rules, _resources(case), buildings)
+		same_check(_waste_dict(waste), case["expected"]["waste"], "%s : pertes" % name)
 
 
 func test_clamped_resources_match_oracle() -> void:
-	for case in _oracle()["cases"]:
-		var state := _state_for(case)
-		Storage.clamp_storage(state)
-		check(
-			_same(state["resources"], case["expected"]["resources_after"]),
+	var rules := Rules.resolve()
+	for case in oracle("storage")["cases"]:
+		var stock := _resources(case)
+		Storage.clamp_stocks(rules, stock, _buildings(case))
+		same_check(
+			_stock_dict(stock),
+			case["expected"]["resources_after"],
 			"%s : stocks ecretes" % case["name"],
 		)
 
 
 func test_capacity_follows_its_rules() -> void:
-	var state := _state_for(_oracle()["cases"][0])
-	state["buildings"] = {}
-	state["rules"]["storage"]["food_base_capacity"] = 100
-	state["resources"] = {"food": 500, "water": 0, "wood": 0, "stone": 0, "planks": 0}
-	var waste: Dictionary = Storage.clamp_storage(state)
-	equal(waste["food_wasted"], 400, "perte avec plafond 100")
-	equal(state["resources"]["food"], 100, "stock ecrete a 100")
+	var rules := Rules.resolve()
+	rules.storage.food_base_capacity = 100
+	var stock := ResourceStock.new()
+	stock.food = 500
+	var waste := Storage.clamp_stocks(rules, stock, {})
+	equal(waste.food, 400, "perte avec plafond 100")
+	equal(stock.food, 100, "stock ecrete a 100")
 
 
 func test_clamping_twice_wastes_nothing_more() -> void:
-	var none := {
-		"food_wasted": 0,
-		"water_wasted": 0,
-		"wood_wasted": 0,
-		"stone_wasted": 0,
-		"planks_wasted": 0,
-	}
-	for case in _oracle()["cases"]:
-		var state := _state_for(case)
-		Storage.clamp_storage(state)
-		check(
-			_same(Storage.clamp_storage(state), none),
-			"%s : second ecremage sans perte" % case["name"],
-		)
+	var rules := Rules.resolve()
+	for case in oracle("storage")["cases"]:
+		var stock := _resources(case)
+		var buildings := _buildings(case)
+		Storage.clamp_stocks(rules, stock, buildings)
+		var waste := Storage.clamp_stocks(rules, stock, buildings)
+		check(waste.is_empty(), "%s : second ecremage sans perte" % case["name"])

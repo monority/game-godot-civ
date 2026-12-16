@@ -7,31 +7,12 @@
  *
  * Usage : node tools/godot/gen-rules-oracle.mjs
  */
-import { writeFileSync, mkdirSync } from "node:fs";
-import { createServer } from "vite";
+import { normalize, write_oracle, with_modules } from "./oracle.mjs";
 
 const ID_PROBES = ["standard", "impossible", 42];
 
-const snake = (key) => key.replace(/[A-Z]/g, (letter) => "_" + letter.toLowerCase());
-
-/** Normalise les cles d'un objet (champs), recursivement. */
-const normalize = (value) => {
-  if (Array.isArray(value)) return value.map(normalize);
-  if (value && typeof value === "object") {
-    return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [snake(key), normalize(item)]),
-    );
-  }
-  return value;
-};
-
-const server = await createServer({
-  server: { middlewareMode: true },
-  appType: "custom",
-  logLevel: "error",
-});
-try {
-  const difficulties = await server.ssrLoadModule("/src/content/difficulties.ts");
+await with_modules(async (load) => {
+  const difficulties = await load("/src/content/difficulties.ts");
   const standard = difficulties.DIFFICULTIES.standard;
 
   const oracle = {
@@ -49,10 +30,5 @@ try {
     })),
   };
 
-  const dir = new URL("../../godot/tests/fixtures/", import.meta.url);
-  mkdirSync(dir, { recursive: true });
-  writeFileSync(new URL("rules_oracle.json", dir), JSON.stringify(oracle, null, 2) + "\n");
-  console.log("oracle ecrit : rules_oracle.json");
-} finally {
-  await server.close();
-}
+  write_oracle("rules", oracle);
+});

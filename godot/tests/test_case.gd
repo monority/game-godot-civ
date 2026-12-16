@@ -1,9 +1,12 @@
 extends RefCounted
 ## Socle de test sans addon : une suite par fichier, des methodes `test_*`,
 ## des assertions qui notent l'echec sans arreter le test.
+## Les aides d'oracle sont partagees ici : lecture d'un JSON de
+## `tests/fixtures/`, comparaison en profondeur.
 
 var failures: Array[String] = []
 var test_name := ""
+var _oracles: Dictionary = {}
 
 
 func check(condition: bool, message: String) -> void:
@@ -13,3 +16,38 @@ func check(condition: bool, message: String) -> void:
 
 func equal(actual: Variant, expected: Variant, message: String) -> void:
 	check(actual == expected, "%s (attendu %s, obtenu %s)" % [message, str(expected), str(actual)])
+
+
+## Charge l'oracle `tests/fixtures/<name>_oracle.json` (une seule fois par suite).
+func oracle(name: String) -> Dictionary:
+	if not _oracles.has(name):
+		var path := "res://tests/fixtures/%s_oracle.json" % name
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+		check(parsed is Dictionary, "oracle %s illisible" % name)
+		_oracles[name] = parsed if parsed is Dictionary else {}
+	return _oracles[name]
+
+
+## Compare en profondeur. Le JSON de Godot relit les nombres en flottants :
+## `1 == 1.0` est accepte, un nombre a la place d'un texte ou un champ manquant
+## ne l'est pas.
+func same(actual: Variant, expected: Variant) -> bool:
+	if actual is Dictionary and expected is Dictionary:
+		if actual.size() != expected.size():
+			return false
+		for key in expected:
+			if not actual.has(key) or not same(actual[key], expected[key]):
+				return false
+		return true
+	if actual is Array and expected is Array:
+		if actual.size() != expected.size():
+			return false
+		for index in actual.size():
+			if not same(actual[index], expected[index]):
+				return false
+		return true
+	return actual == expected
+
+
+func same_check(actual: Variant, expected: Variant, message: String) -> void:
+	check(same(actual, expected), "%s (oracle %s, obtenu %s)" % [message, str(expected), str(actual)])
