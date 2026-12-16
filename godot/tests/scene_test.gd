@@ -14,6 +14,24 @@ func test_main_scene_has_camera_light_and_world_view() -> void:
 	check(scene.get_node_or_null("Sun") is DirectionalLight3D, "DirectionalLight3D absente")
 	check(scene.get_node_or_null("WorldView") is WorldView, "WorldView absente")
 	check(scene.get_node_or_null("PreviewView") is PreviewView, "PreviewView absente")
+	check(scene.get_node_or_null("SelectionView") is SelectionView, "SelectionView absente")
 	check(scene.get_node_or_null("Toolbar") is Toolbar, "Toolbar absente")
 	check(scene.get_node_or_null("Cube") == null, "cube encore present")
+	scene.free()
+
+
+func test_main_selection_marks_and_clears_building_in_scene() -> void:
+	var packed: PackedScene = load("res://main.tscn")
+	check(packed != null, "main.tscn illisible")
+	if packed == null:
+		return
+	var scene := packed.instantiate()
+	scene._ready()
+	var selection: SelectionView = scene.get_node("SelectionView")
+	check(not selection.is_shown(), "aucun repere a l'ouverture")
+	scene._select_building(Building.COLONY_CENTER_ID)
+	check(selection.is_shown(), "repere affiche apres selection")
+	equal(selection.visible_cell, OpeningContent.DEFAULT_CENTER_CELL, "case du Centre marquee")
+	scene._select_building("")
+	check(not selection.is_shown(), "repere efface apres deselection")
 	scene.free()

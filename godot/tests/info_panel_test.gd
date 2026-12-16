@@ -116,9 +116,13 @@ func test_inspector_finds_building_and_signature_tracks_changes() -> void:
 	var center := OpeningContent.DEFAULT_CENTER_CELL
 	equal(Inspector.building_at(state, center), Building.COLONY_CENTER_ID, "Centre trouve sur sa case")
 	equal(Inspector.building_at(state, Vector2i(0, 0)), "", "case libre : aucun batiment")
+	equal(Inspector.cell_of(state, Building.COLONY_CENTER_ID), center, "case du Centre")
+	equal(Inspector.cell_of(state, "inconnu"), Inspector.NO_CELL, "batiment inconnu : aucune case")
+	equal(Inspector.cell_of(state, ""), Inspector.NO_CELL, "identifiant vide : aucune case")
 	var before := WorldSignature.of(state)
 	var well := Building.create_building("w1", "well", 11, 12)
 	state.buildings["w1"] = well
+	equal(Inspector.cell_of(state, "w1"), Vector2i(11, 12), "case d'un batiment pose")
 	var site := WorldSignature.of(state)
 	check(site != before, "la signature change quand un batiment est pose")
 	well.status = "operational"

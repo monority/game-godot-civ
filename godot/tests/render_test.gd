@@ -145,3 +145,30 @@ func test_age_one_buildings_roads_and_refresh() -> void:
 	equal(view.buildings.counts.get("residence", 0), 1, "compteur non double")
 	equal(view.roads.road_cell_count, 2, "routes non doublees")
 	view.free()
+
+
+func test_selection_view_marks_moves_and_clears_cell() -> void:
+	var view := SelectionView.new()
+	check(not view.is_shown(), "aucun repere au depart")
+	view.show_cell(Vector2i(3, 4))
+	check(view.is_shown(), "repere affiche")
+	equal(view.visible_cell, Vector2i(3, 4), "case marquee")
+	var marker := view.get_node_or_null("Marker") as Node3D
+	check(marker != null, "nœud Marker present")
+	if marker == null:
+		view.free()
+		return
+	equal(marker.position, Vector3(3.5, 0.0, 4.5), "repere centre sur la case")
+	check(marker.visible, "repere visible")
+	var frame := marker.get_node_or_null("Frame") as MultiMeshInstance3D
+	check(frame != null, "cadre present")
+	if frame != null:
+		equal(frame.multimesh.instance_count, 4, "quatre barres de cadre")
+	check(marker.get_node_or_null("Pin") is MeshInstance3D, "jeton present")
+	view.show_cell(Vector2i(5, 1))
+	equal(marker.position, Vector3(5.5, 0.0, 1.5), "repere deplace")
+	equal(view.get_child_count(), 1, "un seul repere apres deplacement")
+	view.clear()
+	check(not view.is_shown(), "repere efface")
+	check(not marker.visible, "repere masque")
+	view.free()

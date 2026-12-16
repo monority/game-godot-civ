@@ -3,10 +3,11 @@ extends Node3D
 ## carte, survol de la case visee et pose des batiments et des routes par le
 ## joueur. Les regles vivent dans `Placement` et `Commands`.
 
-@onready var camera: Camera3D = $Camera3D
-@onready var world_view: WorldView = $WorldView
-@onready var preview: PreviewView = $PreviewView
-@onready var toolbar: Toolbar = $Toolbar
+var camera: Camera3D
+var world_view: WorldView
+var preview: PreviewView
+var selection: SelectionView
+var toolbar: Toolbar
 
 var state: GameState
 var rig: CameraRig
@@ -22,6 +23,11 @@ var _selected_building := ""
 
 
 func _ready() -> void:
+	camera = $Camera3D
+	world_view = $WorldView
+	preview = $PreviewView
+	selection = $SelectionView
+	toolbar = $Toolbar
 	var cell := OpeningContent.DEFAULT_CENTER_CELL
 	state = GameOpening.build(cell.x, cell.y)
 	if state.world != null:
@@ -113,8 +119,7 @@ func _handle_left(event: InputEventMouseButton) -> void:
 		return
 	var tool := toolbar.active_tool
 	if tool == Toolbar.NONE:
-		_selected_building = Inspector.building_at(state, cell)
-		_refresh_info()
+		_select_building(Inspector.building_at(state, cell))
 		return
 	if tool == Toolbar.ROAD:
 		_start_road(cell)
@@ -223,17 +228,22 @@ func _refresh_info() -> void:
 	toolbar.info_panel.set_building(state, _selected_building)
 
 
-## Selectionne un batiment (identifiant vide : aucun) et rafraichit le panneau.
+## Selectionne un batiment (identifiant vide : aucun), marque sa case dans le
+## decor et rafraichit le panneau.
 func _select_building(building_id: String) -> void:
 	_selected_building = building_id
+	var cell := Inspector.cell_of(state, building_id)
+	if cell == Inspector.NO_CELL:
+		selection.clear()
+	else:
+		selection.show_cell(cell)
 	_refresh_info()
 
 
 func _on_tool_changed(tool: String) -> void:
 	_road_dragging = false
 	_road_path = []
-	_selected_building = ""
-	_refresh_info()
+	_select_building("")
 	toolbar.set_status(ActionCopy.tool_line(tool))
 	if _has_mouse:
 		_refresh_preview_at(_last_mouse)
