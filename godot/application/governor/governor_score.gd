@@ -29,6 +29,9 @@ class Choice:
 	var type := ""
 	var site: SiteFinder.Site
 	var score := 0
+	## Non vide pour abandonner un poste mort (gisement ou terre epuises).
+	var abandon_id := ""
+	var cell := Vector2i(-1, -1)
 
 
 ## Ce que l'etat dit des manques a combler.
@@ -40,7 +43,6 @@ class Gaps:
 	var water_gap := 0
 	var bed_gap := 0
 	var renew_food := false
-	var no_wood_camp := false
 	var wood_low := false
 	var basics_ok := false
 	var housing_room := false
@@ -49,6 +51,9 @@ class Gaps:
 ## Meilleur batiment a poser, ou null si rien ne manque.
 static func choose(state: GameState, max_population: int) -> Choice:
 	var needs := _read_needs(state, max_population)
+	var cleanup := _cleanup(state, needs)
+	if cleanup != null:
+		return cleanup
 	var best: Choice = null
 	for type in BuildingCatalog.age_one_tools():
 		if SKIPPED.has(type) or not _has_hands(state, type):
@@ -83,10 +88,12 @@ static func _read_needs(state: GameState, max_population: int) -> Gaps:
 	needs.bed_gap = maxi(0, needs.target - ColonyReads.planned_beds(state))
 	needs.renew_food = (
 		ColonyReads.food_ground_left(state) < state.population * FOOD_GROUND_PER_PERSON
+		and state.resources.food < state.population
 		and supply <= needs.target + FOOD_SURPLUS_SLACK
 	)
-	needs.no_wood_camp = ColonyReads.count_type(state, "lumberCamp") == 0
-	needs.wood_low = needs.no_wood_camp and state.resources.wood < WOOD_RESERVE
+	needs.wood_low = (
+		state.resources.wood < WOOD_RESERVE and ColonyReads.wood_per_tick(state) <= 0
+	)
 	needs.basics_ok = (
 		needs.food_gap == 0 and not needs.renew_food
 		and needs.water_gap == 0 and needs.bed_gap == 0
@@ -132,11 +139,13 @@ static func _score(state: GameState, type: String, needs: Gaps) -> int:
 	return 0
 
 
+## Meme score pour la cueillette et la chasse : l'ordre du catalogue garde la
+## cueillette d'abord (terre fixe et abondante) ; la chasse prend le relais
+## quand plus aucune terre de cueillette n'est atteignable.
 static func _food_score(type: String, needs: Gaps) -> int:
 	if needs.food_gap <= 0 and not needs.renew_food:
 		return 0
-	var profile := FoodGrounds.post_profile(type)
-	var score := 300 + needs.food_gap * 15 + profile.yield_per_tick * 2
+	var score := 300 + needs.food_gap * 15
 	if needs.renew_food:
 		score += 40
 	return score
@@ -164,3 +173,53 @@ static func _campfire_score(state: GameState, needs: Gaps) -> int:
 	if ColonyReads.count_type(state, "campfire") > 0:
 		return 0
 	return 100
+
+
+## Un poste de nourriture operationnel dont la terre ou le gibier a porte est
+## epuise ne produit plus : il rend sa main avant d'en poser un autre.
+static func _cleanup(state: GameState, needs: Gaps) -> Choice:
+	if needs.food_gap > 0 or needs.renew_food:
+		var dead := _dead_food_post(state)
+		if dead != null:
+			return _abandon(dead)
+	if needs.wood_low:
+		var dead_camp := _dead_lumber_camp(state)
+		if dead_camp != null:
+			return _abandon(dead_camp)
+	return null
+
+
+static func _dead_food_post(state: GameState) -> Building:
+	var ids: Array = state.buildings.keys()
+	ids.sort()
+	for id in ids:
+		var building: Building = state.buildings[id]
+		if building.status != "operational":
+			continue
+		if FoodGrounds.post_profile(building.type) == null:
+			continue
+		if FoodGrounds.ground_in_reach(state, building) <= 0:
+			return building
+	return null
+
+
+static func _dead_lumber_camp(state: GameState) -> Building:
+	var ids: Array = state.buildings.keys()
+	ids.sort()
+	for id in ids:
+		var building: Building = state.buildings[id]
+		if building.status != "operational" or building.type != "lumberCamp":
+			continue
+		if not ColonyReads.wood_camp_has_wood(state, building):
+			return building
+	return null
+
+
+static func _abandon(building: Building) -> Choice:
+	var choice := Choice.new()
+	choice.action = "abandon"
+	choice.type = building.type
+	choice.cell = Vector2i(building.x, building.y)
+	choice.abandon_id = building.id
+	choice.score = 1000
+	return choice

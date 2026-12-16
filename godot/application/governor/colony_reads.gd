@@ -72,6 +72,28 @@ static func food_ground_left(state: GameState) -> int:
 	return total
 
 
+## Bois reel par tick : chaque camp de bucherons qui atteint encore un
+## gisement de bois voisin donne son rendement nominal (2). Un camp dont les
+## voisins sont epuises ne compte plus : le gouverneur en pose un autre.
+static func wood_per_tick(state: GameState) -> int:
+	var total := 0
+	for building: Building in state.buildings.values():
+		if wood_camp_has_wood(state, building):
+			total += Extraction.WOOD_PER_LUMBER_CAMP_PER_TICK
+	return total
+
+
+## Vrai si ce camp de bucherons atteint encore un gisement de bois voisin.
+static func wood_camp_has_wood(state: GameState, building: Building) -> bool:
+	if building.type != "lumberCamp":
+		return false
+	for cell in Cells.diamond_cells(building.x, building.y, Extraction.LUMBER_CAMP_REACH):
+		var deposit: Deposit = state.wood_deposits.get(Cells.cell_key(cell.x, cell.y))
+		if deposit != null and deposit.remaining > 0:
+			return true
+	return false
+
+
 ## Eau reelle par tick : puits actifs au nominal (10 par puits a l'age 1).
 static func water_per_tick(state: GameState) -> int:
 	return count_active(state, "well") * Production.nominal_water_per_well(state)

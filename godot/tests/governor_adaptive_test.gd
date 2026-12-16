@@ -60,3 +60,118 @@ func test_governor_does_not_place_workplace_without_hands() -> void:
 	equal(str(result["type"]), "residence", "sans main : seul un toit (sans emploi) est pose")
 	equal(ColonyReads.count_type(state, "gatheringHut"), 0, "aucun poste sans main")
 	equal(ColonyReads.count_type(state, "well"), 0, "aucun puits sans main")
+
+
+func test_governor_abandons_dead_hut_and_seeks_fresh_food() -> void:
+	var state := _fresh()
+	var hut_site := SiteFinder.find(state, "gatheringHut")
+	check(hut_site != null, "case de cueillette")
+	if hut_site == null:
+		return
+	Commands.place_building(state, "gatheringHut", hut_site.cell.x, hut_site.cell.y)
+	var hut: Building = state.buildings["building-1"]
+	hut.status = "operational"
+	for cell in FoodGrounds.post_reach_cells(hut.x, hut.y, FoodGrounds.FOOD_HUT_REACH):
+		var deposit: Deposit = state.food_deposits.get(Cells.cell_key(cell.x, cell.y))
+		if deposit != null and FoodGrounds.ground_kind(deposit) == "forage":
+			deposit.remaining = 0
+	state.resources.food = 0
+	var governor := Governor.new()
+	var abandon := governor.play_turn(state)
+	check(bool(abandon["ok"]), "abandon accepte")
+	equal(str(abandon["action"]), "abandon", "poste mort abandonne")
+	equal(ColonyReads.count_type(state, "gatheringHut"), 0, "hutte epuisee retiree")
+	equal(
+		ActionCopy.governor_action_line(abandon),
+		"Gouverneur abandonne : Hutte de cueillette (%d,%d)." % [hut_site.cell.x, hut_site.cell.y],
+		"ligne d'abandon",
+	)
+	var rebuilt := governor.play_turn(state)
+	check(bool(rebuilt["ok"]), "nouvelle pose acceptee")
+	equal(str(rebuilt["action"]), "food", "nouvelle nourriture cherchee")
+	equal(ColonyReads.count_type(state, "gatheringHut"), 1, "nouvelle hutte posee")
+	check(rebuilt["cell"] != hut_site.cell, "autre case que la hutte morte")
+	check(ColonyReads.food_ground_left(state) > 0, "terre fraiche atteignable")
+
+
+func test_governor_abandons_dead_lumber_camp_and_seeks_wood() -> void:
+	var state := _fresh()
+	var hut_site := SiteFinder.find(state, "gatheringHut")
+	var well_site := SiteFinder.find(state, "well")
+	check(hut_site != null and well_site != null, "cases de base")
+	if hut_site == null or well_site == null:
+		return
+	Commands.place_building(state, "gatheringHut", hut_site.cell.x, hut_site.cell.y)
+	Commands.place_building(state, "well", well_site.cell.x, well_site.cell.y)
+	state.resources.stone = 10
+	var camp_site := SiteFinder.find(state, "lumberCamp")
+	check(camp_site != null, "case de camp")
+	if camp_site == null:
+		return
+	var placed := Commands.place_building(state, "lumberCamp", camp_site.cell.x, camp_site.cell.y)
+	check(bool(placed["ok"]), "camp pose : %s" % str(placed.get("reason", "")))
+	var camp: Building = null
+	for building: Building in state.buildings.values():
+		if building.type == "lumberCamp":
+			camp = building
+	check(camp != null, "camp present")
+	if camp == null:
+		return
+	camp.status = "operational"
+	for cell in Cells.diamond_cells(camp.x, camp.y, Extraction.LUMBER_CAMP_REACH):
+		var deposit: Deposit = state.wood_deposits.get(Cells.cell_key(cell.x, cell.y))
+		if deposit != null:
+			deposit.remaining = 0
+	state.resources.wood = 10
+	var governor := Governor.new()
+	var abandon := governor.play_turn(state)
+	equal(str(abandon["action"]), "abandon", "camp mort abandonne")
+	equal(ColonyReads.count_type(state, "lumberCamp"), 0, "camp epuise retire")
+	var rebuilt := governor.play_turn(state)
+	check(bool(rebuilt["ok"]), "nouveau camp accepte")
+	equal(str(rebuilt["action"]), "wood", "nouvelle source de bois cherchee")
+	equal(ColonyReads.count_type(state, "lumberCamp"), 1, "nouveau camp pose")
+	check(rebuilt["cell"] != camp_site.cell, "autre case que le camp mort")
+	equal(ColonyReads.wood_per_tick(state), 2, "bois de nouveau mobilisable")
+
+func test_governor_sustains_food_and_wood_over_long_run() -> void:
+	var state := _fresh()
+	var governor := Governor.new()
+	var broken := 0
+	var hungry := 0
+	var abandoned := 0
+	for turn in range(900):
+		Simulation.step_simulation(state)
+		var result := governor.play_turn(state)
+		if not GameAudit.check(state).is_empty():
+			broken += 1
+		if turn >= 10 and state.resources.food <= 0:
+			hungry += 1
+		if str(result["action"]) == "abandon":
+			abandoned += 1
+	equal(broken, 0, "aucune violation sur 900 ticks")
+	equal(hungry, 0, "jamais sans nourriture apres le demarrage")
+	equal(state.population, 8, "village tenu a 8 habitants")
+	check(abandoned >= 1, "postes epuises abandonnes (%d)" % abandoned)
+	check(ColonyReads.food_supply_per_tick(state) >= 8, "nourriture couverte")
+
+
+func test_governor_keeps_gathering_when_food_stock_is_high() -> void:
+	var state := _fresh()
+	var hut_site := SiteFinder.find(state, "gatheringHut")
+	check(hut_site != null, "case de cueillette")
+	if hut_site == null:
+		return
+	Commands.place_building(state, "gatheringHut", hut_site.cell.x, hut_site.cell.y)
+	var reachable: Array[String] = []
+	for cell in FoodGrounds.post_reach_cells(hut_site.cell.x, hut_site.cell.y, FoodGrounds.FOOD_HUT_REACH):
+		var key := Cells.cell_key(cell.x, cell.y)
+		var deposit: Deposit = state.food_deposits.get(key)
+		if deposit != null and FoodGrounds.ground_kind(deposit) == "forage":
+			deposit.remaining = 0
+			reachable.append(key)
+	if not reachable.is_empty():
+		(state.food_deposits[reachable[0]] as Deposit).remaining = 40
+	state.resources.food = 100
+	var result := Governor.new().play_turn(state)
+	equal(str(result["action"]), "water", "stock haut : pas de nouvelle cueillette")

@@ -28,6 +28,9 @@ func play_turn(state: GameState) -> Dictionary:
 	var choice := GovernorScore.choose(state, max_population)
 	if choice == null:
 		return _remember(true, "idle", "", NO_CELL, NO_CELL, "")
+	if choice.abandon_id != "":
+		state.buildings.erase(choice.abandon_id)
+		return _remember(true, choice.action, choice.type, choice.cell, NO_CELL, "")
 	var site := choice.site
 	var placed := _place(state, choice.type, site)
 	if bool(placed["ok"]):

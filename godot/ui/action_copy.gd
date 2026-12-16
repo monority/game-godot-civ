@@ -67,6 +67,8 @@ static func governor_action_line(result: Dictionary) -> String:
 	var definition: Dictionary = BuildingCatalog.definition(type)
 	var name := str(definition.get("display_name", type))
 	var cell: Vector2i = result.get("cell", Vector2i.ZERO)
+	if str(result.get("action", "")) == "abandon":
+		return "Gouverneur abandonne : %s (%d,%d)." % [name, cell.x, cell.y]
 	return "Gouverneur pose : %s (%d,%d)." % [name, cell.x, cell.y]
 
 
