@@ -194,6 +194,7 @@ func _after_change() -> void:
 ## Horloge : fait avancer la simulation selon la vitesse choisie, puis met a
 ## jour la barre des ressources ; le decor n'est reconstruit que s'il change.
 func _advance_time(delta: float) -> void:
+	worker_view.time_scale = float(maxi(0, clock.speed))
 	if not clock.advance(state, delta):
 		return
 	_refresh_info()

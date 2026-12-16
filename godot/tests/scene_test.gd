@@ -106,6 +106,27 @@ func test_g_key_toggles_governor_in_scene() -> void:
 	scene.free()
 
 
+func test_pause_freezes_time_and_animation_in_scene() -> void:
+	var packed: PackedScene = load("res://main.tscn")
+	check(packed != null, "main.tscn illisible")
+	if packed == null:
+		return
+	var scene := packed.instantiate()
+	scene._ready()
+	scene.clock.set_speed(4)
+	scene._process(0.5)
+	equal(scene.worker_view.time_scale, 4.0, "4x : animation a 4x")
+	var tick: int = scene.state.tick
+	scene._handle_key(_key(KEY_SPACE))
+	scene._process(3.0)
+	equal(scene.state.tick, tick, "pause : le tick ne bouge plus")
+	equal(scene.worker_view.time_scale, 0.0, "pause : animation a zero")
+	scene._handle_key(_key(KEY_SPACE))
+	scene._process(0.1)
+	equal(scene.worker_view.time_scale, 4.0, "reprise : animation a 4x")
+	scene.free()
+
+
 func _key(code: Key) -> InputEventKey:
 	var event := InputEventKey.new()
 	event.physical_keycode = code

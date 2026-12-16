@@ -65,6 +65,21 @@ func test_worker_stays_on_manned_site_and_swings_hammer() -> void:
 	view.free()
 
 
+func test_animation_scale_freezes_tokens_on_pause() -> void:
+	var state := _carrier_state(60)
+	var view := WorkerView.new()
+	view.bind(state)
+	var token := view.carrier_tokens[0]
+	var start := token.position
+	view.time_scale = 0.0
+	view._process(1.0)
+	equal(token.position, start, "pause : le porteur ne bouge plus")
+	view.time_scale = 2.0
+	view._process(0.5)
+	check(token.position.distance_to(start) > 0.1, "2x : le porteur avance plus vite")
+	view.free()
+
+
 func test_carriers_walk_only_in_autumn_with_work() -> void:
 	var state := _carrier_state(60)
 	var view := WorkerView.new()

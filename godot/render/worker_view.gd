@@ -20,6 +20,8 @@ const MAX_VILLAGERS := 4
 
 var _state: GameState
 var _elapsed := 0.0
+## Vitesse de l'animation : 0 = pause (jetons figes), 1 = 1x, 2 = 2x, 4 = 4x.
+var time_scale := 1.0
 var _signature := ""
 var _sites: Array[Building] = []
 var _trips: Array[Dictionary] = []
@@ -40,7 +42,10 @@ func bind(state: GameState) -> void:
 
 
 func _process(delta: float) -> void:
-	advance(delta)
+	if time_scale <= 0.0:
+		advance(0.0)
+		return
+	advance(delta * time_scale)
 
 
 ## Avance l'animation de `delta` secondes et place les jetons.
