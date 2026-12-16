@@ -1,0 +1,80 @@
+extends "res://tests/test_case.gd"
+## Vues de rendu primitif : terrain, foret libre, reperes de gisements.
+
+func test_terrain_view_builds_mountains_and_obstacles() -> void:
+	var state := PreviewState.build()
+	check(state.world != null, "monde cree")
+	if state.world == null:
+		return
+	var terrain := TerrainView.new()
+	terrain.build(state.world, WorldContent.WORLD_CONFIG["blocked_cells"])
+	equal(terrain.mountain_count, 35, "pics de massif")
+	equal(
+		terrain.obstacle_count,
+		state.world.blocked_cells.size() - 35,
+		"rochers d'obstacles",
+	)
+	check(terrain.get_node_or_null("Ground") is MeshInstance3D, "sol present")
+	check(terrain.get_node_or_null("TilesLight") is MultiMeshInstance3D, "damier clair")
+	check(terrain.get_node_or_null("TilesDark") is MultiMeshInstance3D, "damier sombre")
+	var mountains := terrain.get_node_or_null("Mountains")
+	check(mountains is MultiMeshInstance3D, "massifs presents")
+	if mountains is MultiMeshInstance3D:
+		equal(mountains.multimesh.instance_count, 35, "instances de massif")
+	terrain.free()
+
+
+func test_forest_spots_are_free_deterministic_and_off_grid() -> void:
+	var state := PreviewState.build()
+	check(state.world != null, "monde cree")
+	if state.world == null:
+		return
+	var forests: Array = WorldContent.WORLD_CONFIG["forests"]
+	var first := ForestView.tree_spots(state.world, forests)
+	var second := ForestView.tree_spots(state.world, forests)
+	var expected := 0
+	for zone in forests:
+		expected += int(zone["trees"])
+	check(expected > 0, "zones de foret non vides")
+	equal(first.size(), expected, "un arbre par place prevue")
+	same_check(first, second, "positions deterministes")
+	var off_grid := 0
+	for spot in first:
+		var x := float(spot["x"])
+		var y := float(spot["y"])
+		check(
+			x > 0.0 and y > 0.0 and x < float(state.world.width) and y < float(state.world.height),
+			"arbre sur la carte",
+		)
+		check(not state.world.is_blocked(floori(x), floori(y)), "arbre hors case bloquee")
+		if absf(x - floorf(x) - 0.5) > 0.01 or absf(y - floorf(y) - 0.5) > 0.01:
+			off_grid += 1
+	equal(off_grid, first.size(), "arbres hors grille")
+	var blocked_zone := [
+		{"x": 16.5, "y": 20.5, "radius_x": 0.2, "radius_y": 0.2, "trees": 5},
+	]
+	equal(
+		ForestView.tree_spots(state.world, blocked_zone).size(),
+		0,
+		"aucun arbre sur un massif",
+	)
+
+
+func test_world_view_builds_terrain_forest_and_markers() -> void:
+	var state := PreviewState.build()
+	var view := WorldView.new()
+	view.build(state)
+	check(view.get_node_or_null("Terrain") is TerrainView, "terrain present")
+	check(view.get_node_or_null("Forest") is ForestView, "foret presente")
+	check(view.get_node_or_null("Markers") is MarkerView, "reperes presents")
+	if view.terrain == null or view.forest == null or view.markers == null:
+		view.free()
+		return
+	equal(view.terrain.mountain_count, 35, "massifs")
+	equal(view.forest.tree_count, 50, "arbres")
+	equal(view.markers.forage_count, 16, "cueillettes")
+	equal(view.markers.game_count, 6, "gibiers")
+	equal(view.markers.stone_count, 6, "pierres")
+	check(view.get_node_or_null("Forest/Trunks") is MultiMeshInstance3D, "troncs")
+	check(view.get_node_or_null("Markers/Game") is MultiMeshInstance3D, "jetons gibier")
+	view.free()

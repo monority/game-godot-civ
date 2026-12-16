@@ -47,4 +47,13 @@ const WORLD_CONFIG: Dictionary = {
 		{x = 10, y = 18, amount = 800, kind = "game"},
 		{x = 21, y = 15, amount = 800, kind = "game"},
 	],
+	## Zones de foret libre (ellipses en unites de case, arbres hors grille) :
+	## le decor vegetal, sans role de logique ; les cellules de bois restent les
+	## gisements de `wood_deposits`.
+	forests = [
+		{x = 5.0, y = 3.0, radius_x = 2.4, radius_y = 2.0, trees = 16},
+		{x = 18.0, y = 8.0, radius_x = 2.0, radius_y = 2.0, trees = 12},
+		{x = 4.5, y = 17.5, radius_x = 2.2, radius_y = 2.2, trees = 10},
+		{x = 15.0, y = 22.0, radius_x = 2.4, radius_y = 1.4, trees = 12},
+	],
 }
