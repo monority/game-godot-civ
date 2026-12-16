@@ -15,6 +15,7 @@ func test_main_scene_has_camera_light_and_world_view() -> void:
 	check(scene.get_node_or_null("WorldView") is WorldView, "WorldView absente")
 	check(scene.get_node_or_null("PreviewView") is PreviewView, "PreviewView absente")
 	check(scene.get_node_or_null("SelectionView") is SelectionView, "SelectionView absente")
+	check(scene.get_node_or_null("WorkerView") is WorkerView, "WorkerView absente")
 	check(scene.get_node_or_null("Toolbar") is Toolbar, "Toolbar absente")
 	check(scene.get_node_or_null("Cube") == null, "cube encore present")
 	scene.free()

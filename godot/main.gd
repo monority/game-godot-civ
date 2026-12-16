@@ -7,6 +7,7 @@ var camera: Camera3D
 var world_view: WorldView
 var preview: PreviewView
 var selection: SelectionView
+var worker_view: WorkerView
 var toolbar: Toolbar
 
 var state: GameState
@@ -27,9 +28,11 @@ func _ready() -> void:
 	world_view = $WorldView
 	preview = $PreviewView
 	selection = $SelectionView
+	worker_view = $WorkerView
 	toolbar = $Toolbar
 	var cell := OpeningContent.DEFAULT_CENTER_CELL
 	state = GameOpening.build(cell.x, cell.y)
+	worker_view.bind(state)
 	if state.world != null:
 		rig = CameraRig.for_world(state.world)
 		rig.apply(camera)

@@ -35,6 +35,7 @@ const TEST_SCRIPTS: Array[String] = [
 	"res://tests/camera_rig_test.gd",
 	"res://tests/toolbar_test.gd",
 	"res://tests/render_test.gd",
+	"res://tests/worker_view_test.gd",
 ]
 
 

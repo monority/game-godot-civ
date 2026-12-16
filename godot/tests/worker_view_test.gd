@@ -1,0 +1,105 @@
+extends "res://tests/test_case.gd"
+## Ouvriers et porteurs visibles : un jeton par chantier tenu par un manoeuvre,
+## un porteur par porteur de bois en automne, animation et mise a jour.
+
+func _site_state(population: int = 1) -> GameState:
+	var state := GameState.new()
+	state.world = World.create({"seed": "workers", "width": 8, "height": 8, "blocked_cells": []})
+	state.population = population
+	for item in [["building-1", "residence", 2, 2], ["building-2", "well", 4, 4]]:
+		var site := Building.create_building(item[0], item[1], item[2], item[3])
+		site.status = "underConstruction"
+		site.construction_ticks_left = 3
+		state.buildings[site.id] = site
+	return state
+
+
+func _carrier_state(tick: int = 60) -> GameState:
+	var state := GameState.new()
+	state.world = World.create({"seed": "carriers", "width": 8, "height": 8, "blocked_cells": []})
+	state.tick = tick
+	state.population = 5
+	state.resources.wood = 10
+	var center := Building.create_building(Building.COLONY_CENTER_ID, "colonyCenter", 4, 4)
+	center.status = "operational"
+	state.buildings[center.id] = center
+	var house := Building.create_building("building-1", "residence", 4, 6)
+	house.status = "operational"
+	house.active = true
+	house.wood = 0
+	state.buildings[house.id] = house
+	return state
+
+
+func test_worker_stays_on_manned_site_and_swings_hammer() -> void:
+	var state := _site_state()
+	var view := WorkerView.new()
+	view.bind(state)
+	equal(view.worker_tokens.size(), 1, "un ouvrier pour le premier chantier")
+	equal(view.carrier_tokens.size(), 0, "aucun porteur sans automne")
+	var token := view.worker_tokens[0]
+	var offset := Vector2(token.position.x - 2.5, token.position.z - 2.5).length()
+	check(absf(offset - 0.36) < 0.01, "ouvrier au bord de la case du chantier")
+	check(token.get_node_or_null("Helmet") is MultiMeshInstance3D, "casque present")
+	check(token.get_node_or_null("Hammer") is Node3D, "marteau present")
+	var hammer := token.get_node_or_null("Hammer") as Node3D
+	var first := hammer.rotation.x
+	view.advance(0.1)
+	var second := hammer.rotation.x
+	check(absf(first - second) > 0.05, "le marteau bouge")
+	equal(view.worker_tokens.size(), 1, "toujours un seul jeton")
+	state.buildings.erase("building-1")
+	view.advance(0.1)
+	equal(view.worker_tokens.size(), 1, "l'ouvrier suit le chantier suivant")
+	var moved := view.worker_tokens[0].position
+	check(Vector2(moved.x - 4.5, moved.z - 4.5).length() < 0.5, "ouvrier sur la case (4,4)")
+	state.population = 2
+	state.buildings["building-1"] = Building.create_building("building-1", "residence", 2, 2)
+	(state.buildings["building-1"] as Building).status = "underConstruction"
+	(state.buildings["building-1"] as Building).construction_ticks_left = 3
+	view.sync()
+	equal(view.worker_tokens.size(), 2, "deux mains libres, deux ouvriers")
+	state.buildings.clear()
+	view.sync()
+	equal(view.worker_tokens.size(), 0, "aucun chantier, aucun ouvrier")
+	view.free()
+
+
+func test_carriers_walk_only_in_autumn_with_work() -> void:
+	var state := _carrier_state(60)
+	var view := WorkerView.new()
+	view.bind(state)
+	equal(Heating.carrier_count(state), 1, "un porteur en automne")
+	equal(view.carrier_tokens.size(), 1, "un porteur visible")
+	var token := view.carrier_tokens[0]
+	check(token.get_node_or_null("Pack") is MultiMeshInstance3D, "sac de bois")
+	check(token.get_node_or_null("Helmet") == null, "pas de casque")
+	var start := token.position
+	view.advance(0.5)
+	var moved := token.position
+	check(start.distance_to(moved) > 0.1, "le porteur marche")
+	check(moved.x > 4.0 and moved.x < 5.0, "porteur sur l'axe du trajet")
+	check(moved.z >= 4.2 and moved.z <= 6.4, "porteur entre le Centre et la maison")
+	state.tick = 0
+	view.sync()
+	equal(view.carrier_tokens.size(), 0, "aucun porteur au printemps")
+	state.tick = 60
+	(state.buildings["building-1"] as Building).wood = Heating.house_chest_capacity(state)
+	view.sync()
+	equal(view.carrier_tokens.size(), 0, "aucun porteur quand les coffres sont pleins")
+	view.free()
+
+
+func test_main_scene_binds_worker_view() -> void:
+	var packed: PackedScene = load("res://main.tscn")
+	check(packed != null, "main.tscn illisible")
+	if packed == null:
+		return
+	var scene := packed.instantiate()
+	scene._ready()
+	check(scene.worker_view is WorkerView, "WorkerView liee a la scene")
+	var result := Commands.place_building(scene.state, "residence", 10, 10)
+	check(bool(result["ok"]), "maison posee a cote du Centre")
+	scene.worker_view.sync()
+	equal(scene.worker_view.worker_tokens.size(), 1, "un ouvrier sur le chantier pose")
+	scene.free()

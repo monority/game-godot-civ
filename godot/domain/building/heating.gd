@@ -131,13 +131,9 @@ static func _reachable_houses(state: GameState, houses: Array[Building]) -> Arra
 	return reached
 
 
-## Livraison : les porteurs versent la pile dans les coffres, la maison la
-## plus vide d'abord (a egalite, identifiant). Ne cree ni ne detruit du bois.
-static func deliver_wood(state: GameState) -> DeliveryRun:
-	var run := DeliveryRun.new()
-	run.carriers = carrier_count(state)
-	if run.carriers == 0:
-		return run
+## Maisons que la livraison vise ce tick : atteignables et coffre non plein,
+## la plus vide d'abord (a egalite, identifiant).
+static func delivery_targets(state: GameState) -> Array[Building]:
 	var capacity := house_chest_capacity(state)
 	var targets: Array[Building] = []
 	for house in _reachable_houses(state, _active_houses(state)):
@@ -148,6 +144,18 @@ static func deliver_wood(state: GameState) -> DeliveryRun:
 			return a.wood < b.wood
 		return a.id < b.id
 	)
+	return targets
+
+
+## Livraison : les porteurs versent la pile dans les coffres, la maison la
+## plus vide d'abord (a egalite, identifiant). Ne cree ni ne detruit du bois.
+static func deliver_wood(state: GameState) -> DeliveryRun:
+	var run := DeliveryRun.new()
+	run.carriers = carrier_count(state)
+	if run.carriers == 0:
+		return run
+	var capacity := house_chest_capacity(state)
+	var targets := delivery_targets(state)
 	var budget := run.carriers * HeatingContent.WOOD_PER_CARRIER_PER_TICK
 	for house in targets:
 		var take := mini(
