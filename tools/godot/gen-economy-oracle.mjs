@@ -43,6 +43,15 @@ const DEPOTS = Array.from({ length: 12 }, (_, index) =>
   other("depot", 10 + index, 20),
 );
 
+const WATER_CASES = [
+  { name: "no_thirst_calm", pressure: 0, stock: 0, population: 4, wells: 0, money: 10, unserved_paid: 0 },
+  { name: "below_grave_with_unserved", pressure: 74, stock: 0, population: 3, wells: 0, money: 10, unserved_paid: 3 },
+  { name: "at_threshold_bills", pressure: 75, stock: 0, population: 4, wells: 0, money: 10, unserved_paid: 4 },
+  { name: "partial_stock_poor_treasury", pressure: 100, stock: 3, population: 10, wells: 0, money: 2, unserved_paid: 7 },
+  { name: "covered_by_well", pressure: 90, stock: 0, population: 10, wells: 1, money: 5, unserved_paid: 0 },
+  { name: "two_wells_cover_twelve", pressure: 100, stock: 0, population: 12, wells: 2, money: 0, unserved_paid: 0 },
+];
+
 const CASES = [
   {
     name: "stone_age_everything_zero",
@@ -159,6 +168,10 @@ await with_modules(async (load) => {
   const economy = await load("/src/domain/economy/economy.ts");
   const bills = await load("/src/domain/economy/economy.bills.ts");
   const road = await load("/src/domain/road/road.ts");
+  const production = await load("/src/domain/production/production.ts");
+  const water = await load("/src/domain/water/water.ts");
+  const difficulties = await load("/src/content/difficulties.ts");
+  const standardRules = difficulties.resolveRules("standard");
 
   const cases = CASES.map((item) => {
     const state = {
@@ -223,5 +236,56 @@ await with_modules(async (load) => {
     };
   });
 
-  write_oracle("economy", { cases });
+  const water_cases = WATER_CASES.map((item) => {
+    const buildings = {};
+    for (let index = 0; index < item.wells; index += 1) {
+      buildings["w-" + index] = {
+        id: "w-" + index,
+        type: "well",
+        x: index,
+        y: 0,
+        status: "operational",
+        active: true,
+        staffed: true,
+      };
+    }
+    const state = {
+      age: 2,
+      population: item.population,
+      buildings,
+      roads: {},
+      researchedTechs: [],
+      events: [],
+      restingWorkplaces: {},
+      resources: {
+        food: 0,
+        water: item.stock,
+        money: item.money,
+        wood: 0,
+        stone: 0,
+        planks: 0,
+        tools: 0,
+      },
+      waterPressure: item.pressure,
+      rules: standardRules,
+    };
+    const water_production = production.waterProductionPerTick(state);
+    const water_served = water.waterServed(item.stock, water_production, item.population);
+    const bill = bills.waterEmergencyCostPerTick(state);
+    const pay = bills.payWaterEmergency(state, item.unserved_paid);
+    const money_after = state.resources.money;
+    return {
+      name: item.name,
+      pressure: item.pressure,
+      water_stock: item.stock,
+      water_production,
+      water_served,
+      population: item.population,
+      unserved_paid: item.unserved_paid,
+      money: item.money,
+      expected: normalize({ bill, pay, money_after }),
+    };
+  });
+
+  write_oracle("economy", { cases, water_cases });
 });

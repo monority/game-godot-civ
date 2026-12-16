@@ -142,6 +142,36 @@ func test_crowding_thresholds() -> void:
 	equal(Economy.crowding_cost_per_tick(2, 45), 7, "45 habitants : 7")
 
 
+func test_water_bill_matches_oracle() -> void:
+	for case in oracle("economy")["water_cases"]:
+		var rules: Rules = Rules.resolve()
+		var pressure := int(case["pressure"])
+		var expected: Dictionary = case["expected"]
+		var name: String = case["name"]
+		equal(
+			Water.served(int(case["water_stock"]), int(case["water_production"]), int(case["population"])),
+			case["water_served"],
+			"%s : colons servis" % name,
+		)
+		equal(
+			Economy.water_emergency_cost_per_tick(
+				pressure, int(case["water_stock"]), int(case["water_production"]),
+				int(case["population"]), rules,
+			),
+			expected["bill"],
+			"%s : facture d'eau" % name,
+		)
+		var stock := ResourceStock.new()
+		stock.water = int(case["water_stock"])
+		stock.money = int(case["money"])
+		equal(
+			Economy.pay_water_emergency(pressure, int(case["unserved_paid"]), rules, stock),
+			expected["pay"],
+			"%s : facture d'eau payee" % name,
+		)
+		equal(stock.money, expected["money_after"], "%s : tresorerie apres facture d'eau" % name)
+
+
 func test_add_money_clamps_at_zero() -> void:
 	var stock := ResourceStock.new()
 	stock.add_money(5)

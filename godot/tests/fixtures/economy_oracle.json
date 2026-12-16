@@ -568,5 +568,97 @@
         "money_after_crowding": 0
       }
     }
+  ],
+  "water_cases": [
+    {
+      "name": "no_thirst_calm",
+      "pressure": 0,
+      "water_stock": 0,
+      "water_production": 0,
+      "water_served": 0,
+      "population": 4,
+      "unserved_paid": 0,
+      "money": 10,
+      "expected": {
+        "bill": 0,
+        "pay": 0,
+        "money_after": 10
+      }
+    },
+    {
+      "name": "below_grave_with_unserved",
+      "pressure": 74,
+      "water_stock": 0,
+      "water_production": 0,
+      "water_served": 0,
+      "population": 3,
+      "unserved_paid": 3,
+      "money": 10,
+      "expected": {
+        "bill": 0,
+        "pay": 0,
+        "money_after": 10
+      }
+    },
+    {
+      "name": "at_threshold_bills",
+      "pressure": 75,
+      "water_stock": 0,
+      "water_production": 0,
+      "water_served": 0,
+      "population": 4,
+      "unserved_paid": 4,
+      "money": 10,
+      "expected": {
+        "bill": 4,
+        "pay": 4,
+        "money_after": 6
+      }
+    },
+    {
+      "name": "partial_stock_poor_treasury",
+      "pressure": 100,
+      "water_stock": 3,
+      "water_production": 0,
+      "water_served": 3,
+      "population": 10,
+      "unserved_paid": 7,
+      "money": 2,
+      "expected": {
+        "bill": 7,
+        "pay": 7,
+        "money_after": 0
+      }
+    },
+    {
+      "name": "covered_by_well",
+      "pressure": 90,
+      "water_stock": 0,
+      "water_production": 10,
+      "water_served": 10,
+      "population": 10,
+      "unserved_paid": 0,
+      "money": 5,
+      "expected": {
+        "bill": 0,
+        "pay": 0,
+        "money_after": 5
+      }
+    },
+    {
+      "name": "two_wells_cover_twelve",
+      "pressure": 100,
+      "water_stock": 0,
+      "water_production": 20,
+      "water_served": 12,
+      "population": 12,
+      "unserved_paid": 0,
+      "money": 0,
+      "expected": {
+        "bill": 0,
+        "pay": 0,
+        "money_after": 0
+      }
+    }
   ]
 }

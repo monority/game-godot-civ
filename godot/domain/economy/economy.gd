@@ -10,12 +10,14 @@ extends RefCounted
 ## et une fermeture du commerce divise le plancher des ateliers par deux
 ## (arrondi au dessus). Entretien = 1 par batiment operationnel non exempte,
 ## a partir de l'age 3. Entassement = 1 par tranche de 5 habitants au-dessus
-## de 10, a partir de l'age 2. L'age 1 n'a pas d'argent.
+## de 10, a partir de l'age 2. Facture d'eau d'urgence = 1 par coloniste non
+## servi a partir de la bande grave (loi de l'eau, `Water`). L'age 1 n'a pas
+## d'argent.
 ##
 ## Chaque fonction recoit ce qu'elle lit en parametres types : l'age, la
 ## population, les batiments, les cases de route (ensemble "x,y" -> true),
 ## les technologies recherchees, la fermeture du commerce et les planches du
-## tick. La facture d'eau d'urgence attend le lot `water`.
+## tick.
 
 ## L'argent n'existe pas a l'age de pierre : il nait avec l'age 2.
 const MONEY_START_AGE := 2
@@ -178,5 +180,32 @@ static func pay_maintenance(age: int, buildings: Dictionary, resources: Resource
 ## Paie l'entassement du tick ; l'argent est borne a 0 et la somme due rendue.
 static func pay_crowding(age: int, population: int, resources: ResourceStock) -> int:
 	var owed := crowding_cost_per_tick(age, population)
+	resources.add_money(-owed)
+	return owed
+
+
+## Facture d'eau d'urgence, projection : ce que le tick suivant facturera.
+## Les colons servis viennent de la loi de l'eau (stock + production du tick) ;
+## 1 argent par coloniste non servi a partir de la bande grave.
+static func water_emergency_cost_per_tick(
+	pressure: int,
+	water_stock: int,
+	water_production: int,
+	population: int,
+	rules: Rules,
+) -> int:
+	var served := Water.served(water_stock, water_production, population)
+	return Water.emergency_cost(pressure, population - served, rules)
+
+
+## Paie la facture d'eau d'urgence du tick ; l'argent est borne a 0 et la
+## somme due rendue.
+static func pay_water_emergency(
+	pressure: int,
+	unserved: int,
+	rules: Rules,
+	resources: ResourceStock,
+) -> int:
+	var owed := Water.emergency_cost(pressure, unserved, rules)
 	resources.add_money(-owed)
 	return owed
