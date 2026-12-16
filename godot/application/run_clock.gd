@@ -4,8 +4,9 @@ extends RefCounted
 ## `advance` fait avancer l'etat du nombre de ticks ecoules ; elle ne touche
 ## ni l'interface ni le decor.
 
-## Ticks de simulation par seconde a la vitesse 1×.
-const TICKS_PER_SECOND := 2.0
+## Ticks de simulation par seconde a la vitesse 1× : 0,5 tick/s, soit un tick
+## toutes les 2 s (Step215 : rythme lent demande par le proprietaire).
+const TICKS_PER_SECOND := 0.5
 
 var speed := 1
 var resume_speed := 1

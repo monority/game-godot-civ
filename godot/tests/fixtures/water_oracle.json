@@ -2,13 +2,13 @@
   "rules": {
     "standard": {
       "pressure_max": 100,
-      "pressure_gain_at_blackout": 4,
+      "pressure_gain_at_blackout": 1,
       "pressure_recovery_per_tick": 1,
       "crisis_max_ticks": 10
     },
     "short_fuse": {
       "pressure_max": 40,
-      "pressure_gain_at_blackout": 4,
+      "pressure_gain_at_blackout": 1,
       "pressure_recovery_per_tick": 1,
       "crisis_max_ticks": 2
     }
@@ -125,13 +125,13 @@
       "served": 0,
       "need": 10,
       "rules": "standard",
-      "expected": 4
+      "expected": 1
     },
     {
       "served": 4,
       "need": 10,
       "rules": "standard",
-      "expected": 2
+      "expected": 1
     },
     {
       "served": 7,
@@ -149,7 +149,7 @@
       "served": 0,
       "need": 4,
       "rules": "short_fuse",
-      "expected": 4
+      "expected": 1
     }
   ],
   "update_cases": [

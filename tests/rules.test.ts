@@ -61,7 +61,7 @@ describe("rules — la simulation les lit", () => {
     // l'ouverture par défaut en porte un, l'ouverture `village` non.
     const standard = createInitialState(CONFIG);
     updateSatisfaction(standard, 0, 0);
-    expect(standard.satisfaction).toBe(98); // pente livrée : 2 points
+    expect(standard.satisfaction).toBe(99); // pente livrée : 1 point (Step215)
 
     const harsh = createInitialState(CONFIG);
     harsh.rules.satisfaction.decayPerTick = 7;

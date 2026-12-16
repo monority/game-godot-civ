@@ -11,6 +11,9 @@ import { SEASONS, SEASON_LENGTH_TICKS } from "@/content/seasons.js";
  * with 15-tick seasons a YEAR went by in 30 seconds, and nobody had written the
  * number down. These assertions exist so the next tuning of the tick, the speeds
  * or the season length has to say, in seconds, what a year costs the player.
+ *
+ * Step215 (owner, 2026-12-16): « il faut que ce soit très lent » — 1× is now
+ * 0,5 tick/s, so a season lasts 60 s and a year 4 minutes.
  */
 
 const YEAR_TICKS = SEASON_LENGTH_TICKS * SEASONS.length;
@@ -21,22 +24,22 @@ function seconds(ticks: number, ticksPerSecond: number): number {
 }
 
 describe("pace of the game", () => {
-  it("a year lasts two minutes at 1× — long enough to plan a winter", () => {
+  it("a year lasts four minutes at 1× — long enough to plan a winter", () => {
     expect(YEAR_TICKS).toBe(120);
-    expect(BASE_TICK_MS).toBe(1000);
-    expect(seconds(YEAR_TICKS, 1)).toBe(120);
-    // one season = 30 s at 1×; the lean one is the beat the player plans for
-    expect(seconds(SEASON_LENGTH_TICKS, 1)).toBe(30);
+    expect(BASE_TICK_MS).toBe(2000);
+    expect(seconds(YEAR_TICKS, 0.5)).toBe(240);
+    // one season = 60 s at 1×; the lean one is the beat the player plans for
+    expect(seconds(SEASON_LENGTH_TICKS, 0.5)).toBe(60);
     expect(SEASONS.filter((season) => season.lean)).toHaveLength(1);
   });
 
-  it("1× is a real crawl and 8× is exactly eight ticks a second", () => {
+  it("1× is a real crawl and 8× is exactly four ticks a second", () => {
     const paused = SPEED_SETTINGS.find((setting) => setting.id === "pause");
     const running = SPEED_SETTINGS.filter((setting) => setting.ticksPerSecond > 0);
     expect(paused?.ticksPerSecond).toBe(0);
-    expect(running[0]).toMatchObject({ id: "1x", ticksPerSecond: 1 });
-    expect(running.at(-1)).toMatchObject({ id: "8x", ticksPerSecond: 8 });
-    // a year still takes 15 s at the fastest speed: fast-forward, not teleport
-    expect(seconds(YEAR_TICKS, 8)).toBe(15);
+    expect(running[0]).toMatchObject({ id: "1x", ticksPerSecond: 0.5 });
+    expect(running.at(-1)).toMatchObject({ id: "8x", ticksPerSecond: 4 });
+    // a year still takes 30 s at the fastest speed: fast-forward, not teleport
+    expect(seconds(YEAR_TICKS, 4)).toBe(30);
   });
 });

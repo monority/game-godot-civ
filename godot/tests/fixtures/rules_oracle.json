@@ -16,7 +16,7 @@
         "material_per_large_depot": 450
       },
       "satisfaction": {
-        "decay_per_tick": 2,
+        "decay_per_tick": 1,
         "recovery_per_tick": 1,
         "discontent_threshold": 50,
         "departure_ticks": 90
@@ -26,7 +26,7 @@
       },
       "water": {
         "pressure_max": 100,
-        "pressure_gain_at_blackout": 4,
+        "pressure_gain_at_blackout": 1,
         "pressure_recovery_per_tick": 1,
         "crisis_max_ticks": 10
       }

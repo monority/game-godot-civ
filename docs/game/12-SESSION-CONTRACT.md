@@ -31,7 +31,7 @@ The UI copy, in the retained language (see §6 Q2):
 > vrai village : 14 colons, 24 bâtiments, un grenier de 100 et deux découvertes ;
 > le reste de la colonie t'appartient.
 
-One session is **50 to 120 ticks — 25 to 60 seconds of simulation at 1×**, and
+One session is **50 to 120 ticks — 100 to 240 seconds of simulation at 1×**, and
 longer only because a player reads and thinks (wall-clock time is not measured;
 no human playtest has happened). The measured minimum is executable:
 `tests/session-contract.test.ts` plays the shipped board with the repository's
@@ -63,8 +63,9 @@ Since Step152 (2026-12-04) the door to the wood chain is **agriculture**: ten
 mouths fill ten posts exactly, so the hand that works the camp has to be freed by
 a farm (three mouths per hand) instead of a fifth field of berries. That is the
 age's own lesson, and the contract's measured line now states it. `SPEED_SETTINGS` (`src/app/ui/kit.ts:14`)
-runs 1× at **1 tick per second** (halved on 2026-12-09: the app ran twice as
-fast as a slow city builder should, a year going by in 30 seconds). This page claimed "15 minutes" until 2026-12-04;
+runs 1× at **0,5 tick per second** (halved on 2026-12-09, then halved again on
+2026-12-16 — Step215, owner: « il faut que ce soit très lent » : a season lasts
+60 seconds and a year 4 minutes at 1×). This page claimed "15 minutes" until 2026-12-04;
 that number was never measured and is withdrawn rather than reworded.
 
 Re-measured 2026-12-04 (Step151, "l'âge 1 est l'âge de pierre"): the price of an

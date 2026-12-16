@@ -91,7 +91,7 @@
           "planks": 0,
           "tools": 0
         },
-        "satisfaction": 57,
+        "satisfaction": 70,
         "satisfaction_palier_ticks": 15,
         "mecontentement_ticks": 0,
         "water_pressure": 0,
@@ -311,8 +311,8 @@
           "planks": 0,
           "tools": 0
         },
-        "satisfaction": 67,
-        "satisfaction_palier_ticks": 2,
+        "satisfaction": 76,
+        "satisfaction_palier_ticks": 9,
         "mecontentement_ticks": 0,
         "water_pressure": 0,
         "water_crisis_ticks": 0,
@@ -668,10 +668,10 @@
           "planks": 0,
           "tools": 0
         },
-        "satisfaction": 88,
+        "satisfaction": 94,
         "satisfaction_palier_ticks": 6,
         "mecontentement_ticks": 0,
-        "water_pressure": 24,
+        "water_pressure": 6,
         "water_crisis_ticks": 0,
         "water_reserve_latched": false,
         "pollution": 0,
@@ -767,7 +767,7 @@
       },
       "expected": {
         "tick": 130,
-        "population": 3,
+        "population": 4,
         "resources": {
           "food": 0,
           "water": 0,
@@ -777,9 +777,9 @@
           "planks": 0,
           "tools": 0
         },
-        "satisfaction": 15,
-        "satisfaction_palier_ticks": 105,
-        "mecontentement_ticks": 15,
+        "satisfaction": 12,
+        "satisfaction_palier_ticks": 80,
+        "mecontentement_ticks": 80,
         "water_pressure": 100,
         "water_crisis_ticks": 10,
         "water_reserve_latched": true,

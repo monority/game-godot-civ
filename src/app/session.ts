@@ -59,7 +59,7 @@ export function createSession(
     renderer: createRenderer(root, state),
     ui: null,
     input: null,
-    ticksPerSecond: 1, // 1x
+    ticksPerSecond: 0.5, // 1x (Step215 : 0,5 tick/s)
     paused: false,
     lastSpeedId: "1x",
     overlayMode: "none",

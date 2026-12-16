@@ -37,7 +37,7 @@ class StorageRules:
 class SatisfactionRules:
 	extends RefCounted
 
-	var decay_per_tick := 2
+	var decay_per_tick := 1
 	var recovery_per_tick := 1
 	var discontent_threshold := 50
 	var departure_ticks := 90
@@ -64,7 +64,7 @@ class WaterRules:
 	extends RefCounted
 
 	var pressure_max := 100
-	var pressure_gain_at_blackout := 4
+	var pressure_gain_at_blackout := 1
 	var pressure_recovery_per_tick := 1
 	var crisis_max_ticks := 10
 

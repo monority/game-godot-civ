@@ -64,7 +64,11 @@ export const WATER_PRESSURE_MAX = 100;
  */
 // Step170 : références de la difficulté `standard` ; la loi reçoit les siennes
 // en paramètre (`WaterRules`), donc aucune de ces deux valeurs n'est lue ici.
-export const WATER_PRESSURE_GAIN_AT_BLACKOUT = 4;
+// Step215 (propriétaire, 2026-12-16) : « c'est pas la crise elle va pas arriver
+// d'un coup comme ça » — le gain au blackout passe de 4 à 1 point par tick,
+// avec une horloge à 0,5 tick/s : la pression monte de 0,5 point par seconde
+// au lieu de 8, et la crise met 200 s à venir de zéro au lieu de 12,5 s.
+export const WATER_PRESSURE_GAIN_AT_BLACKOUT = 1;
 /** Recovery: 1 point/tick once coverage is back to 100 % (§5, q = 1). */
 export const WATER_PRESSURE_RECOVERY_PER_TICK = 1;
 

@@ -2,7 +2,7 @@ class_name Satisfaction
 extends RefCounted
 ## Satisfaction et mecontentement — portage de la partie age 1 de
 ## `src/domain/population/satisfaction.ts`. La jauge glisse vers sa cible
-## (baisse 2 points/tick, remonte 1 point/tick), avance la bande courante, et
+## (baisse 1 point/tick, remonte 1 point/tick), avance la bande courante, et
 ## un colon s'en va apres 90 ticks consecutifs sous le seuil de mecontentement.
 ## Sans habitants ou sans Centre, la jauge ne bouge pas.
 

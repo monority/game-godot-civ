@@ -4,11 +4,12 @@
  * suspension never fast-forwards on resume.
  */
 
-/** One simulation tick at 1× — 1 000 ms, i.e. 1 tick/s (Step167-quater,
+/** One simulation tick at 1× — 2 000 ms, i.e. 0,5 tick/s (Step167-quater,
  * pacing: NOVA is a slow city builder and a year must not pass in 30 seconds).
- * Halved once already from 2 ticks/s, and the whole app read twice as fast as
- * it looked. */
-export const BASE_TICK_MS = 1000;
+ * Halved once already from 2 ticks/s, and again on 2026-12-16 (Step215,
+ * owner: « il faut que ce soit très lent ») : a season lasts 60 s and a year
+ * 4 minutes at 1×. */
+export const BASE_TICK_MS = 2000;
 
 /**
  * Milliseconds between simulation ticks at an ABSOLUTE rate.
