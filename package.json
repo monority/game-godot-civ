@@ -26,7 +26,9 @@
     "test:mutations:fast": "node tools/testing/probe-mutations.mjs --fast",
     "test:audit": "node tools/testing/audit-vacuity.mjs",
     "test:scenarios": "node tools/agent/check-scenarios.mjs",
-    "test:benches": "node tools/testing/run-benches.mjs"
+    "test:benches": "node tools/testing/run-benches.mjs",
+    "test:godot": "godot --headless --path godot --script res://tests/run.gd",
+    "oracle:godot": "node tools/godot/gen-shared-oracle.mjs"
   },
   "dependencies": {
     "three": "^0.170.0"
