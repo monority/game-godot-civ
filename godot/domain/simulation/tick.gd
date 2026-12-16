@@ -76,6 +76,7 @@ static func _advance_construction(state: GameState) -> void:
 
 ## Phases 2 a 6 : recolte, chauffage, conservation, repas, boisson, plafonds.
 static func _run_harvest(state: GameState) -> Harvest:
+	GoodsDelivery.advance_shipments(state)
 	Production.produce_food(state)
 	Gathering.produce_gathered_food(state)
 	Production.produce_water(state)

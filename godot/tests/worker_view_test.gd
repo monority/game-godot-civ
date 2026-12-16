@@ -132,3 +132,32 @@ func test_worker_walks_from_center_during_material_travel() -> void:
 	check(token.position.distance_to(Vector3(2.5, 0.0, 6.5)) < 0.5, "arrive au bord du chantier")
 	check(absf(hammer.rotation.x) > 0.01, "le marteau reprend au chantier")
 	view.free()
+
+func test_goods_carrier_walks_to_far_well() -> void:
+	var state := GameState.new()
+	state.world = World.create({"seed": "goods-view", "width": 12, "height": 12, "blocked_cells": []})
+	state.resources.wood = 30
+	var center := Building.create_building(Building.COLONY_CENTER_ID, "colonyCenter", 2, 2)
+	center.status = "operational"
+	state.buildings[center.id] = center
+	var placed := Commands.place_building(state, "well", 2, 6)
+	check(bool(placed["ok"]), "puits pose : %s" % str(placed.get("reason", "")))
+	if not bool(placed["ok"]):
+		return
+	var well: Building = state.buildings["building-1"]
+	well.status = "operational"
+	well.staffed = true
+	var view := WorkerView.new()
+	view.bind(state)
+	equal(view.carrier_tokens.size(), 0, "aucun porteur de bois au printemps")
+	equal(view.goods_tokens.size(), 1, "un porteur d'eau")
+	var token := view.goods_tokens[0]
+	check(token.get_node_or_null("Pack") is MultiMeshInstance3D, "sac d'eau")
+	equal(str(token.get_meta("kind")), "water", "nature du porteur")
+	var start := token.position
+	view.advance(0.5)
+	check(start.distance_to(token.position) > 0.1, "le porteur d'eau marche")
+	well.goods_delay_ticks = 0
+	view.sync()
+	equal(view.goods_tokens.size(), 0, "aucun porteur pour un poste voisin")
+	view.free()

@@ -24,6 +24,9 @@ var status := "operational"
 var construction_ticks_left := 0
 ## Ticks de trajet restants avant l'arrivee des materiaux (0 : aucun trajet).
 var travel_ticks_left := 0
+## Ticks que met l'eau ou la nourriture du poste a rejoindre le stock
+## (0 : livraison le jour meme, poste voisin du Centre ou cas d'oracle).
+var goods_delay_ticks := 0
 var staffed := false
 var active := true
 var level := ResidenceContent.STARTING_LEVEL

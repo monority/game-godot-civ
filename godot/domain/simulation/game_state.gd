@@ -25,6 +25,8 @@ var roads := {}
 var wood_deposits := {}
 var stone_deposits := {}
 var food_deposits := {}
+## Charges d'eau ou de nourriture en route vers le stock (`GoodsShipment`).
+var shipments: Array[GoodsShipment] = []
 ## Pollution globale, 0 a 100.
 var pollution := 0
 ## Jauge de pression hydrique, 0 a 100.

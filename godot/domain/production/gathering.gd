@@ -137,11 +137,14 @@ static func _post_take_plans(state: GameState) -> Array:
 	return plans
 
 
-## Phase de tick : les postes prennent a leur sol, la nourriture entre au
-## grenier. Rend ce qui a vraiment ete recolte.
+## Phase de tick : les postes prennent a leur sol, chaque poste envoie sa
+## recolte au grenier (directe s'il est voisin du Centre, sinon par colis).
+## Rend ce qui a vraiment ete recolte.
 static func produce_gathered_food(state: GameState) -> int:
 	var taken := 0
 	for plan in _post_take_plans(state):
+		var building: Building = plan["building"]
+		var post_taken := 0
 		for cell in plan["cells"]:
 			var key := Cells.cell_key(int(cell["x"]), int(cell["y"]))
 			var deposit: Deposit = state.food_deposits.get(key)
@@ -151,8 +154,10 @@ static func produce_gathered_food(state: GameState) -> int:
 			if amount <= 0:
 				continue
 			deposit.remaining -= amount
-			taken += amount
-	state.resources.add_food(taken)
+			post_taken += amount
+		if post_taken > 0:
+			GoodsDelivery.send(state, "food", post_taken, building)
+			taken += post_taken
 	return taken
 
 

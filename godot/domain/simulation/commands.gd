@@ -25,8 +25,10 @@ static func place_building(state: GameState, type: String, x: int, y: int) -> Di
 	var id := "building-%d" % state.building_counter
 	state.building_counter += 1
 	var building := Building.create_building(id, type, x, y)
+	var travel := ConstructionTravel.travel_ticks(state, x, y)
 	if building.status == "underConstruction":
-		building.travel_ticks_left = ConstructionTravel.travel_ticks(state, x, y)
+		building.travel_ticks_left = travel
+	building.goods_delay_ticks = maxi(0, travel - 1)
 	state.buildings[id] = building
 	return Placement.accepted()
 

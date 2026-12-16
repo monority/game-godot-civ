@@ -87,9 +87,17 @@ static func water_production_per_tick(state: GameState) -> int:
 	return produced
 
 
-## Phase 2 : l'eau des puits.
+## Phase 2 : l'eau des puits. Chaque puits envoie sa production au stock
+## central (directe s'il est voisin du Centre, sinon par colis).
 static func produce_water(state: GameState) -> void:
-	state.resources.add_water(water_production_per_tick(state))
+	for building: Building in state.buildings.values():
+		if (
+			building.type != "well"
+			or not building.is_working()
+			or Tools.is_resting_for_tools(state, building)
+		):
+			continue
+		GoodsDelivery.send(state, "water", water_per_well(state), building)
 
 
 ## Les colons mangent dans l'ordre : une partie de la colonie peut etre
