@@ -56,6 +56,10 @@ const SPECS: Dictionary = {
 	quarry = {
 		wall = {shape = "cylinder", radius = 0.3, height = 0.22, color = Color(0.596, 0.612, 0.624)},
 	},
+	campfire = {
+		wall = {shape = "cylinder", radius = 0.32, height = 0.1, color = Color(0.5, 0.48, 0.45)},
+		roof = {shape = "cone", radius = 0.16, height = 0.36, color = Color(0.96, 0.55, 0.16)},
+	},
 }
 
 ## Nombre de batiments rendus, par type.

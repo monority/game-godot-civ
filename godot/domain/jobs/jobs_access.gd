@@ -11,7 +11,7 @@ extends RefCounted
 static func is_eligible_workplace(building: Building, road_cells: Dictionary) -> bool:
 	if not building.is_active():
 		return false
-	var definition: Dictionary = BuildingContent.DEFINITIONS[building.type]
+	var definition: Dictionary = BuildingCatalog.definition(building.type)
 	if int(definition["job_capacity"]) <= 0:
 		return false
 	return Network.is_adjacent_to_cells(road_cells, building.x, building.y)

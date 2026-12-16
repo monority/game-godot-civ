@@ -65,7 +65,7 @@ static func _advance_construction(state: GameState) -> void:
 			building.travel_ticks_left -= 1
 			if building.travel_ticks_left > 0:
 				continue
-		var definition: Dictionary = BuildingContent.DEFINITIONS[building.type]
+		var definition: Dictionary = BuildingCatalog.definition(building.type)
 		var build_ticks := int(definition["construction_ticks"])
 		var pace := 1 if building.construction_ticks_left > build_ticks else 2
 		building.construction_ticks_left -= pace
@@ -82,6 +82,7 @@ static func _run_harvest(state: GameState) -> Harvest:
 	Production.produce_water(state)
 	Extraction.produce_wood(state)
 	Extraction.produce_stone(state)
+	Campfire.burn_wood(state)
 	Gathering.regrow_food_grounds(state)
 	Herds.move_game_herds(state)
 	Heating.deliver_wood(state)

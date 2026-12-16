@@ -22,14 +22,7 @@ var _layout: MarginContainer
 ## Les batiments de l'age 1 posables, dans l'ordre du catalogue (le Centre
 ## est pose par l'ouverture et ne se pose qu'une fois).
 static func building_tools() -> Array[String]:
-	var tools: Array[String] = []
-	for type in BuildingContent.DEFINITIONS:
-		var definition: Dictionary = BuildingContent.DEFINITIONS[type]
-		var age_one := int(definition["required_age"]) <= ProgressionContent.STARTING_AGE
-		var open := str(definition["requires_tech"]) == ""
-		if age_one and open and type != "colonyCenter":
-			tools.append(type)
-	return tools
+	return BuildingCatalog.age_one_tools()
 
 
 func _ready() -> void:
@@ -136,7 +129,7 @@ func _build_bar(column: VBoxContainer) -> void:
 	var tools := building_tools()
 	for index in tools.size():
 		var type := tools[index]
-		var definition: Dictionary = BuildingContent.DEFINITIONS[type]
+		var definition: Dictionary = BuildingCatalog.definition(type)
 		var button := _make_button("%d %s" % [index + 1, definition["display_name"]])
 		button.pressed.connect(_on_tool_pressed.bind(type))
 		bar.add_child(button)

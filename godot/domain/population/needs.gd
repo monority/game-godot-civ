@@ -32,6 +32,8 @@ class Inputs:
 	## Part des maisons chaudes, ou `null` hors saison de chauffe.
 	var warmth: Variant = null
 	var warmth_bonus := 0
+	## Bonus additif du feu de camp (0..12 a l'age 1).
+	var fire_bonus := 0
 
 
 static func _share(provided: int, population: int) -> float:
@@ -82,5 +84,5 @@ static func satisfaction_target(inputs: Inputs) -> int:
 	var warmth := 0.0
 	if inputs.warmth != null:
 		warmth = minf(1.0, maxf(0.0, float(inputs.warmth)))
-	var bonus := float(maxi(0, inputs.warmth_bonus)) * warmth
+	var bonus := float(maxi(0, inputs.warmth_bonus)) * warmth + float(maxi(0, inputs.fire_bonus))
 	return mini(100, roundi(base + bonus))

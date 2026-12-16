@@ -60,7 +60,7 @@ static func _check_buildings(state: GameState, problems: Array[String]) -> void:
 	var road_cells := Road.all_road_cells(state.roads)
 	for id in state.buildings:
 		var building: Building = state.buildings[id]
-		if not BuildingContent.DEFINITIONS.has(building.type):
+		if not BuildingCatalog.has_type(building.type):
 			problems.append("type inconnu : %s" % str(id))
 			continue
 		var key := Cells.cell_key(building.x, building.y)
@@ -79,7 +79,7 @@ static func _check_buildings(state: GameState, problems: Array[String]) -> void:
 			problems.append("chantier negatif : %s" % str(id))
 		if _has_stock_deposit(state, building.x, building.y):
 			problems.append("batiment sur un gisement : %s" % str(id))
-		var capacity := int(BuildingContent.DEFINITIONS[building.type]["job_capacity"])
+		var capacity := int(BuildingCatalog.definition(building.type)["job_capacity"])
 		if building.staffed and capacity <= 0:
 			problems.append("poste sans emploi dote : %s" % str(id))
 

@@ -254,5 +254,6 @@ func test_governor_plays_a_healthy_growing_village() -> void:
 	check(ColonyReads.count_active(state, "gatheringHut") >= 3, "les huttes se renouvellent")
 	check(ColonyReads.count_active(state, "lumberCamp") >= 1, "au moins un camp")
 	check(ColonyReads.count_active(state, "quarry") >= 1, "au moins une carriere")
+	check(ColonyReads.count_active(state, "campfire") >= 1, "un feu de camp")
 	check(state.resources.food > 0, "le grenier reste garni (%d)" % state.resources.food)
 	check(state.satisfaction >= 50, "satisfaction tenue (%d)" % state.satisfaction)

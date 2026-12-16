@@ -37,6 +37,8 @@ var water_crisis_ticks := 0
 var water_reserve_latched := false
 ## Satisfaction de la colonie, 0 a 100.
 var satisfaction := 100
+## Feux de camp qui ont brule ce tick (0 a 2), lu par la satisfaction.
+var campfire_lit := 0
 ## Ticks consecutifs dans la bande de satisfaction courante.
 var satisfaction_palier_ticks := 0
 ## Ticks consecutifs sous le seuil de mecontentement.

@@ -86,10 +86,10 @@ static func create_building(
 	cell_x: int,
 	cell_y: int,
 ) -> Building:
-	if not BuildingContent.DEFINITIONS.has(building_type):
+	if not BuildingCatalog.has_type(building_type):
 		push_error("type de batiment inconnu : %s" % building_type)
 		return null
-	var definition: Dictionary = BuildingContent.DEFINITIONS[building_type]
+	var definition: Dictionary = BuildingCatalog.definition(building_type)
 	var construction_ticks := int(definition["construction_ticks"])
 	var work := 0
 	if construction_ticks > 0:

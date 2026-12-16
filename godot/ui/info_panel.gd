@@ -65,11 +65,13 @@ func set_building(state: GameState, building_id: String) -> void:
 	building_title.text = InfoCopy.building_title(building)
 	var reason := Activity.building_activity(state, building)
 	building_line.text = InfoCopy.activity_line(state, building, reason)
-	building_line.add_theme_color_override("font_color", _line_color(building, reason))
+	building_line.add_theme_color_override("font_color", _line_color(state, building, reason))
 
 
-func _line_color(building: Building, reason: String) -> Color:
-	var definition: Dictionary = BuildingContent.DEFINITIONS.get(building.type, {})
+func _line_color(state: GameState, building: Building, reason: String) -> Color:
+	if building.type == "campfire":
+		return OK if Campfire.is_lit(state, building) else WARN
+	var definition: Dictionary = BuildingCatalog.definition(building.type)
 	var capacity := int(definition.get("job_capacity", 0))
 	if reason == Activity.OPERATIONAL:
 		return OK if capacity > 0 else MUTED

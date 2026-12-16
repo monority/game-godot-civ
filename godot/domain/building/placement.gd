@@ -41,9 +41,9 @@ static func refused(reason: String) -> Dictionary:
 ## Valide la pose d'un batiment sur une case. Ordre des refus identique au TS :
 ## type inconnu, Centre deja pose, age, technologie, sol, puis bourse.
 static func validate_placement(state: GameState, type: String, x: int, y: int) -> Dictionary:
-	if not BuildingContent.DEFINITIONS.has(type):
+	if not BuildingCatalog.has_type(type):
 		return refused("unknownBuildingType")
-	var definition: Dictionary = BuildingContent.DEFINITIONS[type]
+	var definition: Dictionary = BuildingCatalog.definition(type)
 	if type == "colonyCenter" and _has_type(state, "colonyCenter"):
 		return refused("colonyCenterExists")
 	if int(definition["required_age"]) > state.age:

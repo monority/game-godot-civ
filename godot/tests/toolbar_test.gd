@@ -6,17 +6,20 @@ extends "res://tests/test_case.gd"
 func test_toolbar_lists_age_one_tools_and_selection() -> void:
 	same_check(
 		Toolbar.building_tools(),
-		["residence", "gatheringHut", "huntingCamp", "well", "lumberCamp", "quarry", "depot"],
-		"sept batiments de l'age 1 dans l'ordre du catalogue",
+		[
+			"residence", "gatheringHut", "huntingCamp", "well", "lumberCamp", "quarry",
+			"depot", "campfire",
+		],
+		"huit batiments de l'age 1 : catalogue TS puis feu de camp",
 	)
 	var toolbar := Toolbar.new()
 	toolbar.setup()
-	equal(toolbar.buttons.size(), 8, "sept batiments et la route")
+	equal(toolbar.buttons.size(), 9, "huit batiments et la route")
 	for type in Toolbar.building_tools():
 		var button := toolbar.tool_button(type)
 		check(button != null, "bouton present : %s" % type)
 		if button != null:
-			var name: String = BuildingContent.DEFINITIONS[type]["display_name"]
+			var name: String = BuildingCatalog.definition(type)["display_name"]
 			check(button.text.contains(name), "libelle du bouton : %s" % type)
 	var changes: Array[String] = []
 	toolbar.tool_changed.connect(func(tool: String) -> void: changes.append(tool))

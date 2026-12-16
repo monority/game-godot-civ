@@ -15,8 +15,9 @@ extends Node3D
 const WALK_SPEED := 1.4
 ## Vitesse de marche des habitants, en cases par seconde.
 const VILLAGER_SPEED := 0.8
+
 ## Nombre maximal d'habitants visibles (le reste dort).
-const MAX_VILLAGERS := 4
+const MAX_VILLAGERS := VillagerPlan.MAX_VILLAGERS
 
 var _state: GameState
 var _elapsed := 0.0
@@ -66,7 +67,7 @@ func sync() -> void:
 	var sites := _manned_sites()
 	var trips := _carrier_trips()
 	var goods := _goods_carrier_trips()
-	var villagers := _villager_places(sites)
+	var villagers := VillagerPlan.places(_state, sites)
 	var signature := _signature_of(sites, trips, goods, villagers)
 	if signature == _signature:
 		return
@@ -112,24 +113,22 @@ func _carrier_trips() -> Array[Dictionary]:
 	return trips
 
 
-## Un trajet par poste eloigne qui travaille : eau du puits, nourriture de
-## la cueillette ou de la chasse.
+## Un trajet par colis reel en route vers le stock : un porteur ne marche que
+## s'il y a quelque chose a porter. La nature suit le colis (`water`, `food`).
 func _goods_carrier_trips() -> Array[Dictionary]:
 	var trips: Array[Dictionary] = []
 	var home := ConstructionTravel.colony_center_cell(_state)
 	if home == ConstructionTravel.NO_CELL:
 		return trips
-	var workplaces: Array[Building] = []
-	for building: Building in _state.buildings.values():
-		if building.goods_delay_ticks <= 0 or not building.is_working():
+	var seen := {}
+	for shipment in _state.shipments:
+		var key := "%s:%d,%d" % [shipment.kind, shipment.x, shipment.y]
+		if seen.has(key):
 			continue
-		if building.type not in ["well", "gatheringHut", "huntingCamp"]:
-			continue
-		workplaces.append(building)
-	workplaces.sort_custom(func(a: Building, b: Building) -> bool: return a.id < b.id)
-	for building in workplaces:
-		var kind := "water" if building.type == "well" else "food"
-		trips.append({"home": home, "target": Vector2i(building.x, building.y), "kind": kind})
+		seen[key] = true
+		trips.append({
+			"home": home, "target": Vector2i(shipment.x, shipment.y), "kind": shipment.kind,
+		})
 	return trips
 
 
@@ -138,36 +137,6 @@ func _colony_center_cell() -> Vector2i:
 		if building.type == "colonyCenter":
 			return Vector2i(building.x, building.y)
 	return Vector2i.ZERO
-
-
-## Places des habitants sans poste : population moins les postes tenus
-## (chantiers et postes dotes). Chacun marche entre une maison et le Centre ;
-## sans maison, il tourne autour du Centre.
-func _villager_places(sites: Array[Building]) -> Array[Dictionary]:
-	var places: Array[Dictionary] = []
-	var center := ConstructionTravel.colony_center_cell(_state)
-	if center == ConstructionTravel.NO_CELL:
-		return places
-	var busy := sites.size()
-	var homes: Array[Vector2i] = []
-	for building: Building in _state.buildings.values():
-		if building.is_working():
-			busy += 1
-		if building.type == "residence" and building.status == "operational":
-			homes.append(Vector2i(building.x, building.y))
-	var count := clampi(_state.population - busy, 0, MAX_VILLAGERS)
-	if count <= 0:
-		return places
-	homes.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
-		if a.y != b.y:
-			return a.y < b.y
-		return a.x < b.x
-	)
-	for index in count:
-		var orbit := homes.is_empty()
-		var home := center if orbit else homes[index % homes.size()]
-		places.append({"home": home, "target": center, "orbit": orbit})
-	return places
 
 
 static func _signature_of(
@@ -189,7 +158,9 @@ static func _signature_of(
 	for place in villagers:
 		var home: Vector2i = place["home"]
 		var target: Vector2i = place["target"]
-		parts.append("v:%d,%d>%d,%d:%s" % [home.x, home.y, target.x, target.y, str(place["orbit"])])
+		parts.append("v:%d,%d>%d,%d:%s:%s" % [
+			home.x, home.y, target.x, target.y, str(place["orbit"]), str(place.get("gather", false))
+		])
 	return "|".join(parts)
 
 
@@ -243,10 +214,25 @@ func _place_walkers(tokens: Array[Node3D], trips: Array[Dictionary]) -> void:
 func _place_villagers() -> void:
 	for index in villager_tokens.size():
 		var place: Dictionary = _villagers[index]
-		if bool(place["orbit"]):
+		if bool(place.get("gather", false)):
+			_place_gather(villager_tokens[index], place, index)
+		elif bool(place["orbit"]):
 			_place_orbit(villager_tokens[index], place, index)
 		else:
 			_walk_token(villager_tokens[index], place, index, VILLAGER_SPEED)
+
+
+## Rassemble au feu : chacun a son angle autour du foyer, face aux flammes,
+## avec un petit balancement au lieu d'un aller-retour.
+func _place_gather(token: Node3D, place: Dictionary, index: int) -> void:
+	var fire: Vector2i = place["home"]
+	var count := maxi(1, villager_tokens.size())
+	var angle := float(index) * TAU / float(count) + 0.7
+	var radius := 0.72
+	var point := Vector3(fire.x + 0.5 + cos(angle) * radius, 0.0, fire.y + 0.5 + sin(angle) * radius)
+	point.y = absf(sin(_elapsed * 3.0 + float(index))) * 0.02
+	token.position = point
+	token.rotation.y = atan2(fire.x + 0.5 - point.x, fire.y + 0.5 - point.z)
 
 
 func _walk_token(token: Node3D, trip: Dictionary, index: int, speed: float) -> void:

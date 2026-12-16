@@ -127,6 +127,22 @@ func test_pause_freezes_time_and_animation_in_scene() -> void:
 	scene.free()
 
 
+func test_key_8_selects_the_campfire_tool() -> void:
+	var packed: PackedScene = load("res://main.tscn")
+	check(packed != null, "main.tscn illisible")
+	if packed == null:
+		return
+	var scene := packed.instantiate()
+	scene._ready()
+	scene._handle_key(_key(KEY_8))
+	equal(scene.toolbar.active_tool, "campfire", "touche 8 : feu de camp")
+	check(
+		scene.toolbar.tool_button("campfire").text.contains("Feu de camp"),
+		"bouton feu de camp",
+	)
+	scene.free()
+
+
 func _key(code: Key) -> InputEventKey:
 	var event := InputEventKey.new()
 	event.physical_keycode = code

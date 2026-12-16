@@ -18,7 +18,7 @@ static func free_hands(state: GameState) -> int:
 	var staffed := 0
 	for building: Building in state.buildings.values():
 		if building.staffed:
-			var definition: Dictionary = BuildingContent.DEFINITIONS[building.type]
+			var definition: Dictionary = BuildingCatalog.definition(building.type)
 			staffed += int(definition["job_capacity"])
 	return maxi(0, state.population - staffed - Heating.carrier_count(state))
 

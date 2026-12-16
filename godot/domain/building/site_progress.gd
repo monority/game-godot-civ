@@ -15,7 +15,7 @@ static func is_site(building: Building) -> bool:
 static func work_fraction(building: Building) -> float:
 	if not is_site(building):
 		return 1.0
-	var definition: Dictionary = BuildingContent.DEFINITIONS.get(building.type, {})
+	var definition: Dictionary = BuildingCatalog.definition(building.type)
 	var build_ticks := int(definition.get("construction_ticks", 0))
 	if build_ticks <= 0:
 		return 1.0

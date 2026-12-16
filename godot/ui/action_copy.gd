@@ -22,7 +22,7 @@ const REFUSALS: Dictionary = {
 	"notUnderConstruction": "seul un chantier peut etre prioritaire",
 }
 
-const NO_TOOL_HINT := "Choisis un batiment (1-7), une route (R) ou priorise un chantier (P)."
+const NO_TOOL_HINT := "Choisis un batiment (1-8), une route (R) ou priorise un chantier (P)."
 const ROAD_HINT := "Route : glisse sur les cases, relache pour poser."
 
 
@@ -31,7 +31,7 @@ static func refusal_line(reason: String) -> String:
 
 
 static func placed_line(type: String) -> String:
-	var definition: Dictionary = BuildingContent.DEFINITIONS.get(type, {})
+	var definition: Dictionary = BuildingCatalog.definition(type)
 	return "Pose reussie : %s." % str(definition.get("display_name", type))
 
 
@@ -45,7 +45,7 @@ static func priority_line(building_id: String, state: GameState) -> String:
 	var building: Building = state.buildings.get(building_id)
 	if building == null:
 		return ""
-	var definition: Dictionary = BuildingContent.DEFINITIONS.get(building.type, {})
+	var definition: Dictionary = BuildingCatalog.definition(building.type)
 	var name := str(definition.get("display_name", building.type))
 	if not building.priority:
 		return "Priorite retiree : %s." % name
@@ -64,7 +64,7 @@ static func governor_off_line() -> String:
 
 static func governor_action_line(result: Dictionary) -> String:
 	var type := str(result.get("type", ""))
-	var definition: Dictionary = BuildingContent.DEFINITIONS.get(type, {})
+	var definition: Dictionary = BuildingCatalog.definition(type)
 	var name := str(definition.get("display_name", type))
 	var cell: Vector2i = result.get("cell", Vector2i.ZERO)
 	return "Gouverneur pose : %s (%d,%d)." % [name, cell.x, cell.y]
@@ -94,6 +94,6 @@ static func tool_line(tool: String) -> String:
 		return ROAD_HINT
 	if tool == Toolbar.NONE:
 		return NO_TOOL_HINT
-	var definition: Dictionary = BuildingContent.DEFINITIONS.get(tool, {})
+	var definition: Dictionary = BuildingCatalog.definition(tool)
 	var name := str(definition.get("display_name", tool))
 	return "%s : %s. Clique une case libre." % [name, price_label(tool)]

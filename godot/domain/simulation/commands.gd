@@ -15,7 +15,7 @@ static func place_building(state: GameState, type: String, x: int, y: int) -> Di
 	if type == "colonyCenter":
 		Opening.place_colony_center(state, x, y)
 		return Placement.accepted()
-	var definition: Dictionary = BuildingContent.DEFINITIONS[type]
+	var definition: Dictionary = BuildingCatalog.definition(type)
 	var material := PriceContent.building_material_cost(type, state.age)
 	state.resources.deduct_money(int(definition["money_cost"]))
 	state.resources.deduct_water(int(definition["water_cost"]))

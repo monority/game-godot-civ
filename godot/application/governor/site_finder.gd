@@ -96,7 +96,7 @@ static func _requires_ground(type: String) -> bool:
 
 
 static func _is_workplace(type: String) -> bool:
-	var definition: Dictionary = BuildingContent.DEFINITIONS.get(type, {})
+	var definition: Dictionary = BuildingCatalog.definition(type)
 	return int(definition.get("job_capacity", 0)) > 0
 
 

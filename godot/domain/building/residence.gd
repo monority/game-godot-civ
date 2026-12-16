@@ -34,7 +34,7 @@ static func write_residence_levels(state: GameState) -> void:
 ## Couchages d'un batiment : capacite du catalogue pour les autres types,
 ## palier de la maison pour une residence.
 static func housing_of(building: Building) -> int:
-	var definition: Dictionary = BuildingContent.DEFINITIONS[building.type]
+	var definition: Dictionary = BuildingCatalog.definition(building.type)
 	var catalog_capacity := int(definition["housing_capacity"])
 	if building.type != "residence":
 		return catalog_capacity

@@ -221,14 +221,57 @@ func test_goods_carrier_walks_to_far_well() -> void:
 	var view := WorkerView.new()
 	view.bind(state)
 	equal(view.carrier_tokens.size(), 0, "aucun porteur de bois au printemps")
-	equal(view.goods_tokens.size(), 1, "un porteur d'eau")
+	equal(view.goods_tokens.size(), 0, "aucun porteur sans colis en route")
+	var shipment := GoodsShipment.new()
+	shipment.kind = "water"
+	shipment.amount = 10
+	shipment.x = 2
+	shipment.y = 6
+	shipment.ticks_left = 2
+	state.shipments.append(shipment)
+	view.sync()
+	view.advance(0.0)
+	equal(view.goods_tokens.size(), 1, "un porteur pour un colis en route")
 	var token := view.goods_tokens[0]
 	check(token.get_node_or_null("Pack") is MultiMeshInstance3D, "sac d'eau")
 	equal(str(token.get_meta("kind")), "water", "nature du porteur")
 	var start := token.position
 	view.advance(0.5)
 	check(start.distance_to(token.position) > 0.1, "le porteur d'eau marche")
-	well.goods_delay_ticks = 0
+	state.shipments.clear()
 	view.sync()
-	equal(view.goods_tokens.size(), 0, "aucun porteur pour un poste voisin")
+	equal(view.goods_tokens.size(), 0, "aucun porteur une fois le colis arrive")
+	view.free()
+
+
+func test_campfire_gathers_idle_villagers() -> void:
+	var state := GameState.new()
+	state.world = World.create({"seed": "fire-view", "width": 8, "height": 8, "blocked_cells": []})
+	state.population = 3
+	state.resources.wood = 5
+	var center := Building.create_building(Building.COLONY_CENTER_ID, "colonyCenter", 4, 4)
+	center.status = "operational"
+	state.buildings[center.id] = center
+	var house := Building.create_building("building-1", "residence", 4, 6)
+	house.status = "operational"
+	state.buildings[house.id] = house
+	var fire := Building.create_building("building-2", "campfire", 2, 4)
+	fire.status = "operational"
+	state.buildings[fire.id] = fire
+	var view := WorkerView.new()
+	view.bind(state)
+	equal(view.villager_tokens.size(), 3, "trois habitants")
+	for token in view.villager_tokens:
+		var offset := Vector2(token.position.x - 2.5, token.position.z - 4.5).length()
+		check(offset > 0.6 and offset < 0.85, "habitant rassemble autour du feu")
+	var before := view.villager_tokens[0].position
+	view.advance(0.5)
+	var after := view.villager_tokens[0].position
+	check(Vector2(before.x - after.x, before.z - after.z).length() < 0.05, "il reste au feu")
+	state.resources.wood = 0
+	view.sync()
+	view.advance(0.0)
+	var token := view.villager_tokens[0]
+	var offset := Vector2(token.position.x - 2.5, token.position.z - 4.5).length()
+	check(offset > 1.0, "feu eteint : les habitants repartent marcher")
 	view.free()

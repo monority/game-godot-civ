@@ -51,6 +51,7 @@ func _steps() -> Array[Dictionary]:
 		{"name": "housing", "types": ["residence"], "wanted": _wants_housing},
 		{"name": "stone", "types": ["quarry"], "wanted": _wants_quarry},
 		{"name": "wood", "types": ["lumberCamp"], "wanted": _wants_lumber_camp},
+		{"name": "fire", "types": ["campfire"], "wanted": _wants_campfire},
 	]
 
 
@@ -81,6 +82,10 @@ func _wants_quarry(state: GameState) -> bool:
 
 func _wants_lumber_camp(state: GameState) -> bool:
 	return ColonyReads.count_type(state, "lumberCamp") == 0
+
+
+func _wants_campfire(state: GameState) -> bool:
+	return ColonyReads.count_type(state, "campfire") == 0
 
 
 ## Pose la route d'acces puis le batiment sur la case choisie.

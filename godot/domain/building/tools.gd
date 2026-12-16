@@ -30,7 +30,7 @@ static func maintain_workplaces(state: GameState) -> int:
 	for building: Building in state.buildings.values():
 		if not building.is_working():
 			continue
-		var definition: Dictionary = BuildingContent.DEFINITIONS[building.type]
+		var definition: Dictionary = BuildingCatalog.definition(building.type)
 		if int(definition["job_capacity"]) > 0:
 			workplaces.append(building)
 	workplaces.sort_custom(func(a: Building, b: Building) -> bool:

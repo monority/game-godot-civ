@@ -63,7 +63,7 @@ static func season_line(tick: int) -> String:
 
 ## « Puits — opérationnel » / « en chantier » / « arrêté ».
 static func building_title(building: Building) -> String:
-	var definition: Dictionary = BuildingContent.DEFINITIONS.get(building.type, {})
+	var definition: Dictionary = BuildingCatalog.definition(building.type)
 	var name := str(definition.get("display_name", building.type))
 	var status := "opérationnel"
 	if building.status != "operational":
@@ -80,7 +80,11 @@ static func building_title(building: Building) -> String:
 static func activity_line(state: GameState, building: Building, reason: String) -> String:
 	if reason == Activity.UNDER_CONSTRUCTION:
 		return _site_line(state, building)
-	var definition: Dictionary = BuildingContent.DEFINITIONS.get(building.type, {})
+	if building.type == "campfire":
+		if Campfire.is_lit(state, building):
+			return "Feu allumé : rassemble les habitants sans poste (satisfaction +%d)." % Campfire.BONUS_PER_FIRE
+		return "Feu éteint : il faut du bois."
+	var definition: Dictionary = BuildingCatalog.definition(building.type)
 	var capacity := int(definition.get("job_capacity", 0))
 	if capacity <= 0 and reason != Activity.INACTIVE:
 		return "Aucun poste de travail."

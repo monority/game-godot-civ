@@ -25,7 +25,7 @@ static func _ordinary_well_staffing(state: GameState) -> int:
 	for workplace in JobsAccess.staffing_order(state):
 		if remaining <= 0:
 			break
-		var capacity := int(BuildingContent.DEFINITIONS[workplace.type]["job_capacity"])
+		var capacity := int(BuildingCatalog.definition(workplace.type)["job_capacity"])
 		remaining -= capacity
 		if workplace.type == "well":
 			wells += capacity
@@ -71,13 +71,13 @@ static func _staff_hydric_reserve(
 	var well_posts := 0
 	for building in ordered:
 		if building.type == "well":
-			well_posts += int(BuildingContent.DEFINITIONS[building.type]["job_capacity"])
+			well_posts += int(BuildingCatalog.definition(building.type)["job_capacity"])
 	var reserve := mini(_water_worker_reserve(state), mini(remaining, well_posts))
 	var reserved := 0
 	for well in ordered:
 		if well.type != "well":
 			continue
-		var capacity := int(BuildingContent.DEFINITIONS[well.type]["job_capacity"])
+		var capacity := int(BuildingCatalog.definition(well.type)["job_capacity"])
 		if reserved + capacity > reserve:
 			break
 		assigned[well.id] = true
@@ -111,7 +111,7 @@ static func staffing_decision(state: GameState) -> Decision:
 		if remaining <= 0:
 			decision.rejected[workplace.id] = "no-workers"
 			continue
-		var capacity := int(BuildingContent.DEFINITIONS[workplace.type]["job_capacity"])
+		var capacity := int(BuildingCatalog.definition(workplace.type)["job_capacity"])
 		if workplace.type == "workshop":
 			if wood_budget < _WOOD_PER_PLANK_BATCH:
 				decision.rejected[workplace.id] = "no-input"

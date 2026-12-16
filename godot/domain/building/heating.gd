@@ -77,7 +77,7 @@ static func _posted_hands(state: GameState) -> int:
 	for building: Building in state.buildings.values():
 		if not building.is_active():
 			continue
-		var definition: Dictionary = BuildingContent.DEFINITIONS[building.type]
+		var definition: Dictionary = BuildingCatalog.definition(building.type)
 		var capacity := int(definition["job_capacity"])
 		if capacity > 0 and Network.is_adjacent_to_cells(road_cells, building.x, building.y):
 			hands += capacity
