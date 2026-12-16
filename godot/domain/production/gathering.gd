@@ -137,16 +137,36 @@ static func _post_take_plans(state: GameState) -> Array:
 	return plans
 
 
-## Phase de tick : les postes prennent a leur sol, chaque poste envoie sa
-## recolte au grenier (directe s'il est voisin du Centre, sinon par colis).
-## Rend ce qui a vraiment ete recolte.
+## Nourriture attendue de `units` unites prelevees : la part qui n'est pas
+## transformee en herbe rare (plancher), pour les lectures du gouverneur.
+static func expected_food(units: int, rare_rate: float) -> int:
+	return floori(float(maxi(0, units)) * (1.0 - clampf(rare_rate, 0.0, 1.0)))
+
+
+## Tirage rare d'une unite prelevee a une case : meme tick, meme case et
+## meme rang d'unite donnent toujours le meme resultat.
+static func _is_rare(state: GameState, x: int, y: int, unit_index: int) -> bool:
+	if state.gather_rare_rate <= 0.0:
+		return false
+	var seed := Rng.hash_string("gather:%d:%d:%d:%d" % [state.tick, x, y, unit_index])
+	return Rng.new(seed).next() < state.gather_rare_rate
+
+
+## Phase de tick : les postes prennent a leur sol ; chaque unite est soit une
+## herbe rare (stock direct), soit de la nourriture envoyee au grenier
+## (directe si le poste est voisin du Centre, sinon par colis). Rend le total
+## preleve au sol (nourriture + herbes).
 static func produce_gathered_food(state: GameState) -> int:
 	var taken := 0
+	var offsets := {}
 	for plan in _post_take_plans(state):
 		var building: Building = plan["building"]
 		var post_taken := 0
+		var post_food := 0
 		for cell in plan["cells"]:
-			var key := Cells.cell_key(int(cell["x"]), int(cell["y"]))
+			var x := int(cell["x"])
+			var y := int(cell["y"])
+			var key := Cells.cell_key(x, y)
 			var deposit: Deposit = state.food_deposits.get(key)
 			if deposit == null:
 				continue
@@ -154,10 +174,17 @@ static func produce_gathered_food(state: GameState) -> int:
 			if amount <= 0:
 				continue
 			deposit.remaining -= amount
+			var offset := int(offsets.get(key, 0))
+			for unit in range(amount):
+				if _is_rare(state, x, y, offset + unit):
+					state.herbs += 1
+				else:
+					post_food += 1
+			offsets[key] = offset + amount
 			post_taken += amount
-		if post_taken > 0:
-			GoodsDelivery.send(state, "food", post_taken, building)
-			taken += post_taken
+		if post_food > 0:
+			GoodsDelivery.send(state, "food", post_food, building)
+		taken += post_taken
 	return taken
 
 

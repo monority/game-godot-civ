@@ -1,6 +1,7 @@
 class_name ResourceBar
 extends PanelContainer
-## Barre des ressources de l'age 1 : habitants, nourriture, eau, bois, pierre.
+## Barre des ressources de l'age 1 : habitants, nourriture, eau, bois, pierre,
+## herbes rares.
 ## Chaque compteur a sa pastille de couleur (celle du repere sur la carte),
 ## son libelle et sa valeur en gros chiffres. L'argent, les planches et les
 ## outils restent caches : ils valent toujours zero a l'age 1.
@@ -11,9 +12,11 @@ const ITEMS: Array = [
 	{"key": "water", "label": "Eau", "color": Color(0.31, 0.62, 0.82)},
 	{"key": "wood", "label": "Bois", "color": Color(0.36, 0.56, 0.32)},
 	{"key": "stone", "label": "Pierre", "color": Color(0.62, 0.65, 0.68)},
+	{"key": "herbs", "label": "Herbes", "color": Color(0.55, 0.82, 0.48)},
 ]
 
-## Valeurs courantes par cle (`population`, `food`, `water`, `wood`, `stone`).
+## Valeurs courantes par cle (`population`, `food`, `water`, `wood`, `stone`,
+## `herbs`).
 var values: Dictionary = {}
 ## Libelles de valeur par cle, exposes pour les tests.
 var value_labels: Dictionary = {}
@@ -30,12 +33,15 @@ func setup() -> void:
 		row.add_child(_build_counter(item))
 
 
-func set_values(food: int, water: int, wood: int, stone: int, population: int) -> void:
+func set_values(
+	food: int, water: int, wood: int, stone: int, population: int, herbs: int
+) -> void:
 	_set_value("population", population)
 	_set_value("food", food)
 	_set_value("water", water)
 	_set_value("wood", wood)
 	_set_value("stone", stone)
+	_set_value("herbs", herbs)
 
 
 func _set_value(key: String, value: int) -> void:

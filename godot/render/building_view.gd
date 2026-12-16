@@ -60,6 +60,10 @@ const SPECS: Dictionary = {
 		wall = {shape = "cylinder", radius = 0.32, height = 0.1, color = Color(0.5, 0.48, 0.45)},
 		roof = {shape = "cone", radius = 0.16, height = 0.36, color = Color(0.96, 0.55, 0.16)},
 	},
+	healer = {
+		wall = {shape = "box", width = 0.5, height = 0.32, color = Color(0.78, 0.76, 0.62)},
+		roof = {shape = "prism", width = 0.58, height = 0.24, depth = 0.62, color = Color(0.25, 0.62, 0.42)},
+	},
 }
 
 ## Nombre de batiments rendus, par type.

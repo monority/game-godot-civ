@@ -4,8 +4,8 @@ extends RefCounted
 ## et `tick.phases.ts`. Ordre fixe et deterministe :
 ##   1. chantiers (sous manoeuvre), paliers des maisons, usure, entretien
 ##   2. recolte : nourriture (fermes + Centre), cueillette/chasse, eau,
-##      bois, pierre, repousse du sol, pas du gibier, porteurs, feu des
-##      maisons, conservation, repas, boisson, plafonds de stockage
+##      bois, pierre, feu de camp, guerisseur, repousse du sol, pas du gibier,
+##      porteurs, feu des maisons, conservation, repas, boisson, plafonds
 ##   3. colonie : satisfaction (departs), admission, pression et crise
 ##      hydriques, verrou de la reserve
 ##   4. environnement (pollution, repousse des parcs)
@@ -83,6 +83,7 @@ static func _run_harvest(state: GameState) -> Harvest:
 	Extraction.produce_wood(state)
 	Extraction.produce_stone(state)
 	Campfire.burn_wood(state)
+	Healer.treat(state)
 	Gathering.regrow_food_grounds(state)
 	Herds.move_game_herds(state)
 	Heating.deliver_wood(state)

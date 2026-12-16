@@ -67,7 +67,10 @@ func test_reads_follow_the_colony() -> void:
 	check(hut != null, "case de cueillette pour la lecture")
 	if hut != null:
 		Commands.place_building(state, "gatheringHut", hut.cell.x, hut.cell.y)
-		equal(ColonyReads.food_supply_per_tick(state), 9, "hutte neuve : 8 + le Centre")
+		equal(
+			ColonyReads.food_supply_per_tick(state), 7,
+			"hutte neuve : 6 nourriture (24 % d'herbes) + le Centre",
+		)
 		check(ColonyReads.food_ground_left(state) >= 8, "terre atteignable comptee")
 	var well_cell := _free_cell(state, "well")
 	var well_ok := bool(Commands.place_building(state, "well", well_cell.x, well_cell.y)["ok"])
@@ -254,6 +257,7 @@ func test_governor_plays_a_healthy_growing_village() -> void:
 	check(ColonyReads.count_active(state, "lumberCamp") >= 1, "au moins un camp")
 	check(ColonyReads.count_active(state, "quarry") >= 1, "au moins une carriere")
 	check(ColonyReads.count_active(state, "campfire") >= 1, "un feu de camp")
+	check(ColonyReads.count_active(state, "healer") >= 1, "une cabane de guerisseur")
 	check(ColonyReads.food_supply_per_tick(state) >= state.population, "nourriture couverte")
 	check(state.resources.food > 0, "le grenier reste garni (%d)" % state.resources.food)
 	check(state.resources.water > 0, "le puits suffit (%d eau)" % state.resources.water)

@@ -88,7 +88,7 @@ func _handle_key(event: InputEventKey) -> void:
 		rig.apply(camera)
 		if _has_mouse:
 			_refresh_preview_at(_last_mouse)
-	elif key >= KEY_1 and key <= KEY_8:
+	elif key >= KEY_1 and key <= KEY_9:
 		var tools := Toolbar.building_tools()
 		var index := key - KEY_1
 		if index < tools.size():

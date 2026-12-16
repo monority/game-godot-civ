@@ -15,7 +15,7 @@ const FOOD_SURPLUS_SLACK := 4
 const ACTIONS := {
 	"gatheringHut": "food", "huntingCamp": "food", "well": "water",
 	"residence": "housing", "quarry": "stone", "lumberCamp": "wood",
-	"campfire": "fire",
+	"campfire": "fire", "healer": "healer",
 }
 ## Types que le gouverneur ne pose pas (Centre, depot de depart).
 const SKIPPED := ["colonyCenter", "depot"]
@@ -39,6 +39,9 @@ class Gaps:
 	extends RefCounted
 
 	var target := 0
+	## Population visee pour la nourriture : deux tetes d'avance pour garder
+	## un stock tampon quand la recolte rare reduit le rendement.
+	var food_target := 0
 	var food_gap := 0
 	var water_gap := 0
 	var bed_gap := 0
@@ -83,13 +86,14 @@ static func _read_needs(state: GameState, max_population: int) -> Gaps:
 	if needs.target > next_beds:
 		needs.target = state.population
 	var supply := ColonyReads.food_supply_per_tick(state)
-	needs.food_gap = maxi(0, needs.target - supply)
+	needs.food_target = mini(state.population + 2, max_population)
+	needs.food_gap = maxi(0, needs.food_target - supply)
 	needs.water_gap = maxi(0, needs.target - ColonyReads.planned_water_per_tick(state))
 	needs.bed_gap = maxi(0, needs.target - ColonyReads.planned_beds(state))
 	needs.renew_food = (
 		ColonyReads.food_ground_left(state) < state.population * FOOD_GROUND_PER_PERSON
 		and state.resources.food < state.population
-		and supply <= needs.target + FOOD_SURPLUS_SLACK
+		and supply <= needs.food_target + FOOD_SURPLUS_SLACK
 	)
 	needs.wood_low = (
 		state.resources.wood < WOOD_RESERVE and ColonyReads.wood_per_tick(state) <= 0
@@ -136,6 +140,8 @@ static func _score(state: GameState, type: String, needs: Gaps) -> int:
 			return _lumber_score(state, needs)
 		"campfire":
 			return _campfire_score(state, needs)
+		"healer":
+			return _healer_score(state, needs)
 	return 0
 
 
@@ -173,6 +179,21 @@ static func _campfire_score(state: GameState, needs: Gaps) -> int:
 	if ColonyReads.count_type(state, "campfire") > 0:
 		return 0
 	return 100
+
+
+## Le guerisseur vient apres le feu : un seul, quand les besoins de base sont
+## couverts, qu'une cueillette active existe et que la bourse peut payer.
+static func _healer_score(state: GameState, needs: Gaps) -> int:
+	if ColonyReads.count_type(state, "healer") > 0:
+		return 0
+	if ColonyReads.count_active(state, "gatheringHut") <= 0 or not needs.basics_ok:
+		return 0
+	var material := PriceContent.building_material_cost("healer", state.age)
+	if state.resources.wood < int(material["wood"]):
+		return 0
+	if state.resources.stone < PriceContent.building_stone_cost("healer", state.age):
+		return 0
+	return 90
 
 
 ## Un poste de nourriture operationnel dont la terre ou le gibier a porte est

@@ -91,3 +91,92 @@ encore exécuté.**
 ## Temps 2 — Vérification du plan
 
 - À faire avant d'exécuter (état git, tests de départ, oracles, écarts).
+
+## Temps 2 — Vérification du plan
+
+- Branche `features/godot-healer` rebasée sur `features/godot-governor-sustain`
+  (`e122131`), plan `2c3e038` ; compte neuf à la place de quatre modulo.
+- Tests de départ : `tests/run.gd` → **157 passés, 0 échec**, code 0.
+- Oracles de départ : 21 fichiers, aucun diff (`pnpm run oracle:godot`).
+- Source TS relue : `Gathering.produce_gathered_food`, `Needs`, `Satisfaction`,
+  `JobsAccess` (priorité 2 après nourriture et puits), `BuildingCatalog`.
+- Écarts trouvés :
+  - les scénarios d'oracle `tick_test` contiennent des huttes de cueillette :
+    la règle Godot des herbes rares change le rendement en nourriture, donc
+    les snapshots TS ne peuvent plus tomber juste sans distinguer la règle
+    Godot seule ;
+  - `ColonyReads.food_supply_per_tick` doit retirer la part d'herbes, sinon le
+    gouverneur surestime la nourriture et le village a faim (sonde : 378 ticks
+    sans nourriture sur 900) ;
+  - `main.gd` est à 300 lignes : la touche 9 tient sur la même ligne.
+
+## Temps 3 — Plan de correction
+
+- **Oracle TS** : `GameState.gather_rare_rate` vaut 24 % par défaut ; dans
+  `tick_test._tick_state_from`, les scénarios TS le mettent à `0.0` pour
+  comparer les lois portées à l'identique (limite dite). Les herbes rares ont
+  leurs propres tests et restent hors snapshots.
+- **Gouverneur** : `ColonyReads.food_supply_per_tick` passe par
+  `Gathering.expected_food(units, rate)` (plancher de la part nourriture) ;
+  visée de nourriture à `population + 2` (`Gaps.food_target`) pour garder un
+  stock tampon malgré les herbes.
+- **Interface** : police des boutons de la barre à 13 px pour que les neuf
+  outils, Route et Annuler tiennent sur 1280 px sans pousser le panneau hors
+  écran (constat sur la première capture).
+
+## Temps 4 — Vérification du plan corrigé
+
+- Relecture : `Healer` pur (un soin max, ordre canonique des cases), tirage
+  par unité `(tick, case, rang)`, herbes hors snapshots, aucun dialogue ni
+  sauvegarde ajouté. Tests de départ relancés : 157 verts.
+
+## Temps 5 — Exécution
+
+- Pas 1 : contenu et règle (`age_one_content.gd` : `RARE_GATHER_RATE`,
+  `healer` ; `game_state.gd` : `herbs`, `healer_treated`, `gather_rare_rate` ;
+  `gathering.gd` : tirage par unité, `expected_food` ; `healer.gd` neuf ;
+  `tick.gd`, `needs.gd`, `satisfaction.gd`).
+- Pas 2 : gouverneur et interface (`colony_reads.gd`, `governor_score.gd`
+  étape `healer` et `food_target`, `resource_bar.gd` compteur Herbes,
+  `toolbar.gd`, `action_copy.gd` « 1-9 », `info_copy.gd`, `info_panel.gd`,
+  `building_view.gd` toit vert, `main.gd` touche 9).
+- Pas 3 : tests (`healer_test.gd` 3, `rare_harvest_test.gd` 3, `scene_test`
+  +1 touche 9, `governor_adaptive_test` +1, `toolbar_test`, `render_test`,
+  `goods_delivery_test`, `tick_test`, `governor_test`, `run.gd`).
+- Vérifié : `tests/run.gd` → **165 passés, 0 échec**, code 0 (aucune erreur
+  de script) ; `pnpm run oracle:godot` → 21 oracles, aucun diff ; `npx eslint
+  tools/godot` → 0 ; structure verte (`main.gd` 300 lignes, `governor_score`
+  246, `gathering` 214, `healer` 47, `needs` 94, `satisfaction` 82,
+  `info_copy` 115 ; toutes fonctions ≤ 60 lignes).
+
+## Temps 6 — Plan de correction / amélioration
+
+- 4 mutations attrapées puis restaurées :
+  - M1 taux rare `0.24 → 0.0` → échecs (24 herbes, tests de cueillette,
+    lecture du gouverneur) ;
+  - M2 tirage sans le rang d'unité → 0 herbe sur 100, échec du tirage ;
+  - M3 herbe non consommée → échec `healer_test` (herbes restées en stock) ;
+  - M4 bonus de soin retiré de `Needs.satisfaction_target` → cible 57 au lieu
+    de 63, échec.
+- Sonde 900 ticks : gouverneur pose un guérisseur au tour 20 (10,12), herbes
+  récoltées puis consommées, plus aucun tick sans nourriture après le
+  démarrage, état sain à la fin.
+- Capture réelle 1280×800 regardée (`/tmp/healer_shot2.png`) : compteur
+  « Herbes 4 », « Cabane de guérisseur — opérationnel », ligne verte
+  « Guérisseur : soigne avec 1 herbe (+6 satisfaction). », toit vert et cadre
+  ambre sur la cabane près du Centre, boutons « 1 Maison » à
+  « 9 Cabane de guérisseur », Route et Échap Annuler tous visibles.
+- Limites dites : herbes livrées directement au stock (pas de porteur) ; un
+  seul soin par tick même avec plusieurs guérisseurs ; le gouverneur n'en
+  pose qu'un ; les scénarios TS coupent la règle rare pour garder la parité ;
+  pas de sauvegarde.
+- Note du plan : 9/10 puis 10/10 après corrections ; note du résultat : 10/10
+  après la correction de la barre d'outils.
+
+## Vérifié
+
+- Tests Godot : **165 passés, 0 échec**, code 0.
+- Oracles : 21 fichiers, aucun diff.
+- 4 mutations attrapées, restaurées, tests verts ensuite.
+- Capture 1280×800 regardée : guérisseur, herbes, panneau, 9 outils.
+- Structure verte ; `npx eslint tools/godot` 0.

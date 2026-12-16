@@ -16,7 +16,7 @@ func _render_state() -> GameState:
 	for item in [
 		["residence", 0, 0], ["gatheringHut", 1, 0], ["huntingCamp", 2, 0],
 		["well", 3, 0], ["lumberCamp", 0, 1], ["quarry", 1, 1], ["depot", 2, 1],
-		["campfire", 3, 1],
+		["campfire", 3, 1], ["healer", 4, 1],
 	]:
 		Commands.place_building(state, item[0], item[1], item[2])
 	Commands.place_roads(state, ["3,2", "4,2"])
@@ -117,19 +117,19 @@ func test_age_one_buildings_roads_and_refresh() -> void:
 	var state := _render_state()
 	var view := WorldView.new()
 	view.refresh(state)
-	equal(state.buildings.size(), 10, "Centre, depot de depart et huit poses")
+	equal(state.buildings.size(), 11, "Centre, depot de depart et neuf poses")
 	equal(state.roads.size(), 1, "une route posee")
 	if view.buildings == null or view.roads == null:
 		view.free()
 		return
-	equal(view.buildings.counts.size(), 9, "neuf types rendus")
+	equal(view.buildings.counts.size(), 10, "dix types rendus")
 	for type in [
 		"colonyCenter", "depot", "residence", "gatheringHut",
-		"huntingCamp", "well", "lumberCamp", "quarry", "campfire",
+		"huntingCamp", "well", "lumberCamp", "quarry", "campfire", "healer",
 	]:
 		check(view.buildings.counts.get(type, 0) >= 1, "type rendu : %s" % type)
 	equal(view.buildings.counts.get("depot", 0), 2, "depot de depart et depot pose")
-	equal(view.buildings.site_count, 8, "huit chantiers")
+	equal(view.buildings.site_count, 9, "neuf chantiers")
 	check(view.get_node_or_null("Buildings/SiteFoundations") is MultiMeshInstance3D, "dalles de chantier")
 	check(view.get_node_or_null("Buildings/SiteScaffolds") is MultiMeshInstance3D, "echafaudages")
 	check(view.get_node_or_null("Buildings/SiteMaterials") is MultiMeshInstance3D, "materiaux")
@@ -142,8 +142,8 @@ func test_age_one_buildings_roads_and_refresh() -> void:
 	equal(view.get_child_count(), 5, "cinq familles apres rafraichissement")
 	var foundations := view.get_node_or_null("Buildings/SiteFoundations") as MultiMeshInstance3D
 	check(
-		foundations != null and foundations.multimesh.instance_count == 8,
-		"huit chantiers, huit dalles",
+		foundations != null and foundations.multimesh.instance_count == 9,
+		"neuf chantiers, neuf dalles",
 	)
 	equal(view.buildings.counts.get("residence", 0), 1, "compteur non double")
 	equal(view.roads.road_cell_count, 2, "routes non doublees")

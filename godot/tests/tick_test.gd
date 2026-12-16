@@ -61,6 +61,9 @@ func _tick_state_from(case: Dictionary) -> GameState:
 		"blocked_cells": config.get("blocked_cells", []),
 	})
 	state.tick = int(spec["tick"])
+	# Les scenarios TS comparent les lois portees : la regle Godot seule des
+	# herbes rares (hors snapshots) est coupee ici, elle a ses propres tests.
+	state.gather_rare_rate = 0.0
 	state.population = int(spec["population"])
 	for field in RESOURCE_FIELDS:
 		state.resources.set(field, 0)

@@ -143,6 +143,22 @@ func test_key_8_selects_the_campfire_tool() -> void:
 	scene.free()
 
 
+func test_key_9_selects_the_healer_tool() -> void:
+	var packed: PackedScene = load("res://main.tscn")
+	check(packed != null, "main.tscn illisible")
+	if packed == null:
+		return
+	var scene := packed.instantiate()
+	scene._ready()
+	scene._handle_key(_key(KEY_9))
+	equal(scene.toolbar.active_tool, "healer", "touche 9 : guerisseur")
+	check(
+		scene.toolbar.tool_button("healer").text.contains("Cabane de guérisseur"),
+		"bouton guerisseur",
+	)
+	scene.free()
+
+
 func _key(code: Key) -> InputEventKey:
 	var event := InputEventKey.new()
 	event.physical_keycode = code

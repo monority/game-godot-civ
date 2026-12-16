@@ -156,6 +156,25 @@ func test_governor_sustains_food_and_wood_over_long_run() -> void:
 	check(ColonyReads.food_supply_per_tick(state) >= 8, "nourriture couverte")
 
 
+func test_governor_places_one_healer_after_fire() -> void:
+	var state := _fresh()
+	var governor := Governor.new()
+	var saw_healer_action := false
+	var duplicates := 0
+	for _turn in range(200):
+		Simulation.step_simulation(state)
+		var result := governor.play_turn(state)
+		if str(result["action"]) == "healer":
+			saw_healer_action = true
+		if ColonyReads.count_type(state, "healer") > 1:
+			duplicates += 1
+	check(saw_healer_action, "le gouverneur pose un guerisseur")
+	equal(ColonyReads.count_type(state, "healer"), 1, "une seule cabane de guerisseur")
+	equal(duplicates, 0, "jamais deux guerisseurs")
+	check(ColonyReads.count_active(state, "healer") >= 1, "guerisseur operationnel")
+	check(GameAudit.check(state).is_empty(), "etat sain")
+
+
 func test_governor_keeps_gathering_when_food_stock_is_high() -> void:
 	var state := _fresh()
 	var hut_site := SiteFinder.find(state, "gatheringHut")

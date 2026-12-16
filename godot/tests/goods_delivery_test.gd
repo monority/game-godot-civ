@@ -31,8 +31,10 @@ func test_adjacent_workplace_delivers_same_tick() -> void:
 	deposit.remaining = 50
 	deposit.capacity = 100
 	state.food_deposits[Cells.cell_key(4, 6)] = deposit
-	Gathering.produce_gathered_food(state)
-	equal(state.resources.food, 8, "nourriture livree le jour meme")
+	equal(Gathering.produce_gathered_food(state), 8, "huit unites prelevees au sol")
+	equal(state.resources.food + state.herbs, 8, "nourriture et herbes livrees le jour meme")
+	check(state.resources.food > 0, "nourriture livree")
+	check(state.herbs > 0, "herbes rares livrees")
 	equal(state.shipments.size(), 0, "aucun colis de nourriture")
 
 
@@ -72,10 +74,12 @@ func test_delayed_gathering_hut_ships_food_to_stock() -> void:
 	equal(state.resources.food, 0, "nourriture pas encore au grenier")
 	equal(state.shipments.size(), 1, "un colis de nourriture")
 	equal(state.shipments[0].kind, "food", "nature du colis")
-	equal(state.shipments[0].amount, 8, "quantite du colis")
+	var shipped := state.shipments[0].amount
+	equal(shipped + state.herbs, 8, "colis et herbes forment les huit unites")
+	check(shipped > 0, "nourriture dans le colis")
 	equal(deposit.remaining, 42, "le sol a perdu la recolte")
 	GoodsDelivery.advance_shipments(state)
-	equal(state.resources.food, 8, "nourriture arrivee au grenier")
+	equal(state.resources.food, shipped, "nourriture arrivee au grenier")
 	equal(state.shipments.size(), 0, "plus de colis")
 
 

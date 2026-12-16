@@ -22,7 +22,7 @@ const REFUSALS: Dictionary = {
 	"notUnderConstruction": "seul un chantier peut etre prioritaire",
 }
 
-const NO_TOOL_HINT := "Choisis un batiment (1-8), une route (R) ou priorise un chantier (P)."
+const NO_TOOL_HINT := "Choisis un batiment (1-9), une route (R) ou priorise un chantier (P)."
 const ROAD_HINT := "Route : glisse sur les cases, relache pour poser."
 
 

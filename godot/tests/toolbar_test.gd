@@ -8,13 +8,13 @@ func test_toolbar_lists_age_one_tools_and_selection() -> void:
 		Toolbar.building_tools(),
 		[
 			"residence", "gatheringHut", "huntingCamp", "well", "lumberCamp", "quarry",
-			"depot", "campfire",
+			"depot", "campfire", "healer",
 		],
-		"huit batiments de l'age 1 : catalogue TS puis feu de camp",
+		"neuf batiments de l'age 1 : catalogue TS puis feu et guerisseur",
 	)
 	var toolbar := Toolbar.new()
 	toolbar.setup()
-	equal(toolbar.buttons.size(), 9, "huit batiments et la route")
+	equal(toolbar.buttons.size(), 10, "neuf batiments et la route")
 	for type in Toolbar.building_tools():
 		var button := toolbar.tool_button(type)
 		check(button != null, "bouton present : %s" % type)
@@ -70,20 +70,23 @@ func test_action_copy_speaks_french() -> void:
 	check(ActionCopy.tool_line(Toolbar.NONE) == ActionCopy.NO_TOOL_HINT, "aide sans outil")
 	equal(ActionCopy.tool_line(Toolbar.ROAD), ActionCopy.ROAD_HINT, "aide route")
 	check(ActionCopy.tool_line("well").contains("5 bois"), "aide puits avec son prix")
+	equal(ActionCopy.price_label("healer"), "5 bois, 1 pierre", "prix du guerisseur")
+	check(ActionCopy.NO_TOOL_HINT.contains("1-9"), "aide des neuf outils")
 
 
 func test_resource_bar_shows_age_one_resources() -> void:
 	var bar := ResourceBar.new()
 	bar.setup()
-	for key in ["population", "food", "water", "wood", "stone"]:
+	for key in ["population", "food", "water", "wood", "stone", "herbs"]:
 		check(bar.value_labels.has(key), "compteur present : %s" % key)
-	equal(bar.value_labels.size(), 5, "cinq compteurs")
-	bar.set_values(7, 3, 30, 2, 5)
+	equal(bar.value_labels.size(), 6, "six compteurs")
+	bar.set_values(7, 3, 30, 2, 5, 4)
 	equal(bar.value_labels["food"].text, "7", "nourriture")
 	equal(bar.value_labels["water"].text, "3", "eau")
 	equal(bar.value_labels["wood"].text, "30", "bois")
 	equal(bar.value_labels["stone"].text, "2", "pierre")
 	equal(bar.value_labels["population"].text, "5", "habitants")
+	equal(bar.value_labels["herbs"].text, "4", "herbes")
 	bar.free()
 	var toolbar := Toolbar.new()
 	toolbar.setup()
@@ -97,6 +100,7 @@ func test_resource_bar_shows_age_one_resources() -> void:
 	state.resources.water = 4
 	state.resources.wood = 27
 	state.resources.stone = 1
+	state.herbs = 3
 	toolbar.set_resources(state)
 	var labels: Dictionary = toolbar.resource_bar.value_labels
 	equal(labels["population"].text, "5", "habitants depuis l'etat")
@@ -104,6 +108,7 @@ func test_resource_bar_shows_age_one_resources() -> void:
 	equal(labels["water"].text, "4", "eau depuis l'etat")
 	equal(labels["wood"].text, "27", "bois depuis l'etat")
 	equal(labels["stone"].text, "1", "pierre depuis l'etat")
+	equal(labels["herbs"].text, "3", "herbes depuis l'etat")
 	toolbar.free()
 
 

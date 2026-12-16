@@ -47,14 +47,15 @@ static func food_per_tick(state: GameState) -> int:
 
 
 ## Nourriture mobilisable par tick : chaque poste dans la limite de sa recolte
-## nominale ET de ce qui reste a sa portee, plus le filet du Centre. Un poste
-## dont la terre est vide ne compte plus pour sa recolte nominale.
+## nominale ET de ce qui reste a sa portee, moins la part d'herbes rares, plus
+## le filet du Centre. Un poste dont la terre est vide ne compte plus.
 static func food_supply_per_tick(state: GameState) -> int:
 	var total := 0
 	for building: Building in state.buildings.values():
 		var profile := FoodGrounds.post_profile(building.type)
 		if profile != null:
-			total += mini(profile.yield_per_tick, FoodGrounds.ground_in_reach(state, building))
+			var units := mini(profile.yield_per_tick, FoodGrounds.ground_in_reach(state, building))
+			total += Gathering.expected_food(units, state.gather_rare_rate)
 		elif building.type == "colonyCenter":
 			total += Production.FOOD_PER_COLONY_CENTER_PER_TICK
 	return total

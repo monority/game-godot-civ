@@ -84,6 +84,12 @@ static func activity_line(state: GameState, building: Building, reason: String) 
 		if Campfire.is_lit(state, building):
 			return "Feu allumé : rassemble les habitants sans poste (satisfaction +%d)." % Campfire.BONUS_PER_FIRE
 		return "Feu éteint : il faut du bois."
+	if building.type == "healer" and reason == Activity.OPERATIONAL:
+		if Healer.is_ready(state):
+			return "Guérisseur : soigne avec %d herbe (+%d satisfaction)." % [
+				Healer.HERBS_PER_TREATMENT, Healer.BONUS,
+			]
+		return "Guérisseur : attend des herbes."
 	var definition: Dictionary = BuildingCatalog.definition(building.type)
 	var capacity := int(definition.get("job_capacity", 0))
 	if capacity <= 0 and reason != Activity.INACTIVE:

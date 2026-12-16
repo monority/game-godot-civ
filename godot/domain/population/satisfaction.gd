@@ -41,6 +41,7 @@ static func _need_inputs(state: GameState, fed: int, served: int) -> Needs.Input
 	inputs.warmth = Heating.heating_warmth(state)
 	inputs.warmth_bonus = HeatingContent.HEATING_SATISFACTION_BONUS
 	inputs.fire_bonus = Campfire.satisfaction_bonus(state)
+	inputs.healer_bonus = Healer.satisfaction_bonus(state)
 	return inputs
 
 

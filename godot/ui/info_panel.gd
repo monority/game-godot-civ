@@ -71,6 +71,8 @@ func set_building(state: GameState, building_id: String) -> void:
 func _line_color(state: GameState, building: Building, reason: String) -> Color:
 	if building.type == "campfire":
 		return OK if Campfire.is_lit(state, building) else WARN
+	if building.type == "healer" and reason == Activity.OPERATIONAL:
+		return OK if Healer.is_ready(state) else WARN
 	var definition: Dictionary = BuildingCatalog.definition(building.type)
 	var capacity := int(definition.get("job_capacity", 0))
 	if reason == Activity.OPERATIONAL:

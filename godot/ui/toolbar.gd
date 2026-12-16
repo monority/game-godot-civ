@@ -78,6 +78,7 @@ func set_resources(state: GameState) -> void:
 		state.resources.wood,
 		state.resources.stone,
 		state.population,
+		state.herbs,
 	)
 
 
@@ -148,6 +149,9 @@ func _make_button(text: String) -> Button:
 	button.text = text
 	button.focus_mode = Control.FOCUS_NONE
 	button.toggle_mode = true
+	# Neuf outils plus Route et Annuler doivent tenir sur 1280 px sans
+	# pousser le panneau d'information hors de l'ecran.
+	button.add_theme_font_size_override("font_size", 13)
 	return button
 
 

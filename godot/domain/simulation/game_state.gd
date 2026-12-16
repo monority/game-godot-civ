@@ -39,6 +39,13 @@ var water_reserve_latched := false
 var satisfaction := 100
 ## Feux de camp qui ont brule ce tick (0 a 2), lu par la satisfaction.
 var campfire_lit := 0
+## Herbes rares recoltees, livrees directement au stock (hors snapshots TS).
+var herbs := 0
+## Guerisseur qui a soigne ce tick (0 ou 1), lu par la satisfaction.
+var healer_treated := 0
+## Part des unites de cueillette transformees en herbes rares ; 0 desactive
+## la regle Godot seule (utilise par la comparaison aux oracles TS).
+var gather_rare_rate := AgeOneContent.RARE_GATHER_RATE
 ## Ticks consecutifs dans la bande de satisfaction courante.
 var satisfaction_palier_ticks := 0
 ## Ticks consecutifs sous le seuil de mecontentement.
