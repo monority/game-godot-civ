@@ -5,6 +5,14 @@ extends "res://tests/test_case.gd"
 const MAX_FILE_LINES := 300
 const MAX_FUNCTION_LINES := 60
 const LAYERS: Array[String] = ["content", "domain", "application", "render", "ui"]
+## Sens unique : ui -> render -> application -> domain -> content.
+const ALLOWED: Dictionary = {
+	"content": ["content"],
+	"domain": ["content", "domain"],
+	"application": ["content", "domain", "application"],
+	"render": ["content", "domain", "render"],
+	"ui": ["content", "domain", "application", "render", "ui"],
+}
 
 
 func test_layers_exist() -> void:
@@ -54,6 +62,17 @@ func _report_function(path: String, lines: PackedStringArray, start: int, end: i
 	var length := end - start
 	var name := lines[start].trim_prefix("static ").trim_prefix("func ").split("(")[0]
 	check(length <= MAX_FUNCTION_LINES, "%s:%s : %d lignes" % [path, name, length])
+
+
+func test_layers_do_not_import_upward() -> void:
+	for layer in LAYERS:
+		for path in _gd_files("res://" + layer):
+			var regex := RegEx.create_from_string("res://(content|domain|application|render|ui|tests)/")
+			var text := FileAccess.get_file_as_string(path)
+			for found in regex.search_all(text):
+				var target: String = found.get_string(1)
+				var allowed: Array = ALLOWED[layer]
+				check(allowed.has(target), "%s cite %s (couche %s)" % [path, target, layer])
 
 
 func _gd_files(root: String) -> Array[String]:
