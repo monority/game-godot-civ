@@ -49,16 +49,20 @@ static func _road_route_ticks(state: GameState, center: Vector2i, target: Vector
 	return best
 
 
-## Pas de route depuis la premiere route voisine du Centre (profondeur 0).
+## Pas de route depuis la premiere route voisine du carre du Centre
+## (profondeur 0), comme `Road.access_cells` definit le reseau d'acces.
 static func _road_depths(state: GameState, center: Vector2i) -> Dictionary:
 	var roads := Road.all_road_cells(state.roads)
 	var depth := {}
 	var frontier: Array[Vector2i] = []
-	for neighbor in Cells.orthogonal_neighbors(center.x, center.y):
-		var key := Cells.cell_key(neighbor.x, neighbor.y)
-		if roads.has(key) and not depth.has(key):
-			depth[key] = 0
-			frontier.append(neighbor)
+	for dy in range(-1, 2):
+		for dx in range(-1, 2):
+			var square := Vector2i(center.x + dx, center.y + dy)
+			for neighbor in Cells.orthogonal_neighbors(square.x, square.y):
+				var key := Cells.cell_key(neighbor.x, neighbor.y)
+				if roads.has(key) and not depth.has(key):
+					depth[key] = 0
+					frontier.append(neighbor)
 	while not frontier.is_empty():
 		var next: Array[Vector2i] = []
 		for cell in frontier:

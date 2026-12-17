@@ -121,7 +121,7 @@ func test_site_finder_picks_reachable_deterministic_sites() -> void:
 		)
 		check(valid, "case de cueillette valide")
 		check(_ground_remaining(state, "forage", hut.cell) > 0, "cueillette a portee")
-		check(hut.road_cell == SiteFinder.NO_CELL, "cueillette pres du Centre sans route")
+		check(hut.road_cells.is_empty(), "cueillette pres du Centre sans route")
 	var again := SiteFinder.find(state, "gatheringHut")
 	check(again != null and hut != null and again.cell == hut.cell, "choix deterministe")
 	var camp := SiteFinder.find(state, "huntingCamp")
@@ -132,10 +132,12 @@ func test_site_finder_picks_reachable_deterministic_sites() -> void:
 	check(quarry != null, "case de carriere trouvee")
 	if quarry != null:
 		check(_adjacent_deposit(state.stone_deposits, quarry.cell) > 0, "carriere pres de la pierre")
-		check(quarry.road_cell != SiteFinder.NO_CELL, "carriere lointaine : route d'acces")
-		var roads: Array[String] = [Cells.cell_key(quarry.road_cell.x, quarry.road_cell.y)]
+		check(not quarry.road_cells.is_empty(), "carriere lointaine : route d'acces")
+		var roads: Array[String] = []
+		for cell in quarry.road_cells:
+			roads.append(Cells.cell_key(cell.x, cell.y))
 		check(bool(Placement.validate_roads(state, roads)["ok"]), "route d'acces valide")
-		Commands.place_roads(state, roads)
+		check(bool(Commands.place_roads(state, roads)["ok"]), "route d'acces posee")
 		var access := JobsAccess.village_access_cells(state)
 		var linked := Network.is_adjacent_to_cells(access, quarry.cell.x, quarry.cell.y)
 		check(linked, "carriere reliee au reseau d'acces")
