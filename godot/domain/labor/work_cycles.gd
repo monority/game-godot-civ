@@ -1,20 +1,20 @@
 class_name WorkCycles
 extends RefCounted
 ## Actions des habitants qui travaillent un gisement a l'age 1 (Godot seul).
-## Chaque poste dote a un cycle lisible : partir du Centre, rejoindre la case
-## de ressource, prelever une unite a la fois jusqu'a la charge
-## (`CARRY_CAPACITY`), rentrer au Centre pour vider la charge, puis repartir.
-## Le cycle ne touche ni aux stocks ni aux gisements : les lois de production
-## du tick restent celles des oracles TS. Les cycles vivent dans
-## `GameState.worker_cycles` (hors snapshots).
+## Chaque poste dote a un cycle lisible : partir de son poste, rejoindre la
+## case de ressource, prelever jusqu'a la charge, rentrer au poste pour vider
+## la charge, puis repartir. En mode economique (`work_cycles_take_stock`),
+## le cycle debite le gisement et credite le stock au retour (`WorkStock`) ;
+## en mode affichage (oracles TS), stocks et gisements ne bougent pas. Les
+## cycles vivent dans `GameState.worker_cycles` (hors snapshots).
 
 const PHASE_IDLE := "idle"
 const PHASE_TO_WORK := "to_work"
 const PHASE_HARVEST := "harvest"
 const PHASE_RETURN := "return"
 
-## Charge d'un habitant avant de rentrer au Centre.
-const CARRY_CAPACITY := 3
+## Charge d'un habitant avant de rentrer au poste (mode affichage).
+const CARRY_CAPACITY := WorkStock.DISPLAY_CAPACITY
 
 ## Postes qui travaillent un gisement et nature de leur charge.
 const JOBS: Dictionary = {
@@ -39,6 +39,10 @@ class Cycle:
 	var trips := 0
 	var travel_ticks_left := 0
 	var travel_total := 0
+	var workplace := Vector2i(-1, -1)
+	var carry_food := 0
+	var carry_herbs := 0
+	var unit_offset := 0
 
 
 ## Avance d'un tick les cycles des postes qui travaillent. Un poste qui
@@ -58,6 +62,7 @@ static func advance(state: GameState) -> void:
 			cycle.job_type = building.type
 			cycle.kind = str(JOBS[building.type])
 			state.worker_cycles[key] = cycle
+		cycle.workplace = Vector2i(building.x, building.y)
 		_step(state, building, cycle)
 	for id in state.worker_cycles.keys():
 		if not working.has(str(id)):
@@ -155,7 +160,7 @@ static func _step(state: GameState, building: Building, cycle: Cycle) -> void:
 			if cycle.travel_ticks_left <= 0:
 				cycle.travel_ticks_left = 0
 				cycle.trips += 1
-				cycle.load = 0
+				WorkStock.unload(state, cycle)
 				_begin_next(state, building, cycle)
 
 
@@ -164,6 +169,7 @@ static func _begin_next(state: GameState, building: Building, cycle: Cycle) -> v
 	cycle.target = pick_target(state, building)
 	if cycle.target == ConstructionTravel.NO_CELL:
 		return
+	cycle.capacity = WorkStock.capacity(state, building, cycle)
 	_start_travel(state, building, cycle, PHASE_TO_WORK)
 
 
@@ -175,7 +181,10 @@ static func _harvest(state: GameState, building: Building, cycle: Cycle) -> void
 			return
 		_begin_next(state, building, cycle)
 		return
-	cycle.load += 1
+	if state.work_cycles_take_stock:
+		WorkStock.harvest(state, building, cycle, deposit)
+	else:
+		cycle.load += 1
 	if cycle.load >= cycle.capacity:
 		_start_travel(state, building, cycle, PHASE_RETURN)
 
@@ -198,8 +207,7 @@ static func _target_deposit(state: GameState, building: Building, cell: Vector2i
 
 
 static func _start_travel(state: GameState, building: Building, cycle: Cycle, phase: String) -> void:
-	var center := ConstructionTravel.colony_center_cell(state)
-	var home := center if center != ConstructionTravel.NO_CELL else Vector2i(building.x, building.y)
+	var home := Vector2i(building.x, building.y)
 	var from_cell := home if phase == PHASE_TO_WORK else cycle.target
 	var to_cell := cycle.target if phase == PHASE_TO_WORK else home
 	var distance := absi(to_cell.x - from_cell.x) + absi(to_cell.y - from_cell.y)

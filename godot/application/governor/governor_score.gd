@@ -251,9 +251,12 @@ static func _dead_food_post(state: GameState) -> Building:
 		var building: Building = state.buildings[id]
 		if building.status != "operational":
 			continue
-		if FoodGrounds.post_profile(building.type) == null:
+		var profile := FoodGrounds.post_profile(building.type)
+		if profile == null:
 			continue
-		if FoodGrounds.ground_in_reach(state, building) <= 0:
+		# Un poste dont la portee garde moins d'une recolte nominale ne peut
+		# plus alimenter le village : on le rend avant qu'il ne s'epuise.
+		if FoodGrounds.ground_in_reach(state, building) <= profile.yield_per_tick:
 			return building
 	return null
 

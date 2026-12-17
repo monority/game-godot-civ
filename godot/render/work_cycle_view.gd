@@ -59,14 +59,13 @@ static func _cycle_signature(cycle: WorkCycles.Cycle) -> String:
 
 
 func _place() -> void:
-	var center := ConstructionTravel.colony_center_cell(_state)
 	for index in worker_tokens.size():
 		var token := worker_tokens[index]
 		var cycle: WorkCycles.Cycle = _cycles[index]
 		if cycle.phase == WorkCycles.PHASE_HARVEST:
 			_place_harvest(token, cycle, index)
 		else:
-			_place_travel(token, cycle, index, center)
+			_place_travel(token, cycle, index)
 
 
 func _place_harvest(token: Node3D, cycle: WorkCycles.Cycle, index: int) -> void:
@@ -83,10 +82,8 @@ func _place_harvest(token: Node3D, cycle: WorkCycles.Cycle, index: int) -> void:
 		hammer.rotation.x = sin(_elapsed * 6.0 + float(index)) * 0.9
 
 
-func _place_travel(token: Node3D, cycle: WorkCycles.Cycle, index: int, center: Vector2i) -> void:
-	var home := center
-	if home == ConstructionTravel.NO_CELL:
-		home = Vector2i(cycle.target.x, cycle.target.y)
+func _place_travel(token: Node3D, cycle: WorkCycles.Cycle, index: int) -> void:
+	var home := cycle.workplace
 	var to_work := cycle.phase == WorkCycles.PHASE_TO_WORK
 	var from_cell := home if to_work else cycle.target
 	var to_cell := cycle.target if to_work else home

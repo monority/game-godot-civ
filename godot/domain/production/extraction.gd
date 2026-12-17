@@ -45,6 +45,7 @@ static func produce_wood(state: GameState) -> void:
 			continue
 		if (
 			building.type == "lumberCamp"
+			and not state.work_cycles_take_stock
 			and building.staffed
 			and not Tools.is_resting_for_tools(state, building)
 		):
@@ -70,6 +71,8 @@ static func produce_wood(state: GameState) -> void:
 
 ## Phase 3 : la pierre (carrieres dotees seulement).
 static func produce_stone(state: GameState) -> void:
+	if state.work_cycles_take_stock:
+		return
 	var map := Logistics.build_map(state)
 	var sources: Array = []
 	for building: Building in state.buildings.values():

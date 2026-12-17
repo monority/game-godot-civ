@@ -29,6 +29,9 @@ var food_deposits := {}
 var shipments: Array[GoodsShipment] = []
 ## Cycles de travail des postes de gisement (Godot seul, hors snapshots).
 var worker_cycles: Dictionary = {}
+## Vrai en partie reelle : les cycles debitent les gisements et creditent
+## les stocks au retour. Faux pour les oracles TS et leurs lois.
+var work_cycles_take_stock := false
 ## Pollution globale, 0 a 100.
 var pollution := 0
 ## Jauge de pression hydrique, 0 a 100.

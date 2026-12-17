@@ -152,11 +152,18 @@ static func _is_rare(state: GameState, x: int, y: int, unit_index: int) -> bool:
 	return Rng.new(seed).next() < state.gather_rare_rate
 
 
+## Tirage rare public, partage avec les cycles de travail (`WorkStock`).
+static func roll_rare(state: GameState, x: int, y: int, unit_index: int) -> bool:
+	return _is_rare(state, x, y, unit_index)
+
+
 ## Phase de tick : les postes prennent a leur sol ; chaque unite est soit une
 ## herbe rare (stock direct), soit de la nourriture envoyee au grenier
 ## (directe si le poste est voisin du Centre, sinon par colis). Rend le total
 ## preleve au sol (nourriture + herbes).
 static func produce_gathered_food(state: GameState) -> int:
+	if state.work_cycles_take_stock:
+		return 0
 	var taken := 0
 	var offsets := {}
 	for plan in _post_take_plans(state):

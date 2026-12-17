@@ -16,4 +16,5 @@ static func build(center_x: int, center_y: int) -> GameState:
 	state.food_deposits = Deposits.normalize(config["food_deposits"])
 	Opening.grant_start_kit(state)
 	Opening.place_colony_center(state, center_x, center_y)
+	state.work_cycles_take_stock = true
 	return state
