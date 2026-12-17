@@ -43,8 +43,8 @@ class Gaps:
 	extends RefCounted
 
 	var target := 0
-	## Population visee pour la nourriture : deux tetes d'avance pour garder
-	## un stock tampon quand la recolte rare reduit le rendement.
+	## Population visee pour la nourriture : une tete d'avance, la part
+	## d'herbes rares etant deja retiree par `Gathering.expected_food`.
 	var food_target := 0
 	var food_gap := 0
 	var water_gap := 0
@@ -90,7 +90,7 @@ static func _read_needs(state: GameState, max_population: int) -> Gaps:
 	if needs.target > next_beds:
 		needs.target = state.population
 	var supply := ColonyReads.food_supply_per_tick(state)
-	needs.food_target = mini(state.population + 2, max_population)
+	needs.food_target = mini(state.population + 1, max_population)
 	needs.food_gap = maxi(0, needs.food_target - supply)
 	needs.water_gap = maxi(0, needs.target - ColonyReads.planned_water_per_tick(state))
 	needs.bed_gap = maxi(0, needs.target - ColonyReads.planned_beds(state))
@@ -254,9 +254,9 @@ static func _dead_food_post(state: GameState) -> Building:
 		var profile := FoodGrounds.post_profile(building.type)
 		if profile == null:
 			continue
-		# Un poste dont la portee garde moins d'une recolte nominale ne peut
-		# plus alimenter le village : on le rend avant qu'il ne s'epuise.
-		if FoodGrounds.ground_in_reach(state, building) <= profile.yield_per_tick:
+		# Un poste dont la portee garde moins d'une recolte du mode courant ne
+		# peut plus alimenter le village : on le rend avant qu'il ne s'epuise.
+		if FoodGrounds.ground_in_reach(state, building) <= WorkStock.rate_per_tick(state, building.type):
 			return building
 	return null
 

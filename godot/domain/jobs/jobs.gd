@@ -35,7 +35,7 @@ static func _ordinary_well_staffing(state: GameState) -> int:
 ## Eau que l'ordre ordinaire seul peut produire, bornee par la population.
 static func _ordinary_water_capacity(state: GameState) -> int:
 	return mini(
-		_ordinary_well_staffing(state) * Production.water_per_well(state),
+		_ordinary_well_staffing(state) * WorkStock.water_rate_per_tick(state),
 		state.population,
 	)
 
@@ -57,7 +57,7 @@ static func _water_worker_reserve(state: GameState) -> int:
 	if not state.water_reserve_latched:
 		return 0
 	return ceili(
-		float(state.population) / float(maxi(1, Production.water_per_well(state)))
+		float(state.population) / float(maxi(1, WorkStock.water_rate_per_tick(state)))
 	)
 
 

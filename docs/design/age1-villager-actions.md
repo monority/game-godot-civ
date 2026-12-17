@@ -72,10 +72,17 @@ gisement dans `GameState.worker_cycles` (champ Godot seul, hors snapshots).
   même tirage déterministe par unité que `Gathering.roll_rare`.
 - **Cadence** : un voyage vaut `HARVEST_TICKS_PER_TRIP = 8` récoltes. Le
   rendement par récolte (`WorkStock.harvest_yield`) ajoute la part de trajet
-  du poste à la cible pour garder le débit utile d'avant : cueillette
-  8/tick, chasse 12/tick, bois 2/tick, pierre 2/tick (arrondi au supérieur).
-  En mode affichage seulement, la charge reste 3 et une unité est prise par
-  tick.
+  du poste à la cible pour garder le débit utile sur un voyage complet. Le
+  débit par poste vient de `WorkStock.rate_per_tick`, lu aussi par les
+  lectures du gouverneur et par la dotation (`Jobs`) : cueillette 6/tick,
+  chasse 9/tick, eau 9/tick, bois 2/tick, pierre 2/tick (arrondi au
+  supérieur). Les parts `FOOD_RATE_PERCENT = 75` et `WATER_RATE_PERCENT = 90`
+  (Godot seul) ne s'appliquent qu'en mode économique ; le mode affichage
+  (oracles TS) garde 8 / 12 / 10, la charge 3 et une unité par tick.
+- **Cible de nourriture** : le gouverneur vise `population + 1` (la part
+  d'herbes rares est déjà retirée par `Gathering.expected_food`) au lieu de
+  `population + 2`, pour que deux huttes suffisent à 8 habitants avec les
+  débits ralentis et gardent une main pour le guérisseur.
 - **Gisement épuisé** : le gouverneur abandonne un poste de nourriture dont
   la portée garde moins d'une récolte nominale, pour ne pas rester bloqué sur
   des restes qui repoussent un par un.
@@ -97,8 +104,9 @@ gisement dans `GameState.worker_cycles` (champ Godot seul, hors snapshots).
   (case `cycle.home`, drapeau `cycle.delivery`) → crédit de l'eau à l'arrivée,
   plafonné par `Storage.water_capacity` → `to_work` du Centre au poste.
 - **Cadence** : 8 récoltes par voyage, rendement par récolte compensant le
-  trajet Centre ↔ poste avec la base `Production.water_per_well` (10/tick),
-  soit 10 eau/tick sur un voyage complet. Quand la réserve d'eau est vide au
+  trajet Centre ↔ poste avec la base `WorkStock.water_rate_per_tick` (9/tick
+  en mode économique, 10/tick en mode affichage), soit 9 eau/tick sur un
+  voyage complet. Quand la réserve d'eau est vide au
   départ, le premier voyage est court (`WorkStock.URGENT_HARVEST_TICKS = 2`
   récoltes) pour livrer vite ; les voyages suivants sont pleins.
 - **Arrêt propre** : poste sans main, arrêté, au repos d'outil ou supprimé →

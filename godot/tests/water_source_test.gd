@@ -75,8 +75,8 @@ func test_water_source_placement_produces_water() -> void:
 	equal(InfoCopy.building_title(source), "Source d'eau — opérationnel", "titre operationnel")
 	check(state.resources.water > 0, "la source produit de l'eau")
 	equal(ColonyReads.count_type(state, "waterSource"), 1, "source comptee")
-	equal(ColonyReads.planned_water_per_tick(state), 10, "eau visee par source")
-	equal(ColonyReads.water_per_tick(state), 10, "source active : 10 eau par tick")
+	equal(ColonyReads.planned_water_per_tick(state), 9, "eau visee par source")
+	equal(ColonyReads.water_per_tick(state), 9, "source active : 9 eau par tick")
 
 
 func test_water_source_and_legacy_well_both_produce() -> void:

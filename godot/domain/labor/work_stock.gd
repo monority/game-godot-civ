@@ -5,6 +5,8 @@ extends RefCounted
 ## a chaque recolte, credite le stock du poste et remplit sa charge jusqu'au
 ## retour. Le rendement par recolte compense le trajet (meme debit utile
 ## qu'avant sur un voyage complet). Les oracles TS gardent le drapeau a faux.
+## Les debits par poste vivent ici (`rate_per_tick`) : le cycle et les
+## lectures du gouverneur lisent la meme valeur.
 
 ## Charge d'un cycle en mode affichage (sans effet sur les stocks).
 const DISPLAY_CAPACITY := 3
@@ -13,6 +15,12 @@ const HARVEST_TICKS_PER_TRIP := 8
 ## Premier voyage d'eau quand la reserve est vide : deux recoltes, pour que
 ## l'eau arrive vite sans casser le debit des voyages pleins.
 const URGENT_HARVEST_TICKS := 2
+## Part du nominal gardee en mode economique (Godot seul) : la nourriture
+## baisse a 75 % (cueillette 6, chasse 9 par tick ; deux huttes couvrent un
+## village de 8 habitants) et l'eau a 90 % (9 par tick ; une seule source
+## garde le village de 8 habitants). Bois et pierre restent a 100 %.
+const FOOD_RATE_PERCENT := 75
+const WATER_RATE_PERCENT := 90
 
 
 ## Charge du cycle : un voyage = `HARVEST_TICKS_PER_TRIP` recoltes.
@@ -28,22 +36,46 @@ static func capacity(state: GameState, building: Building, cycle: WorkCycles.Cyc
 ## Unites prelevees par recolte, avec la part de trajet du poste a la cible
 ## pour garder le debit d'avant sur un voyage complet.
 static func harvest_yield(state: GameState, building: Building, cycle: WorkCycles.Cycle) -> int:
-	var base := 1
-	match building.type:
-		"gatheringHut":
-			base = FoodGrounds.FOOD_PER_GATHERING_HUT_PER_TICK
-		"huntingCamp":
-			base = GatheringContent.FOOD_PER_HUNTING_CAMP_PER_TICK
-		"lumberCamp":
-			base = Extraction.WOOD_PER_LUMBER_CAMP_PER_TICK
-		"quarry":
-			base = Extraction.stone_per_quarry(state)
-		"well", "waterSource":
-			base = Production.water_per_well(state)
+	var base := rate_per_tick(state, building.type)
 	var origin := cycle.home if cycle.home.x >= 0 else cycle.workplace
 	var distance := absi(cycle.target.x - origin.x) + absi(cycle.target.y - origin.y)
 	var trip := HARVEST_TICKS_PER_TRIP + 2 * distance
 	return maxi(1, ceili(float(base * trip) / float(HARVEST_TICKS_PER_TRIP)))
+
+
+## Debit d'un poste par tick, mode economique compris : nourriture et eau
+## suivent leurs parts quand le cycle debite les stocks ; bois, pierre et mode
+## affichage (oracles TS) gardent le nominal.
+static func rate_per_tick(state: GameState, building_type: String) -> int:
+	var base := _nominal_rate_per_tick(state, building_type)
+	if not state.work_cycles_take_stock:
+		return base
+	match building_type:
+		"gatheringHut", "huntingCamp":
+			return maxi(1, base * FOOD_RATE_PERCENT / 100)
+		"well", "waterSource":
+			return maxi(1, base * WATER_RATE_PERCENT / 100)
+	return base
+
+
+## Debit d'un poste d'eau (puits ou source) par tick, mode economique compris.
+static func water_rate_per_tick(state: GameState) -> int:
+	return rate_per_tick(state, "waterSource")
+
+
+static func _nominal_rate_per_tick(state: GameState, building_type: String) -> int:
+	match building_type:
+		"gatheringHut":
+			return FoodGrounds.FOOD_PER_GATHERING_HUT_PER_TICK
+		"huntingCamp":
+			return GatheringContent.FOOD_PER_HUNTING_CAMP_PER_TICK
+		"lumberCamp":
+			return Extraction.WOOD_PER_LUMBER_CAMP_PER_TICK
+		"quarry":
+			return Extraction.stone_per_quarry(state)
+		"well", "waterSource":
+			return Production.water_per_well(state)
+	return 0
 
 
 ## Preleve une recolte sur `deposit` : le gisement perd les unites, la charge

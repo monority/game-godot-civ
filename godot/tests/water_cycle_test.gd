@@ -45,10 +45,10 @@ func test_water_cycle_harvests_returns_and_delivers_capped() -> void:
 	for _step in range(2):
 		WorkCycles.advance(state)
 	equal(cycle.phase, WorkCycles.PHASE_HARVEST, "arrive a la source")
-	equal(cycle.capacity, 120, "huit recoltes de quinze eau")
+	equal(cycle.capacity, 112, "huit recoltes de quatorze eau")
 	for _step in range(8):
 		WorkCycles.advance(state)
-	equal(cycle.load, 120, "charge pleine")
+	equal(cycle.load, 112, "charge pleine")
 	equal(state.resources.water, 520, "eau non creditee avant le Centre")
 	equal(cycle.phase, WorkCycles.PHASE_RETURN, "retour vers le Centre")
 	equal(cycle.travel_total, 2, "distance source - Centre")
@@ -123,18 +123,18 @@ func test_first_trip_with_empty_reserve_is_short_then_full() -> void:
 	WorkCycles.advance(state)
 	var cycle: WorkCycles.Cycle = state.worker_cycles["source-1"]
 	equal(cycle.phase, WorkCycles.PHASE_HARVEST, "arrive a la source")
-	equal(cycle.capacity, 26, "reserve vide : premier voyage a deux recoltes")
+	equal(cycle.capacity, 24, "reserve vide : premier voyage a deux recoltes")
 	WorkCycles.advance(state)
 
-	equal(cycle.load, 13, "premiere recolte")
+	equal(cycle.load, 12, "premiere recolte")
 	equal(cycle.phase, WorkCycles.PHASE_HARVEST, "la charge n'est pas pleine")
 	WorkCycles.advance(state)
-	equal(cycle.load, 26, "deux recoltes")
+	equal(cycle.load, 24, "deux recoltes")
 	equal(cycle.phase, WorkCycles.PHASE_RETURN, "charge pleine : retour au Centre")
 	WorkCycles.advance(state)
-	equal(state.resources.water, 26, "livraison rapide au Centre")
+	equal(state.resources.water, 24, "livraison rapide au Centre")
 	equal(cycle.trips, 1, "un voyage livre")
-	equal(cycle.capacity, 104, "voyage suivant plein : huit recoltes")
+	equal(cycle.capacity, 96, "voyage suivant plein : huit recoltes")
 	equal(cycle.phase, WorkCycles.PHASE_TO_WORK, "repart pour un voyage plein")
 
 

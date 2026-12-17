@@ -68,8 +68,8 @@ func test_reads_follow_the_colony() -> void:
 	if hut != null:
 		Commands.place_building(state, "gatheringHut", hut.cell.x, hut.cell.y)
 		equal(
-			ColonyReads.food_supply_per_tick(state), 7,
-			"hutte neuve : 6 nourriture (24 % d'herbes) + le Centre",
+			ColonyReads.food_supply_per_tick(state), 5,
+			"hutte neuve : 4 nourriture (24 % d'herbes) + le Centre",
 		)
 		check(ColonyReads.food_ground_left(state) >= 8, "terre atteignable comptee")
 	var well_cell := _free_cell(state, "waterSource")
@@ -82,11 +82,11 @@ func test_reads_follow_the_colony() -> void:
 	check(house_ok, "maison posee")
 	equal(ColonyReads.count_type(state, "waterSource"), 1, "source comptee chantier compris")
 	equal(ColonyReads.count_active(state, "waterSource"), 0, "source pas encore active")
-	equal(ColonyReads.planned_water_per_tick(state), 10, "eau visee par puits")
+	equal(ColonyReads.planned_water_per_tick(state), 9, "eau visee par puits")
 	equal(ColonyReads.planned_beds(state), 4, "lits vises par maison")
 	Simulation.step_ticks(state, 10)
 	equal(ColonyReads.count_active(state, "waterSource"), 1, "source operationnelle")
-	equal(ColonyReads.water_per_tick(state), 10, "source active donne 10 eau")
+	equal(ColonyReads.water_per_tick(state), 9, "source active donne 9 eau")
 	equal(ColonyReads.beds(state), 4, "maison active donne 4 lits")
 
 
@@ -184,7 +184,7 @@ func test_governor_renews_food_before_ground_runs_out() -> void:
 	for key in reachable:
 		(state.food_deposits[key] as Deposit).remaining = 0
 	(state.food_deposits[reachable[0]] as Deposit).remaining = 40
-	check(ColonyReads.food_supply_per_tick(state) >= 6, "recolte nominale encore la")
+	check(ColonyReads.food_supply_per_tick(state) >= 5, "recolte du mode courant encore la")
 	check(ColonyReads.food_ground_left(state) < state.population * 10, "reserve entamee")
 	var result := Governor.new().play_turn(state)
 	check(bool(result["ok"]), "tour accepte")

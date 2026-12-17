@@ -58,7 +58,7 @@ func test_overlapping_huts_count_shared_ground_once() -> void:
 	equal(ColonyReads.food_supply_per_tick(state), 5, "4 unites prises par un poste + le Centre")
 	shared.remaining = 40
 	equal(ColonyReads.food_ground_left(state), 40, "terre abondante comptee une fois")
-	equal(ColonyReads.food_supply_per_tick(state), 17, "deux rendements de 8 + le Centre")
+	equal(ColonyReads.food_supply_per_tick(state), 13, "deux rendements de 6 + le Centre")
 
 
 func test_only_working_posts_count_for_food_and_wood() -> void:
@@ -73,7 +73,7 @@ func test_only_working_posts_count_for_food_and_wood() -> void:
 	check(hut != null, "hutte posee")
 	if hut == null:
 		return
-	equal(ColonyReads.food_supply_per_tick(state), 9, "chantier decide : 8 + le Centre")
+	equal(ColonyReads.food_supply_per_tick(state), 7, "chantier decide : 6 + le Centre")
 	hut.status = "operational"
 	hut.staffed = false
 	equal(ColonyReads.food_supply_per_tick(state), 1, "operationnelle non dotee : le Centre seul")
@@ -81,7 +81,7 @@ func test_only_working_posts_count_for_food_and_wood() -> void:
 	hut.staffed = true
 	equal(ColonyReads.food_supply_per_tick(state), 1, "operationnelle inactive : le Centre seul")
 	hut.active = true
-	equal(ColonyReads.food_supply_per_tick(state), 9, "operationnelle, active et dotee : 8 + le Centre")
+	equal(ColonyReads.food_supply_per_tick(state), 7, "operationnelle, active et dotee : 6 + le Centre")
 	state.resources.stone = 10
 	var camp_site := SiteFinder.find(state, "lumberCamp")
 	check(camp_site != null, "case de camp")

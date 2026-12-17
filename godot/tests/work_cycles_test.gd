@@ -162,12 +162,12 @@ func test_authoritative_gathering_splits_herbs_and_skips_direct_laws() -> void:
 	WorkCycles.advance(state)
 	WorkCycles.advance(state)
 	var cycle: WorkCycles.Cycle = state.worker_cycles["hut"]
-	equal(cycle.capacity, 80, "huit recoltes avec la part de trajet")
+	equal(cycle.capacity, 64, "huit recoltes de six par tick : soixante-quatre")
 	for _step in range(8):
 		WorkCycles.advance(state)
-	equal(cycle.load, 80, "quatre-vingts unites en charge")
-	equal(forage.remaining, 20, "le sol a perdu quatre-vingts unites")
-	equal(state.resources.food, 90, "nourriture creditee a chaque recolte")
+	equal(cycle.load, 64, "soixante-quatre unites en charge")
+	equal(forage.remaining, 36, "le sol a perdu soixante-quatre unites")
+	equal(state.resources.food, 74, "nourriture creditee a chaque recolte")
 	WorkCycles.advance(state)
 	equal(state.herbs, 0, "taux rare nul")
 	var herb_state := _base_state()
@@ -179,8 +179,8 @@ func test_authoritative_gathering_splits_herbs_and_skips_direct_laws() -> void:
 	for _step in range(10):
 		WorkCycles.advance(herb_state)
 	var herb_cycle: WorkCycles.Cycle = herb_state.worker_cycles["hut"]
-	equal(herb_cycle.carry_herbs, 80, "quatre-vingts herbes en charge")
-	equal(herb_state.herbs, 80, "herbes creditees a chaque recolte")
+	equal(herb_cycle.carry_herbs, 64, "soixante-quatre herbes en charge")
+	equal(herb_state.herbs, 64, "herbes creditees a chaque recolte")
 	equal(herb_state.resources.food, 10, "aucune nourriture avec taux rare a 1")
 
 

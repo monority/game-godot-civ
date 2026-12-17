@@ -32,15 +32,15 @@ static func planned_beds(state: GameState) -> int:
 	return count_type(state, "residence") * per_house
 
 
-## Nourriture nominale par tick : postes actifs plus le filet du Centre.
+## Nourriture nominale par tick : postes actifs au debit du mode courant,
+## plus le filet du Centre.
 static func food_per_tick(state: GameState) -> int:
 	var total := 0
 	for building: Building in state.buildings.values():
 		if not building.is_active():
 			continue
-		var profile := FoodGrounds.post_profile(building.type)
-		if profile != null:
-			total += profile.yield_per_tick
+		if FoodGrounds.post_profile(building.type) != null:
+			total += WorkStock.rate_per_tick(state, building.type)
 		elif building.type == "colonyCenter":
 			total += Production.FOOD_PER_COLONY_CENTER_PER_TICK
 	return total
@@ -90,7 +90,7 @@ static func _counts_for_supply(state: GameState, building: Building) -> bool:
 
 ## Unites que ce poste peut encore prendre a sa portee, nettes de la terre
 ## deja prise par les postes precedents (plus proche d'abord, plafonnees au
-## rendement nominal du poste).
+## debit du poste dans le mode courant).
 static func _take_units(
 	state: GameState,
 	building: Building,
@@ -98,8 +98,9 @@ static func _take_units(
 	reserved: Dictionary,
 ) -> int:
 	var units := 0
+	var budget := WorkStock.rate_per_tick(state, building.type)
 	for cell in FoodGrounds.post_reach_cells(building.x, building.y, profile.reach):
-		if units >= profile.yield_per_tick:
+		if units >= budget:
 			break
 		var key := Cells.cell_key(cell.x, cell.y)
 		var deposit: Deposit = state.food_deposits.get(key)
@@ -108,7 +109,7 @@ static func _take_units(
 		var available := deposit.remaining - int(reserved.get(key, 0))
 		if available <= 0:
 			continue
-		var take := mini(available, profile.yield_per_tick - units)
+		var take := mini(available, budget - units)
 		reserved[key] = int(reserved.get(key, 0)) + take
 		units += take
 	return units
@@ -163,14 +164,14 @@ static func wood_camp_has_wood(state: GameState, building: Building) -> bool:
 	return false
 
 
-## Eau reelle par tick : puits ou sources actifs au nominal (10 par poste).
+## Eau reelle par tick : puits ou sources actifs au debit du mode courant.
 static func water_per_tick(state: GameState) -> int:
-	return _water_post_count(state, true) * Production.nominal_water_per_well(state)
+	return _water_post_count(state, true) * WorkStock.water_rate_per_tick(state)
 
 
 ## Eau visee par tick : chaque puits ou source decide (chantier compris).
 static func planned_water_per_tick(state: GameState) -> int:
-	return _water_post_count(state, false) * Production.nominal_water_per_well(state)
+	return _water_post_count(state, false) * WorkStock.water_rate_per_tick(state)
 
 
 static func _water_post_count(state: GameState, active_only: bool) -> int:
