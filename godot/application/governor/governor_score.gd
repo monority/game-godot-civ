@@ -113,7 +113,8 @@ static func _beds_per_house(state: GameState) -> int:
 	return int((definition as Dictionary)["housing"])
 
 
-## Vrai si un poste a emploi a une main libre (postes decides compris).
+## Vrai si un poste a emploi a une main libre (postes decides et porteurs de
+## chauffage compris).
 static func _has_hands(state: GameState, type: String) -> bool:
 	var capacity := int(BuildingCatalog.definition(type)["job_capacity"])
 	if capacity <= 0:
@@ -121,7 +122,7 @@ static func _has_hands(state: GameState, type: String) -> bool:
 	var planned := 0
 	for building: Building in state.buildings.values():
 		planned += int(BuildingCatalog.definition(building.type)["job_capacity"])
-	return planned + capacity <= state.population
+	return planned + capacity + Heating.carrier_count(state) <= state.population
 
 
 static func _score(state: GameState, type: String, needs: Gaps) -> int:

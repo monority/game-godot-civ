@@ -46,41 +46,109 @@ static func food_per_tick(state: GameState) -> int:
 	return total
 
 
-## Nourriture mobilisable par tick : chaque poste dans la limite de sa recolte
-## nominale ET de ce qui reste a sa portee, moins la part d'herbes rares, plus
-## le filet du Centre. Un poste dont la terre est vide ne compte plus.
+## Nourriture mobilisable par tick : chaque poste qui peut produire (en chantier
+## ou au travail) dans la limite de sa recolte nominale et de la terre non
+## deja prise par un poste precedent, moins la part d'herbes rares, plus le
+## filet du Centre. Une terre partagee par deux postes n'est comptee qu'une
+## fois. Un poste operationnel inactif ou non dote ne compte plus.
 static func food_supply_per_tick(state: GameState) -> int:
+	var reserved := {}
 	var total := 0
-	for building: Building in state.buildings.values():
+	for building in _food_supply_posts(state):
 		var profile := FoodGrounds.post_profile(building.type)
-		if profile != null:
-			var units := mini(profile.yield_per_tick, FoodGrounds.ground_in_reach(state, building))
-			total += Gathering.expected_food(units, state.gather_rare_rate)
-		elif building.type == "colonyCenter":
+		var units := _take_units(state, building, profile, reserved)
+		total += Gathering.expected_food(units, state.gather_rare_rate)
+	for building: Building in state.buildings.values():
+		if building.type == "colonyCenter":
 			total += Production.FOOD_PER_COLONY_CENTER_PER_TICK
 	return total
 
 
-## Unites de terre ou de gibier encore atteignables par les postes de
-## nourriture decides (chantiers compris), toutes natures confondues : c'est
-## le stock que ces postes ont encore sous la main.
-static func food_ground_left(state: GameState) -> int:
-	var total := 0
+## Postes de nourriture qui comptent pour la recolte du tick, dans l'ordre
+## canonique des cases (meme ordre que `Gathering._post_take_plans`).
+static func _food_supply_posts(state: GameState) -> Array[Building]:
+	var posts: Array[Building] = []
 	for building: Building in state.buildings.values():
 		if FoodGrounds.post_profile(building.type) == null:
 			continue
-		total += FoodGrounds.ground_in_reach(state, building)
+		if not _counts_for_supply(state, building):
+			continue
+		posts.append(building)
+	posts.sort_custom(func(a: Building, b: Building) -> bool:
+		return Cells.compare_cell_coords(Vector2i(a.x, a.y), Vector2i(b.x, b.y)) < 0
+	)
+	return posts
+
+
+## Un chantier decide compte comme prevu ; un poste operationnel ne compte que
+## s'il travaille (actif et dote) et ne se repose pas faute d'outil.
+static func _counts_for_supply(state: GameState, building: Building) -> bool:
+	if building.status != "operational":
+		return true
+	return building.is_working() and not Tools.is_resting_for_tools(state, building)
+
+
+## Unites que ce poste peut encore prendre a sa portee, nettes de la terre
+## deja prise par les postes precedents (plus proche d'abord, plafonnees au
+## rendement nominal du poste).
+static func _take_units(
+	state: GameState,
+	building: Building,
+	profile: FoodGrounds.Profile,
+	reserved: Dictionary,
+) -> int:
+	var units := 0
+	for cell in FoodGrounds.post_reach_cells(building.x, building.y, profile.reach):
+		if units >= profile.yield_per_tick:
+			break
+		var key := Cells.cell_key(cell.x, cell.y)
+		var deposit: Deposit = state.food_deposits.get(key)
+		if deposit == null or FoodGrounds.ground_kind(deposit) != profile.kind:
+			continue
+		var available := deposit.remaining - int(reserved.get(key, 0))
+		if available <= 0:
+			continue
+		var take := mini(available, profile.yield_per_tick - units)
+		reserved[key] = int(reserved.get(key, 0)) + take
+		units += take
+	return units
+
+
+## Unites de terre ou de gibier encore atteignables par les postes de
+## nourriture decides (chantiers compris), toutes natures confondues : c'est
+## le stock que ces postes ont encore sous la main. Une terre partagee par
+## deux postes n'est comptee qu'une fois.
+static func food_ground_left(state: GameState) -> int:
+	var seen := {}
+	var total := 0
+	for building: Building in state.buildings.values():
+		var profile := FoodGrounds.post_profile(building.type)
+		if profile == null:
+			continue
+		for cell in FoodGrounds.post_reach_cells(building.x, building.y, profile.reach):
+			var key := Cells.cell_key(cell.x, cell.y)
+			if seen.has(key):
+				continue
+			var deposit: Deposit = state.food_deposits.get(key)
+			if deposit == null or FoodGrounds.ground_kind(deposit) != profile.kind:
+				continue
+			seen[key] = true
+			total += deposit.remaining
 	return total
 
 
-## Bois reel par tick : chaque camp de bucherons qui atteint encore un
-## gisement de bois voisin donne son rendement nominal (2). Un camp dont les
-## voisins sont epuises ne compte plus : le gouverneur en pose un autre.
+## Bois mobilisable par tick : chaque camp de bucherons qui atteint encore un
+## gisement de bois voisin et qui peut produire (en chantier ou au travail)
+## donne son rendement nominal (2). Un camp dont les voisins sont epuises ne
+## compte plus : le gouverneur en pose un autre.
 static func wood_per_tick(state: GameState) -> int:
 	var total := 0
 	for building: Building in state.buildings.values():
-		if wood_camp_has_wood(state, building):
-			total += Extraction.WOOD_PER_LUMBER_CAMP_PER_TICK
+		if not wood_camp_has_wood(state, building):
+			continue
+		if not _counts_for_supply(state, building):
+			continue
+		total += Extraction.WOOD_PER_LUMBER_CAMP_PER_TICK
 	return total
 
 
