@@ -23,7 +23,7 @@ func test_governor_adapts_to_existing_well_and_campfire() -> void:
 	equal(ColonyReads.count_type(state, "well"), 1, "un puits deja pose : pas de second")
 	equal(ColonyReads.count_type(state, "waterSource"), 0, "le puits existant couvre l'eau")
 	equal(ColonyReads.count_type(state, "campfire"), 1, "un feu deja pose : pas de second")
-	equal(ColonyReads.count_type(state, "lumberCamp"), 1, "un camp de bucherons")
+	equal(ColonyReads.count_type(state, "lumberCamp"), 2, "deux camps de bucherons")
 	equal(ColonyReads.count_type(state, "quarry"), 1, "une carriere")
 	equal(state.population, 8, "population tenue")
 	check(GameAudit.check(state).is_empty(), "etat sain")
@@ -49,7 +49,7 @@ func test_governor_waits_for_low_wood_before_quarry_and_camp() -> void:
 		Simulation.step_simulation(state)
 		governor.play_turn(state)
 	check(ColonyReads.count_type(state, "quarry") == 1, "carriere posee quand le bois baisse")
-	check(ColonyReads.count_type(state, "lumberCamp") == 1, "camp pose quand le bois baisse")
+	equal(ColonyReads.count_type(state, "lumberCamp"), 2, "deux camps poses quand le bois baisse")
 	check(GameAudit.check(state).is_empty(), "etat sain")
 
 

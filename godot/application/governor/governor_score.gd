@@ -7,6 +7,10 @@ extends RefCounted
 
 ## Stock de bois sous lequel une source de bois devient urgente.
 const WOOD_RESERVE := 18
+## Stock de bois sous lequel un second camp de bucherons devient utile.
+const WOOD_SECOND_CAMP := 24
+## Plafond de camps de bucherons decides par le gouverneur.
+const MAX_LUMBER_CAMPS := 2
 ## Terre a portee visee par personne (renouvellement d'une cueillette).
 const FOOD_GROUND_PER_PERSON := 10
 ## Surplus de nourriture tolere avant de renouveler un poste de cueillette.
@@ -114,7 +118,7 @@ static func _beds_per_house(state: GameState) -> int:
 
 
 ## Vrai si un poste a emploi a une main libre (postes decides et porteurs de
-## chauffage compris).
+## chauffage reserves toute l'annee compris).
 static func _has_hands(state: GameState, type: String) -> bool:
 	var capacity := int(BuildingCatalog.definition(type)["job_capacity"])
 	if capacity <= 0:
@@ -122,7 +126,26 @@ static func _has_hands(state: GameState, type: String) -> bool:
 	var planned := 0
 	for building: Building in state.buildings.values():
 		planned += int(BuildingCatalog.definition(building.type)["job_capacity"])
-	return planned + capacity + Heating.carrier_count(state) <= state.population
+	var carriers := maxi(Heating.carrier_count(state), _carrier_reserve(state))
+	return planned + capacity + carriers <= state.population
+
+
+## Mains que le portage du chauffage prendra en automne : une par maison
+## active (borne du bati), une part au plus de la population, comme
+## `Heating.carrier_count`. Reserve toute l'annee pour ne pas remplir la
+## derniere main avec un poste avant l'automne.
+static func _carrier_reserve(state: GameState) -> int:
+	if state.population <= 0:
+		return 0
+	var houses := 0
+	for building: Building in state.buildings.values():
+		if building.type == "residence" and building.is_active():
+			houses += 1
+	if houses == 0:
+		return 0
+	var want := ceili(float(houses) / float(HeatingContent.HOUSES_PER_CARRIER))
+	var share := maxi(1, floori(float(state.population) / float(HeatingContent.POPULATION_PER_CARRIER)))
+	return mini(want, share)
 
 
 static func _score(state: GameState, type: String, needs: Gaps) -> int:
@@ -167,9 +190,19 @@ static func _quarry_score(state: GameState, needs: Gaps) -> int:
 
 
 static func _lumber_score(state: GameState, needs: Gaps) -> int:
-	if not needs.wood_low:
+	var camps := ColonyReads.count_type(state, "lumberCamp")
+	if camps >= MAX_LUMBER_CAMPS:
 		return 0
-	return 320 + (WOOD_RESERVE - state.resources.wood)
+	if camps == 0:
+		if not needs.wood_low:
+			return 0
+		return 320 + (WOOD_RESERVE - state.resources.wood)
+	if state.resources.wood >= WOOD_SECOND_CAMP:
+		return 0
+	var stone_cost := PriceContent.building_stone_cost("lumberCamp", state.age)
+	if state.resources.stone < stone_cost:
+		return 0
+	return 60 + (WOOD_SECOND_CAMP - state.resources.wood)
 
 
 ## Le feu attend que nourriture, eau et toit soient couverts et que le bois

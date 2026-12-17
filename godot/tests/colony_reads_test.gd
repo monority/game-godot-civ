@@ -106,12 +106,13 @@ func test_only_working_posts_count_for_food_and_wood() -> void:
 func test_has_hands_reserves_heating_carriers() -> void:
 	var state := _fresh()
 	state.population = 2
-	var house := _add(state, "house-a", "residence", 4, 4)
-	house.status = "operational"
 	var source := _add(state, "source-a", "waterSource", 5, 4)
 	source.status = "operational"
 	var spring := GovernorScore.choose(state, 10)
-	check(spring != null and spring.action == "food", "hors automne : poste de nourriture permis")
+	check(spring != null and spring.action == "food", "sans maison : aucune main reservee")
+	var house := _add(state, "house-a", "residence", 4, 4)
+	house.status = "operational"
+	check(GovernorScore.choose(state, 10) == null, "maison active : une main gardee hors automne")
 	state.tick = 60
 	equal(Heating.carrier_count(state), 1, "un porteur de chauffage en automne")
 	check(GovernorScore.choose(state, 10) == null, "main prise par le porteur : plus de poste")
