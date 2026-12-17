@@ -32,6 +32,7 @@ static func step_simulation(state: GameState) -> void:
 	_advance_colony(state, harvest)
 	Pollution.update_environment(state)
 	Jobs.assign_jobs(state)
+	WorkCycles.advance(state)
 
 
 ## Avance la partie de `count` ticks.

@@ -13,6 +13,7 @@ const PACK_COLORS: Dictionary = {
 	"wood": Color(0.52, 0.36, 0.2),
 	"water": Color(0.25, 0.55, 0.88),
 	"food": Color(0.35, 0.66, 0.3),
+	"stone": Color(0.55, 0.58, 0.6),
 }
 
 

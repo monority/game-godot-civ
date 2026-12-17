@@ -28,6 +28,8 @@ var _sites: Array[Building] = []
 var _trips: Array[Dictionary] = []
 var _goods_trips: Array[Dictionary] = []
 var _villagers: Array[Dictionary] = []
+## Cycles de travail des postes de gisement (enfants de cette vue).
+var work_cycles: WorkCycleView
 
 ## Jetons crees, pour les tests.
 var worker_tokens: Array[Node3D] = []
@@ -39,6 +41,11 @@ var villager_tokens: Array[Node3D] = []
 ## Lier la vue a la partie vivante : elle se met a jour a chaque image.
 func bind(state: GameState) -> void:
 	_state = state
+	if work_cycles == null:
+		work_cycles = WorkCycleView.new()
+		work_cycles.name = "WorkCycles"
+		add_child(work_cycles)
+	work_cycles.bind(state)
 	advance(0.0)
 
 
@@ -58,6 +65,8 @@ func advance(delta: float) -> void:
 	_place_workers()
 	_place_carriers()
 	_place_villagers()
+	if work_cycles != null:
+		work_cycles.advance(delta)
 
 
 ## Reconstruit les jetons si la liste lue dans l'etat a change.
