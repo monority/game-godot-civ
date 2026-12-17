@@ -1,8 +1,8 @@
 class_name InfoPanel
 extends PanelContainer
 ## Panneau d'information en haut a droite : satisfaction, pression de l'eau,
-## saison, puis le batiment selectionne et sa production. Les textes viennent
-## d'`InfoCopy`, la raison produite d'`Activity` (meme loi que le tick).
+## saison, puis l'element selectionne (batiment, gisement, foret, habitant) et
+## son etat. Les textes viennent d'`InfoCopy` et `SelectionCopy`.
 
 const COLONY_KEYS: Array = ["satisfaction", "water", "season"]
 const LINE_SIZE := 15
@@ -53,19 +53,33 @@ func set_colony(state: GameState) -> void:
 	(colony_lines["season"] as Label).text = InfoCopy.season_line(state.tick)
 
 
-## Met a jour la partie batiment ; un identifiant vide ou inconnu revient a
+## Met a jour la partie selection ; un identifiant vide ou inconnu revient a
 ## l'invite de selection.
 func set_building(state: GameState, building_id: String) -> void:
-	if building_id == "" or not state.buildings.has(building_id):
+	var target := {"type": "building", "id": building_id} if building_id != "" else {}
+	set_target(state, target)
+
+
+## Met a jour la partie selection pour toute cible de la carte.
+func set_target(state: GameState, target: Dictionary) -> void:
+	var title := SelectionCopy.title(state, target)
+	if title == "":
 		building_title.text = InfoCopy.NO_BUILDING
 		building_line.text = InfoCopy.SELECT_HINT
 		building_line.add_theme_color_override("font_color", MUTED)
 		return
-	var building: Building = state.buildings[building_id]
-	building_title.text = InfoCopy.building_title(building)
-	var reason := Activity.building_activity(state, building)
-	building_line.text = InfoCopy.activity_line(state, building, reason)
-	building_line.add_theme_color_override("font_color", _line_color(state, building, reason))
+	building_title.text = title
+	building_line.text = SelectionCopy.line(state, target)
+	building_line.add_theme_color_override("font_color", _target_color(state, target))
+
+
+func _target_color(state: GameState, target: Dictionary) -> Color:
+	if str(target.get("type", "")) != "building":
+		return MUTED
+	var building: Building = state.buildings.get(str(target.get("id", "")))
+	if building == null:
+		return MUTED
+	return _line_color(state, building, Activity.building_activity(state, building))
 
 
 func _line_color(state: GameState, building: Building, reason: String) -> Color:

@@ -88,13 +88,24 @@ func sync() -> void:
 	_clear_tokens()
 	for index in _sites.size():
 		var load := SiteMaterials.load_kind(_state, _sites[index])
-		worker_tokens.append(PersonMesh.make(self, "worker" if load == "" else "worker:" + load))
+		var kind := "worker" if load == "" else "worker:" + load
+		_token(worker_tokens, kind, TokenTargets.manoeuvre(_sites[index].id))
 	for index in _trips.size():
-		carrier_tokens.append(PersonMesh.make(self, "wood"))
+		var target: Vector2i = _trips[index]["target"]
+		_token(carrier_tokens, "wood", TokenTargets.heating(target, index))
 	for index in _goods_trips.size():
-		goods_tokens.append(PersonMesh.make(self, str(_goods_trips[index]["kind"])))
+		var trip: Dictionary = _goods_trips[index]
+		var goods_target: Vector2i = trip["target"]
+		_token(goods_tokens, str(trip["kind"]), TokenTargets.goods(str(trip["kind"]), goods_target, index))
 	for index in _villagers.size():
-		villager_tokens.append(PersonMesh.make(self, "villager"))
+		_token(villager_tokens, "villager", TokenTargets.idle(_villagers[index], index))
+
+
+## Cree un jeton et lui pose sa cible de selection (lue par `TokenPicker`).
+func _token(tokens: Array[Node3D], kind: String, target: Dictionary) -> void:
+	var token := PersonMesh.make(self, kind)
+	token.set_meta("target", target)
+	tokens.append(token)
 
 
 ## Chantiers tenus par un manoeuvre ce tick.

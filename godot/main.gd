@@ -20,7 +20,7 @@ var _last_mouse := Vector2.ZERO
 var _has_mouse := false
 var clock := RunClock.new()
 var _world_signature_cache := ""
-var _selected_building := ""
+var _selection := SelectionController.new()
 
 
 func _ready() -> void:
@@ -56,6 +56,8 @@ func _process(delta: float) -> void:
 		rig.apply(camera)
 		if _has_mouse:
 			_refresh_preview_at(_last_mouse)
+	if _selection.refresh(state, selection, worker_view):
+		_refresh_info()
 	_advance_time(delta)
 
 
@@ -126,7 +128,8 @@ func _handle_left(event: InputEventMouseButton) -> void:
 		return
 	var tool := toolbar.active_tool
 	if tool == Toolbar.NONE:
-		_select_building(Inspector.building_at(state, cell))
+		_selection.choose_at(state, event.position, cell, camera, get_viewport().get_visible_rect().size, selection, worker_view)
+		_refresh_info()
 		return
 	if tool == Toolbar.ROAD:
 		_start_road(cell)
@@ -222,18 +225,14 @@ func _refresh_info() -> void:
 	toolbar.set_resources(state)
 	toolbar.set_time(state.tick)
 	toolbar.info_panel.set_colony(state)
-	toolbar.info_panel.set_building(state, _selected_building)
+	toolbar.info_panel.set_target(state, _selection.target)
 
 
 ## Selectionne un batiment (identifiant vide : aucun), marque sa case dans le
 ## decor et rafraichit le panneau.
 func _select_building(building_id: String) -> void:
-	_selected_building = building_id
-	var cell := Inspector.cell_of(state, building_id)
-	if cell == Inspector.NO_CELL:
-		selection.clear()
-	else:
-		selection.show_cell(cell)
+	var target := {"type": "building", "id": building_id} if building_id != "" else {}
+	_selection.choose(state, target, selection, worker_view)
 	_refresh_info()
 
 
@@ -273,13 +272,14 @@ func _hover_validation(tool: String, cell: Vector2i) -> Dictionary:
 ## Bascule la priorite du chantier selectionne (touche P) et met a jour la
 ## file, le decor et le panneau.
 func _toggle_priority() -> void:
-	if _selected_building == "":
+	var building_id := _selection.selected_building
+	if building_id == "":
 		return
-	var result := Commands.toggle_priority(state, _selected_building)
+	var result := Commands.toggle_priority(state, building_id)
 	if not bool(result["ok"]):
 		toolbar.set_status(ActionCopy.refusal_line(str(result["reason"])))
 		return
-	toolbar.set_status(ActionCopy.priority_line(_selected_building, state))
+	toolbar.set_status(ActionCopy.priority_line(building_id, state))
 	_after_change()
 
 

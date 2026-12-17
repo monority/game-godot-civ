@@ -48,7 +48,9 @@ func sync() -> void:
 	worker_tokens.clear()
 	for cycle in _cycles:
 		var kind := str(cycle.kind) if cycle.load > 0 else "worker"
-		worker_tokens.append(PersonMesh.make(self, kind))
+		var token := PersonMesh.make(self, kind)
+		token.set_meta("target", TokenTargets.worker(cycle.building_id, str(cycle.job_type)))
+		worker_tokens.append(token)
 
 
 static func _cycle_signature(cycle: WorkCycles.Cycle) -> String:

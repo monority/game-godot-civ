@@ -14,24 +14,37 @@ const PIN_HEIGHT := 0.45
 
 ## Case marquee, ou `CellPicker.NO_CELL` quand rien n'est selectionne.
 var visible_cell := CellPicker.NO_CELL
+var _shown := false
 var _marker: Node3D
 
 
 func show_cell(cell: Vector2i) -> void:
 	visible_cell = cell
-	var marker := _ensure_marker()
-	marker.position = Vector3(cell.x + 0.5, 0.0, cell.y + 0.5)
-	marker.visible = true
+	_place(Vector3(cell.x + 0.5, 0.0, cell.y + 0.5))
+
+
+## Repere centre sur un point du sol (habitant en mouvement).
+func show_point(point: Vector3) -> void:
+	visible_cell = CellPicker.NO_CELL
+	_place(Vector3(point.x, 0.0, point.z))
 
 
 func clear() -> void:
 	visible_cell = CellPicker.NO_CELL
+	_shown = false
 	if _marker != null:
 		_marker.visible = false
 
 
 func is_shown() -> bool:
-	return visible_cell != CellPicker.NO_CELL
+	return _shown
+
+
+func _place(point: Vector3) -> void:
+	_shown = true
+	var marker := _ensure_marker()
+	marker.position = point
+	marker.visible = true
 
 
 func _ensure_marker() -> Node3D:

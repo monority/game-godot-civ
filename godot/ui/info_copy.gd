@@ -5,8 +5,8 @@ extends RefCounted
 ## batiment. Aucune regle ici : les bandes viennent des lois (`Satisfaction`,
 ## `Water`, `Activity`).
 
-const SELECT_HINT := "Clique un bâtiment pour voir sa production."
-const NO_BUILDING := "Aucun bâtiment sélectionné."
+const SELECT_HINT := "Clique un bâtiment, un habitant ou un gisement pour voir son état."
+const NO_BUILDING := "Aucun élément sélectionné."
 
 const ACTIVITY_LABELS: Dictionary = {
 	"operational": "Opérationnel",

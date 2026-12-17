@@ -78,25 +78,45 @@ static func _worker_row(cycle: WorkCycles.Cycle) -> Dictionary:
 	}
 
 
+## Ligne d'un cycle de travail actif, ou {} s'il n'existe plus.
+static func worker_row(state: GameState, building_id: String) -> Dictionary:
+	var cycle: WorkCycles.Cycle = state.worker_cycles.get(building_id)
+	if cycle == null or cycle.phase == WorkCycles.PHASE_IDLE:
+		return {}
+	return _worker_row(cycle)
+
+
+## Ligne d'un manoeuvre qui tient encore ce chantier, ou {}.
+static func manoeuvre_row(state: GameState, building_id: String) -> Dictionary:
+	var building: Building = state.buildings.get(building_id)
+	if building == null or not Manoeuvres.manned_site_ids(state).has(building_id):
+		return {}
+	return _manoeuvre_row(state, building)
+
+
 static func _manoeuvre_rows(state: GameState) -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
 	var manned := Manoeuvres.manned_site_ids(state)
 	for building in Manoeuvres.construction_sites(state):
 		if not manned.has(building.id):
 			continue
-		var definition: Dictionary = BuildingCatalog.definition(building.type)
-		rows.append({
-			"role": "manoeuvre",
-			"id": building.id,
-			"type": building.type,
-			"name": str(definition.get("display_name", building.type)),
-			"x": building.x,
-			"y": building.y,
-			"load": SiteMaterials.load_kind(state, building),
-			"travel": building.travel_ticks_left > 0,
-			"waiting": SiteMaterials.waiting(state, building),
-		})
+		rows.append(_manoeuvre_row(state, building))
 	return rows
+
+
+static func _manoeuvre_row(state: GameState, building: Building) -> Dictionary:
+	var definition: Dictionary = BuildingCatalog.definition(building.type)
+	return {
+		"role": "manoeuvre",
+		"id": building.id,
+		"type": building.type,
+		"name": str(definition.get("display_name", building.type)),
+		"x": building.x,
+		"y": building.y,
+		"load": SiteMaterials.load_kind(state, building),
+		"travel": building.travel_ticks_left > 0,
+		"waiting": SiteMaterials.waiting(state, building),
+	}
 
 
 ## Contenu de chaque batiment, dans l'ordre canonique des cases. La decision

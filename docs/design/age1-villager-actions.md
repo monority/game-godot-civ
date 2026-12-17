@@ -142,6 +142,17 @@ panneau en haut à droite sous le panneau d'information.
 - **Modules** : `ColonyInventory` (lecture seule), `InventoryCopy` (textes)
   et `InventoryPanel` (affichage) ; aucune règle dans l'interface.
 
+### Le clic sur les éléments de la carte
+
+Un clic gauche sans outil sélectionne l'élément montré : un bâtiment, un
+troupeau de cerfs, un buisson à baies, un gisement de pierre ou de bois, une
+forêt, ou un habitant visible (ouvrier, manœuvre, porteur, habitant sans
+poste). Le panneau d'information dit son état et le repère ambre marque sa
+case ou le suit s'il se déplace ; `P` ne priorise que le bâtiment retenu.
+Un gisement épuisé, un bâtiment retiré ou un jeton disparu vide la sélection.
+Modules : `Inspector` (cibles de case), `TokenTargets` et `TokenPicker`
+(jetons), `SelectionCopy` (textes), `SelectionController` (cible et repère).
+
 ## 4. Ordre et priorités prévus
 
 1. Porter les matériaux d'un chantier prioritaire, puis des autres chantiers.
