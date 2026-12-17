@@ -129,6 +129,11 @@ func test_villagers_walk_between_houses_and_center() -> void:
 	check(start.distance_to(token.position) > 0.1, "l'habitant marche")
 	check(token.position.x >= 3.9 and token.position.x <= 5.3, "habitant sur l'axe du trajet")
 	check(token.position.z >= 3.9 and token.position.z <= 6.6, "habitant entre maison et Centre")
+	for _sample in range(12):
+		view.advance(0.25)
+		var under := Vector2i(floori(token.position.x), floori(token.position.z))
+		check(under != Vector2i(4, 4) and under != Vector2i(4, 6), "habitant hors des batiments")
+		check(state.world.in_bounds(under.x, under.y), "habitant dans la carte")
 	state.population = 0
 	view.sync()
 	equal(view.villager_tokens.size(), 0, "aucun habitant sans population")

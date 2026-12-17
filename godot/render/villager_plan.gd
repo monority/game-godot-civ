@@ -2,8 +2,9 @@ class_name VillagerPlan
 extends RefCounted
 ## Qui bouge parmi les habitants, et ou (rendu seul, aucune regle de jeu).
 ## Un habitant sans poste s'assoit autour d'un feu de camp allume s'il y en
-## a un ; sinon il marche entre une maison et le Centre, ou tourne autour du
-## Centre quand aucun logement n'existe encore.
+## a un ; sinon il marche entre une maison et le Centre par des cases libres
+## (`WalkRoute`), ou tourne autour du Centre quand aucun logement n'existe
+## encore. Les porteurs de chauffage ne sont pas comptes comme flaneurs.
 
 ## Nombre maximal d'habitants visibles (le reste dort).
 const MAX_VILLAGERS := 4
@@ -23,6 +24,7 @@ static func places(state: GameState, sites: Array[Building]) -> Array[Dictionary
 			busy += 1
 		if building.type == "residence" and building.status == "operational":
 			homes.append(Vector2i(building.x, building.y))
+	busy += Heating.carrier_count(state)
 	var count := clampi(state.population - busy, 0, MAX_VILLAGERS)
 	if count <= 0:
 		return places
@@ -36,9 +38,14 @@ static func places(state: GameState, sites: Array[Building]) -> Array[Dictionary
 		if fire != ConstructionTravel.NO_CELL:
 			places.append({"home": fire, "target": fire, "orbit": false, "gather": true})
 			continue
-		var orbit := homes.is_empty()
-		var home := center if orbit else homes[index % homes.size()]
-		places.append({"home": home, "target": center, "orbit": orbit})
+		if homes.is_empty():
+			places.append({"home": center, "target": center, "orbit": true})
+			continue
+		var home := homes[index % homes.size()]
+		places.append({
+			"home": home, "target": center, "orbit": false,
+			"path": WalkRoute.between(state, home, center),
+		})
 	return places
 
 

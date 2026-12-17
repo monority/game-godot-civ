@@ -158,8 +158,14 @@ static func _signature_of(
 	for place in villagers:
 		var home: Vector2i = place["home"]
 		var target: Vector2i = place["target"]
-		parts.append("v:%d,%d>%d,%d:%s:%s" % [
-			home.x, home.y, target.x, target.y, str(place["orbit"]), str(place.get("gather", false))
+		var path := ""
+		var cells: Array = place.get("path", [])
+		for cell in cells:
+			var point: Vector2i = cell
+			path += Cells.cell_key(point.x, point.y) + ";"
+		parts.append("v:%d,%d>%d,%d:%s:%s:%s" % [
+			home.x, home.y, target.x, target.y, str(place["orbit"]),
+			str(place.get("gather", false)), path,
 		])
 	return "|".join(parts)
 
@@ -236,23 +242,9 @@ func _place_gather(token: Node3D, place: Dictionary, index: int) -> void:
 
 
 func _walk_token(token: Node3D, trip: Dictionary, index: int, speed: float) -> void:
-	var home: Vector2i = trip["home"]
-	var target: Vector2i = trip["target"]
-	var start := Vector3(home.x + 0.5, 0.0, home.y + 0.5)
-	var finish := Vector3(target.x + 0.5, 0.0, target.y + 0.5)
-	var span := start.distance_to(finish)
-	if span < 0.01:
-		token.position = start
-		return
-	var leg := span / speed
-	var t := fposmod(_elapsed + float(index) * 0.7, leg * 2.0)
-	var progress := t / leg if t <= leg else 2.0 - t / leg
-	var side := Vector3(0.0, 0.0, 0.14 if index % 2 == 0 else -0.14)
-	var point := start.lerp(finish, progress) + side
-	point.y = absf(sin(_elapsed * 9.0 + float(index))) * 0.03
-	token.position = point
-	var heading := atan2(finish.x - start.x, finish.z - start.z)
-	token.rotation.y = heading if t <= leg else heading + PI
+	var pose := WalkRoute.pose(trip, index, _elapsed, speed)
+	token.position = pose["position"]
+	token.rotation.y = float(pose["heading"])
 
 
 func _place_orbit(token: Node3D, place: Dictionary, index: int) -> void:
