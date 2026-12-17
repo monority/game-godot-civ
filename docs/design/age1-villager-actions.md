@@ -123,6 +123,25 @@ gisement dans `GameState.worker_cycles` (champ Godot seul, hors snapshots).
   (`wood`, `stone`, `planks`) pendant le trajet chargé ; le panneau dit
   « En attente de matériaux » quand le stock manque au départ.
 
+### Le panneau Inventaire (habitants et bâtiments)
+
+Le bouton `Inventaire (I)` de la barre du haut, ou la touche `I`, ouvre un
+panneau en haut à droite sous le panneau d'information.
+
+- **Stock** : nourriture, eau, bois, pierre avec leur plafond (`Storage`),
+  et herbes rares.
+- **Habitants** : résumé (population, lits, postes tenus, manœuvres,
+  porteurs de chauffage), puis une ligne par habitant actif : métier,
+  phase et charge en sac (`WorkCycles`), manœuvre de chantier et sa charge
+  (`SiteMaterials`), porteur de chauffage (`Heating`) et colis en route
+  (`GameState.shipments`).
+- **Bâtiments** : une ligne par bâtiment dans l'ordre canonique des cases :
+  maison (palier, lits, coffre de bois), feu de camp (allumé ou éteint),
+  guérisseur (soin ou attente d'herbes), chantier (même ligne que le
+  panneau d'information), autres postes (état ou raison d'`Activity`).
+- **Modules** : `ColonyInventory` (lecture seule), `InventoryCopy` (textes)
+  et `InventoryPanel` (affichage) ; aucune règle dans l'interface.
+
 ## 4. Ordre et priorités prévus
 
 1. Porter les matériaux d'un chantier prioritaire, puis des autres chantiers.

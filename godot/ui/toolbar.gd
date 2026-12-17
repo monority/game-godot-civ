@@ -2,7 +2,8 @@ class_name Toolbar
 extends CanvasLayer
 ## Barre d'outils du joueur : stocks en haut a gauche, ligne de statut et
 ## boutons en bas (sept batiments de l'age 1 dans l'ordre du catalogue,
-## touches 1 a 7 ; Route, touche R ; Annuler, touche Echap).
+## touches 1 a 7 ; Route, touche R ; Annuler, touche Echap ; Inventaire,
+## touche I). Le panneau Inventaire s'ouvre sous le panneau d'information.
 
 signal tool_changed(tool: String)
 
@@ -15,8 +16,12 @@ var cancel_button: Button
 var resource_bar: ResourceBar
 var time_bar: TimeBar
 var info_panel: InfoPanel
+var inventory_panel: InventoryPanel
+var inventory_button: Button
+var inventory_open := false
 var status_label: Label
 var _layout: MarginContainer
+var _state: GameState
 
 
 ## Les batiments de l'age 1 posables, dans l'ordre du catalogue (le Centre
@@ -26,6 +31,7 @@ static func building_tools() -> Array[String]:
 
 
 func _ready() -> void:
+	set_process_unhandled_key_input(true)
 	setup()
 
 
@@ -72,6 +78,7 @@ func set_time(tick: int) -> void:
 
 
 func set_resources(state: GameState) -> void:
+	_state = state
 	resource_bar.set_values(
 		state.resources.food,
 		state.resources.water,
@@ -80,6 +87,34 @@ func set_resources(state: GameState) -> void:
 		state.population,
 		state.herbs,
 	)
+	if inventory_open:
+		inventory_panel.set_state(state)
+
+
+## Ouvre ou ferme le panneau Inventaire ; a l'ouverture, il lit le dernier
+## etat recu par `set_resources`.
+func toggle_inventory() -> void:
+	inventory_open = not inventory_open
+	inventory_panel.visible = inventory_open
+	inventory_button.set_pressed_no_signal(inventory_open)
+	if inventory_open and _state != null:
+		inventory_panel.set_state(_state)
+
+
+## Touche I (sans modificateur, hors repetition) : bascule l'inventaire.
+static func is_inventory_key(event: InputEvent) -> bool:
+	if not (event is InputEventKey):
+		return false
+	var key := event as InputEventKey
+	return key.pressed and not key.echo and key.physical_keycode == KEY_I
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not is_inventory_key(event):
+		return
+	toggle_inventory()
+	if get_viewport() != null:
+		get_viewport().set_input_as_handled()
 
 
 func tool_button(tool: String) -> Button:
@@ -94,25 +129,51 @@ func _build_resources(column: VBoxContainer) -> void:
 	resource_bar.name = "Resources"
 	resource_bar.setup()
 	row.add_child(resource_bar)
-	var spacer := Control.new()
-	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(spacer)
-	time_bar = TimeBar.new()
-	time_bar.name = "TimeBar"
-	time_bar.setup()
-	row.add_child(time_bar)
+	row.add_child(_spacer())
+	_build_time_controls(row)
 	var info_row := HBoxContainer.new()
 	info_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(info_row)
-	var info_spacer := Control.new()
-	info_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	info_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	info_row.add_child(info_spacer)
+	info_row.add_child(_spacer())
 	info_panel = InfoPanel.new()
 	info_panel.name = "InfoPanel"
 	info_panel.setup()
 	info_row.add_child(info_panel)
+	_build_inventory(column)
+
+
+func _build_time_controls(row: HBoxContainer) -> void:
+	time_bar = TimeBar.new()
+	time_bar.name = "TimeBar"
+	time_bar.setup()
+	row.add_child(time_bar)
+	inventory_button = Button.new()
+	inventory_button.name = "InventoryButton"
+	inventory_button.text = "Inventaire (I)"
+	inventory_button.focus_mode = Control.FOCUS_NONE
+	inventory_button.toggle_mode = true
+	inventory_button.add_theme_font_size_override("font_size", 13)
+	inventory_button.pressed.connect(toggle_inventory)
+	row.add_child(inventory_button)
+
+
+func _build_inventory(column: VBoxContainer) -> void:
+	var inventory_row := HBoxContainer.new()
+	inventory_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(inventory_row)
+	inventory_row.add_child(_spacer())
+	inventory_panel = InventoryPanel.new()
+	inventory_panel.name = "InventoryPanel"
+	inventory_panel.setup()
+	inventory_panel.visible = false
+	inventory_row.add_child(inventory_panel)
+
+
+static func _spacer() -> Control:
+	var spacer := Control.new()
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return spacer
 
 
 func _build_bar(column: VBoxContainer) -> void:
