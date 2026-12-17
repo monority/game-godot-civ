@@ -155,7 +155,7 @@ func test_governor_builds_food_then_water() -> void:
 	equal(str(first["action"]), "food", "premier manque : nourriture")
 	equal(str(first["type"]), "gatheringHut", "premier batiment : hutte")
 	equal(ColonyReads.count_type(state, "gatheringHut"), 1, "hutte posee")
-	equal(state.resources.wood, 28, "prix de la hutte debite")
+	equal(state.resources.wood, 30, "materiaux de la hutte pas encore debites")
 	var second := governor.play_turn(state)
 	check(bool(second["ok"]), "second tour accepte")
 	equal(str(second["action"]), "water", "second manque : eau")

@@ -19,12 +19,14 @@ static func place_building(state: GameState, type: String, x: int, y: int) -> Di
 	var material := PriceContent.building_material_cost(type, state.age)
 	state.resources.deduct_money(int(definition["money_cost"]))
 	state.resources.deduct_water(int(definition["water_cost"]))
-	state.resources.deduct_wood(int(material["wood"]))
-	state.resources.deduct_planks(int(material["planks"]))
-	state.resources.deduct_stone(PriceContent.building_stone_cost(type, state.age))
+	if not state.site_materials_carried:
+		state.resources.deduct_wood(int(material["wood"]))
+		state.resources.deduct_planks(int(material["planks"]))
+		state.resources.deduct_stone(PriceContent.building_stone_cost(type, state.age))
 	var id := "building-%d" % state.building_counter
 	state.building_counter += 1
 	var building := Building.create_building(id, type, x, y)
+	building.materials_taken = not state.site_materials_carried
 	var travel := ConstructionTravel.travel_ticks(state, x, y)
 	if building.status == "underConstruction":
 		building.travel_ticks_left = travel

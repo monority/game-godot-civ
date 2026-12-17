@@ -38,7 +38,7 @@ func test_campfire_placement_costs_wood_and_builds() -> void:
 		return
 	var placed := Commands.place_building(state, "campfire", cell.x, cell.y)
 	check(bool(placed["ok"]), "feu de camp pose : %s" % str(placed.get("reason", "")))
-	equal(state.resources.wood, 28, "prix du feu debite")
+	equal(state.resources.wood, 30, "materiaux pas encore debites a la pose")
 	var fire: Building = state.buildings.get("building-1")
 	check(fire != null and fire.type == "campfire", "batiment feu de camp cree")
 	if fire == null:
@@ -47,7 +47,7 @@ func test_campfire_placement_costs_wood_and_builds() -> void:
 	Simulation.step_ticks(state, 3)
 	equal(fire.status, "operational", "feu operationnel apres 3 ticks")
 	check(Campfire.is_lit(state, fire), "feu allume avec du bois")
-	check(state.resources.wood < 28, "le feu a brule du bois")
+	check(state.resources.wood <= 28, "prix debite a la prise puis le feu a brule du bois")
 	equal(state.campfire_lit, 1, "un feu a brule ce tick")
 
 

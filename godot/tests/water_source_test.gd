@@ -60,7 +60,7 @@ func test_water_source_placement_produces_water() -> void:
 		return
 	var placed := Commands.place_building(state, "waterSource", cell.x, cell.y)
 	check(bool(placed["ok"]), "source posee : %s" % str(placed.get("reason", "")))
-	equal(state.resources.wood, 28, "prix de la source debite")
+	equal(state.resources.wood, 30, "materiaux pas encore debites a la pose")
 	var source: Building = state.buildings.get("building-1")
 	check(source != null and source.type == "waterSource", "batiment source cree")
 	if source == null:
@@ -69,6 +69,7 @@ func test_water_source_placement_produces_water() -> void:
 	equal(source.construction_ticks_left, 2, "un tick de chantier plus le portage")
 	equal(InfoCopy.building_title(source), "Source d'eau — en chantier", "titre en chantier")
 	Simulation.step_ticks(state, 8)
+	equal(state.resources.wood, 28, "prix de la source debite a la prise")
 	equal(source.status, "operational", "source operationnelle")
 	check(source.staffed, "source dotee")
 	equal(InfoCopy.building_title(source), "Source d'eau — opérationnel", "titre operationnel")

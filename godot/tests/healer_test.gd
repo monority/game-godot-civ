@@ -40,8 +40,8 @@ func test_healer_placement_costs_wood_and_stone_and_builds() -> void:
 		return
 	var placed := Commands.place_building(state, "healer", cell.x, cell.y)
 	check(bool(placed["ok"]), "guerisseur pose : %s" % str(placed.get("reason", "")))
-	equal(state.resources.wood, 25, "prix en bois debite")
-	equal(state.resources.stone, 3, "prix en pierre debite")
+	equal(state.resources.wood, 30, "bois pas encore debite a la pose")
+	equal(state.resources.stone, 4, "pierre pas encore debitee a la pose")
 	var healer: Building = state.buildings.get("building-1")
 	check(healer != null and healer.type == "healer", "batiment guerisseur cree")
 	if healer == null:
@@ -49,6 +49,8 @@ func test_healer_placement_costs_wood_and_stone_and_builds() -> void:
 	check(healer.status == "underConstruction", "le guerisseur commence en chantier")
 	equal(healer.construction_ticks_left, 4, "trois ticks de chantier plus le portage")
 	Simulation.step_ticks(state, 12)
+	equal(state.resources.wood, 25, "prix en bois debite a la prise")
+	equal(state.resources.stone, 3, "prix en pierre debite a la prise")
 	equal(healer.status, "operational", "guerisseur operationnel apres ses ticks")
 	check(healer.staffed, "guerisseur dote")
 

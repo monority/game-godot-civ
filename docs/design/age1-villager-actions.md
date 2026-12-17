@@ -23,7 +23,7 @@ Une action est une chose simple qu'un habitant fait à un tick. Elle a :
 |---|---|---|---|---|---|
 | 1 | **Se reposer / flâner** | Habitant sans poste | Aucun poste libre | Maison, Centre ou feu de camp | Fait (rendu) |
 | 2 | **Se déplacer** | Tous | Changement de lieu | Case libre, porte de bâtiment | Fait (rendu) |
-| 3 | **Porter les matériaux** | Manœuvre libre | Chantier créé ou prioritaire | Chantier | Fait (trajet + rendu) |
+| 3 | **Porter les matériaux** | Manœuvre libre | Chantier créé ou prioritaire | Chantier | Fait (prise au Centre, trajet, livraison + rendu) |
 | 4 | **Construire** | Manœuvre libre | Matériaux arrivés | Chantier | Fait (murs qui montent) |
 | 5 | **Cueillir** | Cueilleur de hutte | Hutte opérationnelle et dotée | Terre de cueillette à portée 2 | Fait (cycle économique + rendu) |
 | 6 | **Chasser** | Chasseur | Camp de chasse opérationnel et doté | Troupeau de gibier à portée 2 | Fait (cycle économique + rendu) |
@@ -103,6 +103,25 @@ gisement dans `GameState.worker_cycles` (champ Godot seul, hors snapshots).
   récoltes) pour livrer vite ; les voyages suivants sont pleins.
 - **Arrêt propre** : poste sans main, arrêté, au repos d'outil ou supprimé →
   son cycle est retiré, plus de livraison.
+
+### Les matériaux de chantier (mode économique, drapeau `site_materials_carried`)
+
+- **Drapeau** : `GameState.site_materials_carried` (faux par défaut pour les
+  oracles TS, vrai dans `GameOpening.build`). Avec le drapeau faux, la pose
+  débite le bois, les planches et la pierre comme avant.
+- **Pose** : avec le drapeau vrai, la pose ne débite plus les matériaux
+  (l'argent et l'eau restent débités, nuls à l'âge 1). La validation compte
+  les matériaux **promis** aux chantiers pas encore pris (`SiteMaterials`).
+- **Prise et trajet** : un manœuvre par chantier (pool `Manoeuvres`, ordre
+  de la file `ConstructionQueue`) prend les matériaux au Centre au départ du
+  trajet — le stock baisse à ce moment-là ; si le stock ne suffit pas, il
+  attend au Centre et rien n'est débité. Le trajet suit
+  `ConstructionTravel` (1 case/tick à pied, 2 par route reliée) ; à
+  l'arrivée les matériaux sont livrés, puis la construction suit (tick de
+  portage puis cadence doublée).
+- **Rendu** : l'ouvrier porte un sac de la couleur du matériau dominant
+  (`wood`, `stone`, `planks`) pendant le trajet chargé ; le panneau dit
+  « En attente de matériaux » quand le stock manque au départ.
 
 ## 4. Ordre et priorités prévus
 

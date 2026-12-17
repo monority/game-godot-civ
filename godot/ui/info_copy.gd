@@ -105,6 +105,8 @@ static func _site_line(state: GameState, building: Building) -> String:
 	if rank > 0 and rank > Manoeuvres.manoeuvre_count(state):
 		var total := ConstructionQueue.size(state)
 		return "%sEn attente d'un manœuvre (rang %d sur %d)" % [prefix, rank, total]
+	if SiteMaterials.waiting(state, building):
+		return prefix + "En attente de matériaux"
 	if building.travel_ticks_left > 0:
 		return prefix + "Matériaux en route (%s)" % _ticks_rest(building.travel_ticks_left)
 	var label := str(ACTIVITY_LABELS.get(Activity.UNDER_CONSTRUCTION, Activity.UNDER_CONSTRUCTION))

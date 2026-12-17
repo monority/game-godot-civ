@@ -1,7 +1,9 @@
 class_name PersonMesh
 extends RefCounted
 ## Jetons humains de l'age 1 en primitives : ouvrier (casque jaune et
-## marteau), porteur (sac colore par marchandise) ou habitant (tunique).
+## marteau), ouvrier charge (`worker:wood`, `worker:stone`, `worker:planks` :
+## casque, marteau et sac), porteur (sac colore par marchandise) ou habitant
+## (tunique).
 
 const BODY_COLOR := Color(0.3, 0.72, 0.82)
 const SKIN_COLOR := Color(0.87, 0.69, 0.52)
@@ -14,13 +16,14 @@ const PACK_COLORS: Dictionary = {
 	"water": Color(0.25, 0.55, 0.88),
 	"food": Color(0.35, 0.66, 0.3),
 	"stone": Color(0.55, 0.58, 0.6),
+	"planks": Color(0.72, 0.58, 0.38),
 }
 
 
-## Cree le jeton de `kind` (`worker`, `villager`, `wood`, `water`, `food`) et
-## l'ajoute a `parent`.
+## Cree le jeton de `kind` (`worker`, `worker:<charge>`, `villager`, `wood`,
+## `water`, `food`, `stone`, `planks`) et l'ajoute a `parent`.
 static func make(parent: Node3D, kind: String) -> Node3D:
-	var worker := kind == "worker"
+	var worker := kind == "worker" or kind.begins_with("worker:")
 	var villager := kind == "villager"
 	var token := Node3D.new()
 	token.name = "Worker" if worker else ("Villager" if villager else "Carrier")
@@ -37,6 +40,8 @@ static func make(parent: Node3D, kind: String) -> Node3D:
 	)
 	if worker:
 		_add_tools(token)
+		if kind != "worker":
+			_add_pack(token, kind.trim_prefix("worker:"))
 	elif not villager:
 		_add_pack(token, kind)
 	return token

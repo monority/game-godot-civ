@@ -17,4 +17,5 @@ static func build(center_x: int, center_y: int) -> GameState:
 	Opening.grant_start_kit(state)
 	Opening.place_colony_center(state, center_x, center_y)
 	state.work_cycles_take_stock = true
+	state.site_materials_carried = true
 	return state

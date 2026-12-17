@@ -113,11 +113,12 @@ static func _affordability_refusal(
 	if state.resources.water < int(definition["water_cost"]):
 		return "insufficientWater"
 	var material := PriceContent.building_material_cost(type, state.age)
-	if state.resources.wood < int(material["wood"]):
+	var pending := SiteMaterials.pending_cost(state)
+	if state.resources.wood - int(pending["wood"]) < int(material["wood"]):
 		return "insufficientWood"
-	if state.resources.planks < int(material["planks"]):
+	if state.resources.planks - int(pending["planks"]) < int(material["planks"]):
 		return "insufficientPlanks"
-	if state.resources.stone < PriceContent.building_stone_cost(type, state.age):
+	if state.resources.stone - int(pending["stone"]) < PriceContent.building_stone_cost(type, state.age):
 		return "insufficientStone"
 	return ""
 

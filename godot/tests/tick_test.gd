@@ -31,8 +31,9 @@ func test_player_flow_produces_water() -> void:
 	check(bool(placed["ok"]), "source d'eau posee : %s" % str(placed.get("reason", "")))
 	if not bool(placed["ok"]):
 		return
-	equal(state.resources.wood, 28, "prix de la source d'eau debite")
+	equal(state.resources.wood, 30, "materiaux pas encore debites a la pose")
 	Simulation.step_ticks(state, 8)
+	equal(state.resources.wood, 28, "prix de la source d'eau debite a la prise")
 	var source: Building = state.buildings.get("building-1")
 	check(source != null, "source d'eau creee")
 	if source != null:

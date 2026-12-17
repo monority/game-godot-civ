@@ -3,7 +3,7 @@ extends Node3D
 ## Ouvriers, porteurs et habitants visibles de l'age 1. Un ouvrier se tient
 ## sur chaque chantier tenu par un manoeuvre (`Manoeuvres.manned_site_ids`) ;
 ## pendant le trajet des materiaux (`Building.travel_ticks_left`), il marche
-## du Centre vers le chantier. Un porteur marche entre le Centre et les
+## du Centre vers le chantier, charge d'un sac (`SiteMaterials.load_kind`). Un porteur marche entre le Centre et les
 ## maisons a garnir pendant l'automne (`Heating.carrier_count`). Un porteur
 ## d'eau ou de nourriture marche entre le Centre et chaque poste eloigne qui
 ## travaille (`Building.goods_delay_ticks`). Les habitants qui ne travaillent
@@ -87,7 +87,8 @@ func sync() -> void:
 	_villagers = villagers
 	_clear_tokens()
 	for index in _sites.size():
-		worker_tokens.append(PersonMesh.make(self, "worker"))
+		var load := SiteMaterials.load_kind(_state, _sites[index])
+		worker_tokens.append(PersonMesh.make(self, "worker" if load == "" else "worker:" + load))
 	for index in _trips.size():
 		carrier_tokens.append(PersonMesh.make(self, "wood"))
 	for index in _goods_trips.size():
@@ -148,7 +149,7 @@ func _colony_center_cell() -> Vector2i:
 	return Vector2i.ZERO
 
 
-static func _signature_of(
+func _signature_of(
 	sites: Array[Building],
 	trips: Array[Dictionary],
 	goods: Array[Dictionary],
@@ -156,7 +157,9 @@ static func _signature_of(
 ) -> String:
 	var parts: PackedStringArray = []
 	for building in sites:
-		parts.append("w:%d,%d" % [building.x, building.y])
+		parts.append("w:%d,%d:%s" % [
+			building.x, building.y, SiteMaterials.load_kind(_state, building),
+		])
 	for trip in trips:
 		var home: Vector2i = trip["home"]
 		var target: Vector2i = trip["target"]

@@ -49,18 +49,17 @@ static func _settle_workplaces(state: GameState) -> void:
 	Residence.pay_residence_upkeep(state)
 
 
-## Un chantier n'avance que sous un manoeuvre : il porte d'abord les
+## Un chantier n'avance que sous un manoeuvre : il prend d'abord ses
+## materiaux au Centre (si le drapeau l'exige et que le stock manque, il
+## attend), puis marche jusqu'au chantier (`travel_ticks_left`), porte les
 ## materiaux (-1 tant que le travail depasse `construction_ticks`), puis
-## construit a cadence doublee (-2). S'il reste un trajet
-## (`travel_ticks_left`), chaque tick en consomme un ; le tick d'arrivee
-## porte les materiaux comme avant.
+## construit a cadence doublee (-2).
 static func _advance_construction(state: GameState) -> void:
 	var manned := Manoeuvres.manned_site_ids(state)
-	var ids: Array = state.buildings.keys()
-	ids.sort()
-	for id in ids:
-		var building: Building = state.buildings[id]
-		if building.status != "underConstruction" or not manned.has(id):
+	for building in ConstructionQueue.ordered(state):
+		if not manned.has(building.id):
+			continue
+		if SiteMaterials.needs_carry(state, building) and not SiteMaterials.take(state, building):
 			continue
 		if building.travel_ticks_left > 0:
 			building.travel_ticks_left -= 1
