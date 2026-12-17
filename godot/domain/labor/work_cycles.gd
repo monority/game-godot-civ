@@ -16,16 +16,20 @@ const PHASE_RETURN := "return"
 ## Charge d'un habitant avant de rentrer au poste (mode affichage).
 const CARRY_CAPACITY := WorkStock.DISPLAY_CAPACITY
 
-## Postes qui travaillent un gisement et nature de leur charge.
+## Postes de travail et nature de leur charge. Un poste d'eau (`well`,
+## `waterSource`) ne vit qu'en mode economique : le porteur puise au poste et
+## livre au Centre.
 const JOBS: Dictionary = {
 	"gatheringHut": "food",
 	"huntingCamp": "food",
 	"lumberCamp": "wood",
 	"quarry": "stone",
+	"well": "water",
+	"waterSource": "water",
 }
 
 
-## Cycle d'un habitant pour un poste de gisement.
+## Cycle d'un habitant pour un poste de travail.
 class Cycle:
 	extends RefCounted
 
@@ -40,6 +44,10 @@ class Cycle:
 	var travel_ticks_left := 0
 	var travel_total := 0
 	var workplace := Vector2i(-1, -1)
+	## Case de retour : le poste pour un gisement, le Centre pour l'eau.
+	var home := Vector2i(-1, -1)
+	## Vrai quand la charge est creditee au retour (eau livree au Centre).
+	var delivery := false
 	var carry_food := 0
 	var carry_herbs := 0
 	var unit_offset := 0
@@ -63,6 +71,7 @@ static func advance(state: GameState) -> void:
 			cycle.kind = str(JOBS[building.type])
 			state.worker_cycles[key] = cycle
 		cycle.workplace = Vector2i(building.x, building.y)
+		_prepare_home(state, cycle)
 		_step(state, building, cycle)
 	for id in state.worker_cycles.keys():
 		if not working.has(str(id)):
@@ -81,18 +90,34 @@ static func active_cycles(state: GameState) -> Array:
 	return result
 
 
-## Vrai si le batiment est un poste de gisement qui travaille ce tick.
+## Vrai si le batiment est un poste de travail qui travaille ce tick. Un
+## poste d'eau ne cree un cycle qu'en mode economique.
 static func is_working(state: GameState, building: Building) -> bool:
 	if not JOBS.has(building.type):
+		return false
+	if str(JOBS[building.type]) == "water" and not state.work_cycles_take_stock:
 		return false
 	if not building.is_working():
 		return false
 	return not Tools.is_resting_for_tools(state, building)
 
 
+static func _prepare_home(state: GameState, cycle: Cycle) -> void:
+	if cycle.kind == "water":
+		var center := ConstructionTravel.colony_center_cell(state)
+		cycle.home = center if center != ConstructionTravel.NO_CELL else cycle.workplace
+		cycle.delivery = true
+		return
+	cycle.home = cycle.workplace
+	cycle.delivery = false
+
+
 ## Case de gisement choisie par un poste (la plus fournie ; a egalite, la
-## plus proche puis l'ordre canonique), ou `NO_CELL`.
+## plus proche puis l'ordre canonique), ou `NO_CELL`. Pour un poste d'eau :
+## la case du poste.
 static func pick_target(state: GameState, building: Building) -> Vector2i:
+	if Production.is_water_post(building.type):
+		return Vector2i(building.x, building.y)
 	var profile := FoodGrounds.post_profile(building.type)
 	if profile != null:
 		return _food_target(state, building, profile)
@@ -160,7 +185,10 @@ static func _step(state: GameState, building: Building, cycle: Cycle) -> void:
 			if cycle.travel_ticks_left <= 0:
 				cycle.travel_ticks_left = 0
 				cycle.trips += 1
-				WorkStock.unload(state, cycle)
+				if cycle.delivery:
+					WorkStock.deliver_water(state, cycle)
+				else:
+					WorkStock.unload(state, cycle)
 				_begin_next(state, building, cycle)
 
 
@@ -170,14 +198,17 @@ static func _begin_next(state: GameState, building: Building, cycle: Cycle) -> v
 	if cycle.target == ConstructionTravel.NO_CELL:
 		return
 	cycle.capacity = WorkStock.capacity(state, building, cycle)
-	_start_travel(state, building, cycle, PHASE_TO_WORK)
+	_start_travel(cycle, PHASE_TO_WORK)
 
 
 static func _harvest(state: GameState, building: Building, cycle: Cycle) -> void:
+	if cycle.kind == "water":
+		_harvest_water(state, building, cycle)
+		return
 	var deposit := _target_deposit(state, building, cycle.target)
 	if deposit == null or deposit.remaining <= 0:
 		if cycle.load > 0:
-			_start_travel(state, building, cycle, PHASE_RETURN)
+			_start_travel(cycle, PHASE_RETURN)
 			return
 		_begin_next(state, building, cycle)
 		return
@@ -186,7 +217,15 @@ static func _harvest(state: GameState, building: Building, cycle: Cycle) -> void
 	else:
 		cycle.load += 1
 	if cycle.load >= cycle.capacity:
-		_start_travel(state, building, cycle, PHASE_RETURN)
+		_start_travel(cycle, PHASE_RETURN)
+
+
+## Recolte d'eau : puise une recolte dans la charge, rentre quand elle est
+## pleine (le premier voyage est plus court si la reserve est vide).
+static func _harvest_water(state: GameState, building: Building, cycle: Cycle) -> void:
+	WorkStock.harvest_water(state, building, cycle)
+	if cycle.load >= cycle.capacity:
+		_start_travel(cycle, PHASE_RETURN)
 
 
 static func _target_deposit(state: GameState, building: Building, cell: Vector2i) -> Deposit:
@@ -206,10 +245,9 @@ static func _target_deposit(state: GameState, building: Building, cell: Vector2i
 	return null
 
 
-static func _start_travel(state: GameState, building: Building, cycle: Cycle, phase: String) -> void:
-	var home := Vector2i(building.x, building.y)
-	var from_cell := home if phase == PHASE_TO_WORK else cycle.target
-	var to_cell := cycle.target if phase == PHASE_TO_WORK else home
+static func _start_travel(cycle: Cycle, phase: String) -> void:
+	var from_cell := cycle.home if phase == PHASE_TO_WORK else cycle.target
+	var to_cell := cycle.target if phase == PHASE_TO_WORK else cycle.home
 	var distance := absi(to_cell.x - from_cell.x) + absi(to_cell.y - from_cell.y)
 	cycle.travel_total = maxi(1, distance)
 	cycle.travel_ticks_left = cycle.travel_total

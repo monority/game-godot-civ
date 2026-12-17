@@ -1,9 +1,10 @@
 class_name WorkCycleView
 extends Node3D
 ## Jetons visibles des cycles de travail (`WorkCycles`) : un habitant marche
-## du Centre a la case de ressource, preleve ses unites sur place, rentre au
-## Centre quand sa charge est pleine, puis repart. Lecture seule de l'etat :
-## aucune regle ici. Le temps suit `time_scale` de `WorkerView` via `advance`.
+## du poste (ou du Centre pour l'eau) a la case de ressource, preleve ses
+## unites sur place, rentre a sa case de retour (`cycle.home`) quand sa charge
+## est pleine, puis repart. Lecture seule de l'etat : aucune regle ici. Le
+## temps suit `time_scale` de `WorkerView` via `advance`.
 
 var _state: GameState
 var _cycles: Array = []
@@ -83,7 +84,7 @@ func _place_harvest(token: Node3D, cycle: WorkCycles.Cycle, index: int) -> void:
 
 
 func _place_travel(token: Node3D, cycle: WorkCycles.Cycle, index: int) -> void:
-	var home := cycle.workplace
+	var home := cycle.home if cycle.home.x >= 0 else cycle.workplace
 	var to_work := cycle.phase == WorkCycles.PHASE_TO_WORK
 	var from_cell := home if to_work else cycle.target
 	var to_cell := cycle.target if to_work else home

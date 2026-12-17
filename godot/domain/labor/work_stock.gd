@@ -10,13 +10,19 @@ extends RefCounted
 const DISPLAY_CAPACITY := 3
 ## Nombre de recoltes avant de rentrer au poste (mode economique).
 const HARVEST_TICKS_PER_TRIP := 8
+## Premier voyage d'eau quand la reserve est vide : deux recoltes, pour que
+## l'eau arrive vite sans casser le debit des voyages pleins.
+const URGENT_HARVEST_TICKS := 2
 
 
 ## Charge du cycle : un voyage = `HARVEST_TICKS_PER_TRIP` recoltes.
 static func capacity(state: GameState, building: Building, cycle: WorkCycles.Cycle) -> int:
 	if not state.work_cycles_take_stock:
 		return DISPLAY_CAPACITY
-	return harvest_yield(state, building, cycle) * HARVEST_TICKS_PER_TRIP
+	var harvests := HARVEST_TICKS_PER_TRIP
+	if cycle.kind == "water" and state.resources.water <= 0:
+		harvests = URGENT_HARVEST_TICKS
+	return harvest_yield(state, building, cycle) * harvests
 
 
 ## Unites prelevees par recolte, avec la part de trajet du poste a la cible
@@ -32,7 +38,10 @@ static func harvest_yield(state: GameState, building: Building, cycle: WorkCycle
 			base = Extraction.WOOD_PER_LUMBER_CAMP_PER_TICK
 		"quarry":
 			base = Extraction.stone_per_quarry(state)
-	var distance := absi(cycle.target.x - cycle.workplace.x) + absi(cycle.target.y - cycle.workplace.y)
+		"well", "waterSource":
+			base = Production.water_per_well(state)
+	var origin := cycle.home if cycle.home.x >= 0 else cycle.workplace
+	var distance := absi(cycle.target.x - origin.x) + absi(cycle.target.y - origin.y)
 	var trip := HARVEST_TICKS_PER_TRIP + 2 * distance
 	return maxi(1, ceili(float(base * trip) / float(HARVEST_TICKS_PER_TRIP)))
 
@@ -71,6 +80,20 @@ static func _credit(state: GameState, kind: String, amount: int, food: int, herb
 		var cap := Storage.food_capacity(state.rules, state.buildings)
 		state.resources.food = mini(state.resources.food + food, cap)
 		state.herbs += herbs
+
+
+## Recolte d'eau : la charge grandit, le stock n'est credite qu'a l'arrivee
+## au Centre.
+static func harvest_water(state: GameState, building: Building, cycle: WorkCycles.Cycle) -> void:
+	cycle.load += harvest_yield(state, building, cycle)
+
+
+## Arrivee au Centre : l'eau de la charge entre dans le stock (plafonne) et
+## la charge se vide.
+static func deliver_water(state: GameState, cycle: WorkCycles.Cycle) -> void:
+	var cap := Storage.water_capacity(state.rules, state.buildings)
+	state.resources.water = mini(state.resources.water + cycle.load, cap)
+	unload(state, cycle)
 
 
 ## Retour au poste : la charge est videe (le stock a ete credite aux recoltes).

@@ -95,7 +95,11 @@ static func water_production_per_tick(state: GameState) -> int:
 
 ## Phase 2 : l'eau des puits et des sources. Chaque poste envoie sa production
 ## au stock central (directe s'il est voisin du Centre, sinon par colis).
+## En mode economique (`work_cycles_take_stock`), le cycle du porteur d'eau
+## remplace cette loi directe.
 static func produce_water(state: GameState) -> void:
+	if state.work_cycles_take_stock:
+		return
 	for building: Building in state.buildings.values():
 		if (
 			not is_water_post(building.type)

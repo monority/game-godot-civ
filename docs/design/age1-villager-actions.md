@@ -29,7 +29,7 @@ Une action est une chose simple qu'un habitant fait à un tick. Elle a :
 | 6 | **Chasser** | Chasseur | Camp de chasse opérationnel et doté | Troupeau de gibier à portée 2 | Fait (cycle économique + rendu) |
 | 7 | **Couper du bois** | Bûcheron | Camp de bûcherons opérationnel et doté | Case de bois voisine | Fait (cycle économique + rendu) |
 | 8 | **Extraire la pierre** | Carrier | Carrière opérationnelle et dotée | Case de pierre voisine | Fait (cycle économique + rendu) |
-| 9 | **Puiser l'eau** | Porteur d'eau | Source d'eau ou puits doté | Source / puits | Partiel (production et colis ; cycle d'action à brancher) |
+| 9 | **Puiser l'eau** | Porteur d'eau | Source d'eau ou puits doté | Source / puits | Fait (cycle économique + rendu) |
 | 10 | **Livrer au Centre** | Porteur de marchandise | Colis d'eau ou de nourriture en route | Centre | Fait (colis + rendu) |
 | 11 | **Rentrer du bois pour chauffer** | Porteur de chauffage | Automne, coffre de maison à garnir | Maison | Fait (1 porteur, rendu) |
 | 12 | **Entretenir le feu de camp** | Habitant | Feu allumé | Feu de camp | Partiel (brûle 1 bois/tick ; geste d'apport à faire) |
@@ -45,7 +45,7 @@ Actions prévues plus tard (âge 2 et suivants) : labourer, semer, récolter
 une ferme, planter un parc, fabriquer à l'atelier, transporter des
 marchandises, commercer, explorer, défendre. Elles ne sont pas détaillées ici.
 
-## 3. Le cycle de travail des gisements (mode économique livré)
+## 3. Le cycle de travail des postes (mode économique livré)
 
 Le module `godot/domain/labor/work_cycles.gd` suit un habitant par poste de
 gisement dans `GameState.worker_cycles` (champ Godot seul, hors snapshots).
@@ -83,8 +83,26 @@ gisement dans `GameState.worker_cycles` (champ Godot seul, hors snapshots).
   supprimé → son cycle est retiré.
 - **Rendu** (`WorkCycleView`, enfant de `WorkerView`) : jeton sur la case de
   ressource pendant le prélèvement, sac de la couleur de la charge dès qu'une
-  unité est portée, trajet sur la ligne poste ↔ ressource, pause figée avec
-  l'échelle de temps.
+  unité est portée, trajet sur la ligne poste ↔ ressource (Centre ↔ poste
+  pour l'eau, lue dans `cycle.home`), pause figée avec l'échelle de temps.
+
+### Le cycle d'eau (postes `well` et `waterSource`)
+
+- **Postes** : `well` et `waterSource` (nature `water`) n'ont un cycle que
+  quand `work_cycles_take_stock` est vrai ; avec le drapeau faux (oracles),
+  aucun cycle d'eau n'est créé et la loi TS `Production.produce_water` reste
+  intacte.
+- **Phases** : `to_work` du Centre au poste → `harvest` au poste (la charge
+  grandit, le stock n'est pas encore crédité) → `return` du poste au Centre
+  (case `cycle.home`, drapeau `cycle.delivery`) → crédit de l'eau à l'arrivée,
+  plafonné par `Storage.water_capacity` → `to_work` du Centre au poste.
+- **Cadence** : 8 récoltes par voyage, rendement par récolte compensant le
+  trajet Centre ↔ poste avec la base `Production.water_per_well` (10/tick),
+  soit 10 eau/tick sur un voyage complet. Quand la réserve d'eau est vide au
+  départ, le premier voyage est court (`WorkStock.URGENT_HARVEST_TICKS = 2`
+  récoltes) pour livrer vite ; les voyages suivants sont pleins.
+- **Arrêt propre** : poste sans main, arrêté, au repos d'outil ou supprimé →
+  son cycle est retiré, plus de livraison.
 
 ## 4. Ordre et priorités prévus
 
@@ -104,6 +122,7 @@ gisement dans `GameState.worker_cycles` (champ Godot seul, hors snapshots).
 - **Charge par métier** : réglée provisoirement à 8 récoltes avec part de
   trajet pour tous les métiers ; à affiner avec le propriétaire si un métier
   doit porter plus ou moins.
-- **Lieu de dépôt** : réglé provisoirement au poste (le stock est crédité à
-  chaque récolte, la charge est vidée au retour) ; à remplacer par un colis
-  porté jusqu'au Centre si le coût du trajet doit se voir sur les stocks.
+- **Lieu de dépôt** : réglé pour les gisements au poste (le stock est
+  crédité à chaque récolte, la charge est vidée au retour) ; pour l'eau,
+  réglé par le cycle d'eau : la charge est portée jusqu'au Centre et l'eau
+  n'est créditée qu'à l'arrivée (le trajet se voit sur les stocks).
