@@ -49,6 +49,8 @@ func build(state: GameState, forests: Array) -> void:
 	var trunks: Array[Transform3D] = []
 	var dark: Array[Transform3D] = []
 	var light: Array[Transform3D] = []
+	var skirts_dark: Array[Transform3D] = []
+	var skirts_light: Array[Transform3D] = []
 	for index in spots.size():
 		var spot: Dictionary = spots[index]
 		var x := float(spot["x"])
@@ -57,11 +59,16 @@ func build(state: GameState, forests: Array) -> void:
 		var scale := Vector3(size, size, size)
 		trunks.append(Transform3D(Basis.IDENTITY.scaled(scale), Vector3(x, 0.175 * size, y)))
 		var canopy := Transform3D(Basis.IDENTITY.scaled(scale), Vector3(x, 0.62 * size, y))
+		var skirt := Transform3D(Basis.IDENTITY.scaled(scale), Vector3(x, 0.36 * size, y))
 		if index % 2 == 0:
 			dark.append(canopy)
+			skirts_dark.append(skirt)
 		else:
 			light.append(canopy)
+			skirts_light.append(skirt)
 	tree_count = spots.size()
 	Primitive.add_group(self, "Trunks", Primitive.cylinder(0.07, 0.045, 0.35, 5), TRUNK_COLOR, trunks)
+	Primitive.add_group(self, "SkirtsDark", Primitive.cone(0.28, 0.42, 6), FOLIAGE_DARK, skirts_dark)
+	Primitive.add_group(self, "SkirtsLight", Primitive.cone(0.28, 0.42, 6), FOLIAGE_LIGHT, skirts_light)
 	Primitive.add_group(self, "CanopyDark", Primitive.cone(0.32, 0.7, 6), FOLIAGE_DARK, dark)
 	Primitive.add_group(self, "CanopyLight", Primitive.cone(0.32, 0.7, 6), FOLIAGE_LIGHT, light)

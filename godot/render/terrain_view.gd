@@ -72,15 +72,25 @@ func _build_mountains(world: World, mountains: Dictionary) -> void:
 
 func _build_obstacles(world: World, mountains: Dictionary) -> void:
 	var transforms: Array[Transform3D] = []
+	var small: Array[Transform3D] = []
 	for key in world.blocked_cells:
 		if mountains.has(str(key)):
 			continue
 		var cell := Cells.parse_cell_key(str(key))
 		var rng := Rng.new(Rng.hash_string("%s|obstacle|%s" % [world.seed, str(key)]))
 		var size := 0.75 + rng.next() * 0.35
+		var base := Vector3(cell.x + 0.5, 0.0, cell.y + 0.5)
 		transforms.append(Transform3D(
 			Basis.IDENTITY.scaled(Vector3(size, size, size)),
-			Vector3(cell.x + 0.5, 0.16 * size, cell.y + 0.5),
+			base + Vector3(0.0, 0.16 * size, 0.0),
+		))
+		small.append(Transform3D(
+			Basis.IDENTITY.scaled(Vector3(size * 0.55, size * 0.4, size * 0.55)),
+			base + Vector3(0.24 * size, 0.07 * size, 0.2 * size),
+		))
+		small.append(Transform3D(
+			Basis.IDENTITY.scaled(Vector3(size * 0.5, size * 0.35, size * 0.5)),
+			base + Vector3(-0.24 * size, 0.06 * size, 0.18 * size),
 		))
 	obstacle_count = transforms.size()
 	if obstacle_count == 0:
@@ -90,3 +100,6 @@ func _build_obstacles(world: World, mountains: Dictionary) -> void:
 	var node := Primitive.multi(mesh, OBSTACLE_COLOR, transforms)
 	node.name = "Obstacles"
 	add_child(node)
+	var extra := Primitive.multi(mesh, OBSTACLE_COLOR.darkened(0.18), small)
+	extra.name = "ObstaclesSmall"
+	add_child(extra)

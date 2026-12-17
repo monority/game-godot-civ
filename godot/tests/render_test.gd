@@ -100,6 +100,7 @@ func test_world_view_builds_terrain_forest_and_markers() -> void:
 	equal(view.markers.game_count, 6, "gibiers")
 	equal(view.markers.stone_count, 6, "pierres")
 	check(view.get_node_or_null("Forest/Trunks") is MultiMeshInstance3D, "troncs")
+	check(view.get_node_or_null("Forest/SkirtsDark") is MultiMeshInstance3D, "bas des sapins")
 	check(view.get_node_or_null("Markers/Game") is MultiMeshInstance3D, "jetons gibier")
 	check(view.buildings != null, "vue des batiments")
 	if view.buildings != null:
@@ -222,6 +223,43 @@ func test_construction_site_shows_progress_and_completes() -> void:
 	check(view.get_node_or_null("SiteFoundations") == null, "dalle retiree")
 	check(view.get_node_or_null("SiteScaffolds") == null, "echafaudage retire")
 	check(view.get_node_or_null("ResidenceSiteWalls") == null, "murs de chantier retires")
+	view.free()
+
+
+func test_markers_use_animal_bush_and_rock_models() -> void:
+	var state := _opening_state()
+	var view := MarkerView.new()
+	view.build(state)
+	equal(view.forage_count, 16, "buissons")
+	equal(view.berry_count, 64, "quatre baies par buisson")
+	equal(view.game_count, 6, "six cerfs")
+	equal(view.stone_count, 6, "six tas de pierre")
+	for node_name in [
+		"Forage", "ForageLight", "ForageBerries", "Game", "GameHeads",
+		"GameNecks", "GameLegs", "GameAntlers", "GameTails", "Stone", "StoneSmall",
+	]:
+		check(view.get_node_or_null(node_name) is MultiMeshInstance3D, "modele present : %s" % node_name)
+	var dark := view.get_node_or_null("Forage") as MultiMeshInstance3D
+	check(dark != null and dark.multimesh.instance_count == 32, "deux masses sombres par buisson")
+	var legs := view.get_node_or_null("GameLegs") as MultiMeshInstance3D
+	check(legs != null and legs.multimesh.instance_count == 24, "quatre pattes par cerf")
+	var antlers := view.get_node_or_null("GameAntlers") as MultiMeshInstance3D
+	check(antlers != null and antlers.multimesh.instance_count == 24, "quatre bois par cerf")
+	var small := view.get_node_or_null("StoneSmall") as MultiMeshInstance3D
+	check(small != null and small.multimesh.instance_count == 12, "deux petits rochers par tas")
+	var first := MarkerView.deer_body_transform(Vector3(1.5, 0.0, 2.5), "1,2", "render")
+	check(first.origin.y > 0.2 and first.origin.y < 0.6, "cerf au-dessus du sol")
+	check(first.basis.get_scale().x > first.basis.get_scale().y, "corps allonge")
+	var second := MarkerView.deer_body_transform(Vector3(1.5, 0.0, 2.5), "1,2", "render")
+	check(first.is_equal_approx(second), "modele deterministe")
+	var terrain := TerrainView.new()
+	terrain.build(state.world, WorldContent.WORLD_CONFIG["blocked_cells"])
+	var extra := terrain.get_node_or_null("ObstaclesSmall") as MultiMeshInstance3D
+	check(
+		extra != null and extra.multimesh.instance_count == terrain.obstacle_count * 2,
+		"deux rochers d'appoint par obstacle",
+	)
+	terrain.free()
 	view.free()
 
 
