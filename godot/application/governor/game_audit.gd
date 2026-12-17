@@ -24,6 +24,7 @@ static func check(state: GameState) -> Array[String]:
 	_check_stocks(state, problems)
 	_check_colony(state, problems)
 	_check_deposits(state, problems)
+	_check_shipments(state, problems)
 	return problems
 
 
@@ -32,6 +33,43 @@ static func _check_stocks(state: GameState, problems: Array[String]) -> void:
 		var value := int(state.resources.get(field))
 		if value < 0:
 			problems.append("stock negatif : %s=%d" % [field, value])
+	if state.herbs < 0:
+		problems.append("herbes negatives : %d" % state.herbs)
+	_check_stock_caps(state, problems)
+
+
+static func _check_stock_caps(state: GameState, problems: Array[String]) -> void:
+	var food_cap := Storage.food_capacity(state.rules, state.buildings)
+	if state.resources.food > food_cap:
+		problems.append(
+			"stock trop haut : food=%d (plafond %d)" % [state.resources.food, food_cap]
+		)
+	var water_cap := Storage.water_capacity(state.rules, state.buildings)
+	if state.resources.water > water_cap:
+		problems.append(
+			"stock trop haut : water=%d (plafond %d)" % [state.resources.water, water_cap]
+		)
+	var material_cap := Storage.material_capacity(state.rules, state.buildings)
+	for field in ["wood", "stone", "planks"]:
+		var value := int(state.resources.get(field))
+		if value > material_cap:
+			problems.append(
+				"stock trop haut : %s=%d (plafond %d)" % [field, value, material_cap]
+			)
+
+
+static func _check_shipments(state: GameState, problems: Array[String]) -> void:
+	for index in state.shipments.size():
+		var shipment: GoodsShipment = state.shipments[index]
+		var label := "colis %d" % index
+		if shipment.kind != "water" and shipment.kind != "food":
+			problems.append("%s : nature inconnue (%s)" % [label, shipment.kind])
+		if shipment.amount <= 0:
+			problems.append("%s : quantite non positive (%d)" % [label, shipment.amount])
+		if shipment.ticks_left <= 0:
+			problems.append("%s : trajet non positif (%d)" % [label, shipment.ticks_left])
+		if state.world != null and not state.world.in_bounds(shipment.x, shipment.y):
+			problems.append("%s : hors carte (%d,%d)" % [label, shipment.x, shipment.y])
 
 
 static func _check_colony(state: GameState, problems: Array[String]) -> void:

@@ -12,7 +12,8 @@ Cette fiche est la référence du rangement de `godot/` avant le portage
 - **Dossiers courts** : les six couches existent. Un sous-dossier ne naît
   qu'avec son premier fichier. Pas de dossier vide, pas de cérémonie.
 - **Un fichier = une responsabilité.** Fichier ≤ 300 lignes, fonction ≤ 60
-  lignes (gardes dans `tests/structure_test.gd`).
+  lignes, méthodes des classes internes comprises (gardes dans
+  `tests/structure_test.gd`).
 
 ## 2. Arborescence
 
@@ -89,5 +90,10 @@ couche et refuse toute cible hors de la liste :
 | `render` | `content`, `domain`, `render` |
 | `ui` | `content`, `domain`, `application`, `render`, `ui` |
 
-Limite dite : la garde lit le texte. Un appel par `class_name` sans chemin
-`res://` n'est pas vu ; la discipline reste la règle, le test est le filet.
+La garde lit aussi les références par `class_name` : chaque nom global est
+rangé dans la couche de son fichier, et un fichier ne peut citer un nom
+d'une couche qu'il n'a pas le droit d'appeler. Les commentaires et les
+chaînes sont ignorés : un libellé n'est pas une dépendance. La lecture des
+fonctions tient compte de l'indentation : une méthode de classe interne de
+plus de 60 lignes est refusée comme une fonction de premier niveau. La
+garde reste une lecture de texte, sans analyse sémantique.
