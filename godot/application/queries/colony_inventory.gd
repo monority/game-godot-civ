@@ -153,7 +153,7 @@ static func _building_row(
 		"beds": Residence.housing_of(building) if residence else 0,
 		"chest_wood": building.wood if residence else 0,
 		"chest_capacity": chest if residence else 0,
-		"lit": Campfire.is_lit(state, building) if building.type == "campfire" else false,
+		"lit": Campfire.is_lit(building) if building.type == "campfire" else false,
 		"healer_ready": Healer.is_ready(state) if building.type == "healer" else false,
 	}
 

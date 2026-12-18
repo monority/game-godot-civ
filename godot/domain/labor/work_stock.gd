@@ -6,7 +6,8 @@ extends RefCounted
 ## retour. Le rendement par recolte compense le trajet (meme debit utile
 ## qu'avant sur un voyage complet). Les oracles TS gardent le drapeau a faux.
 ## Les debits par poste vivent ici (`rate_per_tick`) : le cycle et les
-## lectures du gouverneur lisent la meme valeur.
+## lectures du gouverneur lisent la meme valeur. Un gisement fini (bois,
+## pierre) n'est jamais preleve au-dela de la place libre du stock.
 
 ## Charge d'un cycle en mode affichage (sans effet sur les stocks).
 const DISPLAY_CAPACITY := 3
@@ -78,11 +79,21 @@ static func _nominal_rate_per_tick(state: GameState, building_type: String) -> i
 	return 0
 
 
+## Place libre du stock materiaux pour ce que le cycle preleve (bois ou
+## pierre) : stock plein, le gisement reste intact.
+static func _material_room(state: GameState, kind: String) -> int:
+	var cap := Storage.material_capacity(state.rules, state.buildings)
+	var stock := state.resources.wood if kind == "wood" else state.resources.stone
+	return maxi(0, cap - stock)
+
+
 ## Preleve une recolte sur `deposit` : le gisement perd les unites, la charge
 ## grandit et le stock du poste recoit sa part (nourriture et herbes rares
 ## avec la meme loi deterministe que `Gathering`).
 static func harvest(state: GameState, building: Building, cycle: WorkCycles.Cycle, deposit: Deposit) -> void:
 	var amount := mini(harvest_yield(state, building, cycle), deposit.remaining)
+	if cycle.kind == "wood" or cycle.kind == "stone":
+		amount = mini(amount, _material_room(state, cycle.kind))
 	if amount <= 0:
 		return
 	var food := 0

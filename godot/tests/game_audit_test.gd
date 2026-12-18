@@ -1,6 +1,6 @@
 extends "res://tests/test_case.gd"
-## Audit de partie, age 1 : etat sain, bornes hautes des stocks, herbes et
-## colis en route.
+## Audit de partie, age 1 : etat sain, bornes hautes des stocks, herbes,
+## colis en route, reserve du feu et trajets du porteur de bois.
 
 func _fresh() -> GameState:
 	var center := OpeningContent.DEFAULT_CENTER_CELL
@@ -49,6 +49,47 @@ func _shipment(
 	shipment.y = y
 	shipment.ticks_left = ticks_left
 	return shipment
+
+
+func _free_cell(state: GameState, type: String) -> Vector2i:
+	var center := OpeningContent.DEFAULT_CENTER_CELL
+	for candidate in Cells.diamond_cells(center.x, center.y, 3):
+		if bool(Placement.validate_placement(state, type, candidate.x, candidate.y)["ok"]):
+			return candidate
+	return CellPicker.NO_CELL
+
+
+func test_audit_checks_fire_reserve_and_trips() -> void:
+	var state := _fresh()
+	var cell := _free_cell(state, "campfire")
+	var fire := Building.create_building("fire-1", "campfire", cell.x, cell.y)
+	fire.status = "operational"
+	fire.wood = Campfire.RESERVE_CAPACITY
+	state.buildings[fire.id] = fire
+	check(GameAudit.check(state).is_empty(), "feu plein accepte")
+	var trip := FireSupply.Trip.new()
+	trip.fire_id = fire.id
+	trip.phase = FireSupply.PHASE_TO_FIRE
+	trip.target = cell
+	trip.ticks_left = 2
+	trip.load = Campfire.WOOD_PER_TRIP
+	state.fire_trips[fire.id] = trip
+	check(GameAudit.check(state).is_empty(), "trajet valide accepte")
+	fire.wood = Campfire.RESERVE_CAPACITY + 1
+	check(_lists(state, "reserve de feu hors bornes"), "reserve trop haute signalee")
+	fire.wood = -1
+	check(_lists(state, "reserve de feu hors bornes"), "reserve negative signalee")
+	fire.wood = 5
+	trip.fire_id = "absent"
+	check(_lists(state, "feu inexistant"), "trajet sans feu signale")
+	trip.fire_id = fire.id
+	trip.load = -1
+	check(_lists(state, "charge hors bornes"), "charge negative signalee")
+	trip.load = Campfire.WOOD_PER_TRIP + 1
+	check(_lists(state, "charge hors bornes"), "charge trop haute signalee")
+	trip.load = 5
+	trip.ticks_left = 0
+	check(_lists(state, "trajet non positif"), "trajet nul signale")
 
 
 func test_audit_checks_shipments() -> void:

@@ -84,7 +84,7 @@ func _target_color(state: GameState, target: Dictionary) -> Color:
 
 func _line_color(state: GameState, building: Building, reason: String) -> Color:
 	if building.type == "campfire":
-		return OK if Campfire.is_lit(state, building) else WARN
+		return OK if Campfire.is_lit(building) else WARN
 	if building.type == "healer" and reason == Activity.OPERATIONAL:
 		return OK if Healer.is_ready(state) else WARN
 	var definition: Dictionary = BuildingCatalog.definition(building.type)

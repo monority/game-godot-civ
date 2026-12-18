@@ -9,6 +9,9 @@ extends RefCounted
 
 ## Un seul porteur de bois pour tous les feux.
 const MAX_CARRIERS := 1
+## Phases d'un trajet : aller charge vers le feu, retour a vide.
+const PHASE_TO_FIRE := "to_fire"
+const PHASE_TO_CENTER := "to_center"
 
 
 ## Un trajet de porteur : du Centre vers le feu (`to_fire`, charge) ou retour
@@ -17,6 +20,7 @@ class Trip:
 	extends RefCounted
 
 	var fire_id := ""
+	## `PHASE_TO_FIRE` ou `PHASE_TO_CENTER`.
 	var phase := "to_fire"
 	var ticks_left := 0
 	var load := 0
@@ -47,13 +51,10 @@ static func carrier_count(state: GameState) -> int:
 	return 1 if _can_start(state) else 0
 
 
-## Mains libres pour le porteur : population moins les postes relies au reseau
-## d'acces et les porteurs de chauffage (meme lecture que `Heating`).
+## Mains libres pour le porteur : les mains que les postes laissent, moins
+## les porteurs de chauffage.
 static func _free_hands(state: GameState) -> int:
-	if state.population <= 0:
-		return 0
-	var posted := Heating.posted_hands(state)
-	return maxi(0, state.population - posted - Heating.carrier_count(state))
+	return maxi(0, Heating.free_hands(state) - Heating.carrier_count(state))
 
 
 static func _can_start(state: GameState) -> bool:
@@ -87,10 +88,10 @@ static func _advance_trip(state: GameState, key: String) -> void:
 		trip.ticks_left -= 1
 	if trip.ticks_left > 0:
 		return
-	if trip.phase == "to_fire":
+	if trip.phase == PHASE_TO_FIRE:
 		_deposit(fire, trip)
 		_return_load(state, trip)
-		trip.phase = "to_center"
+		trip.phase = PHASE_TO_CENTER
 		trip.ticks_left = _distance(state, trip.target)
 		if trip.ticks_left <= 0:
 			state.fire_trips.erase(key)
@@ -105,7 +106,7 @@ static func _start_trip(state: GameState, fire: Building) -> void:
 		return
 	var trip := Trip.new()
 	trip.fire_id = fire.id
-	trip.phase = "to_fire"
+	trip.phase = PHASE_TO_FIRE
 	trip.load = load
 	trip.target = Vector2i(fire.x, fire.y)
 	trip.ticks_left = _distance(state, trip.target)

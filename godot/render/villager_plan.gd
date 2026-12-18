@@ -34,7 +34,7 @@ static func places(state: GameState, sites: Array[Building]) -> Array[Dictionary
 			return a.y < b.y
 		return a.x < b.x
 	)
-	var fire := campfire_cell(state)
+	var fire := Campfire.first_lit_cell(state)
 	for index in count:
 		if fire != ConstructionTravel.NO_CELL:
 			places.append({"home": fire, "target": fire, "orbit": false, "gather": true})
@@ -48,15 +48,3 @@ static func places(state: GameState, sites: Array[Building]) -> Array[Dictionary
 			"path": WalkRoute.between(state, home, center),
 		})
 	return places
-
-
-## Case du premier feu de camp allume (ordre canonique), ou `NO_CELL`.
-static func campfire_cell(state: GameState) -> Vector2i:
-	var best := ConstructionTravel.NO_CELL
-	for building: Building in state.buildings.values():
-		if not Campfire.is_lit(state, building):
-			continue
-		var cell := Vector2i(building.x, building.y)
-		if best == ConstructionTravel.NO_CELL or Cells.compare_cell_coords(cell, best) < 0:
-			best = cell
-	return best

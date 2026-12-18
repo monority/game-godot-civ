@@ -46,7 +46,7 @@ func test_campfire_placement_costs_wood_and_builds() -> void:
 	check(fire.status == "underConstruction", "le feu commence en chantier")
 	Simulation.step_ticks(state, 4)
 	equal(fire.status, "operational", "feu operationnel apres 4 ticks")
-	check(Campfire.is_lit(state, fire), "feu allume avec sa reserve")
+	check(Campfire.is_lit(fire), "feu allume avec sa reserve")
 	equal(fire.wood, Campfire.WOOD_PER_TRIP - Campfire.WOOD_PER_TICK, "6 buches versees puis 1 brulee")
 	equal(state.resources.wood, 16, "2 buches au chantier et deux voyages de 6")
 	equal(state.campfire_lit, 1, "un feu a brule ce tick")

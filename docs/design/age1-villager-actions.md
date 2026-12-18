@@ -32,7 +32,7 @@ Une action est une chose simple qu'un habitant fait à un tick. Elle a :
 | 9 | **Puiser l'eau** | Porteur d'eau | Source d'eau ou puits doté | Source / puits | Fait (cycle économique + rendu) |
 | 10 | **Livrer au Centre** | Porteur de marchandise | Colis d'eau ou de nourriture en route | Centre | Fait (colis + rendu) |
 | 11 | **Rentrer du bois pour chauffer** | Porteur de chauffage | Automne, coffre de maison à garnir | Maison | Fait (1 porteur, rendu) |
-| 12 | **Entretenir le feu de camp** | Habitant libre | Réserve du feu sous 12 et bois au stock | Feu de camp | Fait (porteur + réserve + rendu) |
+| 12 | **Entretenir le feu de camp** | Habitant libre | Réserve du feu sous 24 et bois au stock | Feu de camp | Fait (porteur + réserve + rendu) |
 | 13 | **Soigner** | Guérisseur | Cabane dotée et herbe disponible | Cabane de guérisseur | Partiel (soin au tick ; geste à faire) |
 | 14 | **Manger et boire** | Tous | Chaque tick | Centre / grenier / citerne | Fait (besoin au tick) |
 | 15 | **Se rassembler au feu** | Habitant sans poste | Feu de camp allumé | Autour du feu | Fait (rendu) |
@@ -79,6 +79,13 @@ gisement dans `GameState.worker_cycles` (champ Godot seul, hors snapshots).
   supérieur). Les parts `FOOD_RATE_PERCENT = 75` et `WATER_RATE_PERCENT = 90`
   (Godot seul) ne s'appliquent qu'en mode économique ; le mode affichage
   (oracles TS) garde 8 / 12 / 10, la charge 3 et une unité par tick.
+- **Récolte sans gaspillage** : en mode économique, le prélèvement de bois ou
+  de pierre est borné par la place libre du stock matériaux
+  (`Storage.material_capacity`, `WorkStock._material_room`). Stock plein, le
+  gisement n'est pas débité et le cycle attend au gisement, sac vide ; une
+  place partielle donne un prélèvement partiel ; la place libérée est reprise
+  au tick suivant. La nourriture repousse et l'eau ne s'épuise pas : elles
+  gardent la règle nominale.
 - **Cible de nourriture** : le gouverneur vise `population + 1` (la part
   d'herbes rares est déjà retirée par `Gathering.expected_food`) au lieu de
   `population + 2`, pour que deux huttes suffisent à 8 habitants avec les
@@ -115,8 +122,10 @@ gisement dans `GameState.worker_cycles` (champ Godot seul, hors snapshots).
 ### L'entretien du feu de camp (réserve et porteur)
 
 - **Réserve** : chaque feu garde ses bûches dans `Building.wood` (plafond
-  `Campfire.RESERVE_CAPACITY = 12`). `Campfire.burn_wood` brûle 1 bûche par
-  tick et par feu actif (2 feux au plus, ordre des identifiants) dans cette
+  `Campfire.RESERVE_CAPACITY = 24`, une saison d'automne de 20 ticks pendant
+  laquelle le porteur de chauffage prend la dernière main). `Campfire.lit_fires`
+  rend les feux actifs avec au moins une bûche (2 feux au plus, ordre des
+  identifiants) ; `Campfire.burn_wood` brûle 1 bûche par tick dans leur
   réserve, sans toucher au stock global. Un feu de réserve vide est éteint,
   même avec du bois au stock.
 - **Porteur** : `FireSupply` détache un habitant libre au plus (postes reliés

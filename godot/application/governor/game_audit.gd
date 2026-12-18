@@ -25,6 +25,7 @@ static func check(state: GameState) -> Array[String]:
 	_check_colony(state, problems)
 	_check_deposits(state, problems)
 	_check_shipments(state, problems)
+	_check_fire_trips(state, problems)
 	return problems
 
 
@@ -72,6 +73,19 @@ static func _check_shipments(state: GameState, problems: Array[String]) -> void:
 			problems.append("%s : hors carte (%d,%d)" % [label, shipment.x, shipment.y])
 
 
+static func _check_fire_trips(state: GameState, problems: Array[String]) -> void:
+	for key in state.fire_trips:
+		var trip: FireSupply.Trip = state.fire_trips[key]
+		var label := "trajet de feu %s" % str(key)
+		var fire: Building = state.buildings.get(trip.fire_id)
+		if fire == null or fire.type != "campfire":
+			problems.append("%s : feu inexistant" % label)
+		if trip.load < 0 or trip.load > Campfire.WOOD_PER_TRIP:
+			problems.append("%s : charge hors bornes (%d)" % [label, trip.load])
+		if trip.ticks_left <= 0:
+			problems.append("%s : trajet non positif (%d)" % [label, trip.ticks_left])
+
+
 static func _check_colony(state: GameState, problems: Array[String]) -> void:
 	if state.tick < 0:
 		problems.append("tick negatif : %d" % state.tick)
@@ -115,8 +129,10 @@ static func _check_buildings(state: GameState, problems: Array[String]) -> void:
 			problems.append("statut inconnu : %s=%s" % [str(id), building.status])
 		if building.construction_ticks_left < 0:
 			problems.append("chantier negatif : %s" % str(id))
-		if building.type == "campfire" and building.wood > Campfire.RESERVE_CAPACITY:
-			problems.append("reserve de feu trop haute : %s=%d" % [str(id), building.wood])
+		if building.type == "campfire" and (
+			building.wood < 0 or building.wood > Campfire.RESERVE_CAPACITY
+		):
+			problems.append("reserve de feu hors bornes : %s=%d" % [str(id), building.wood])
 		if _has_stock_deposit(state, building.x, building.y):
 			problems.append("batiment sur un gisement : %s" % str(id))
 		var capacity := int(BuildingCatalog.definition(building.type)["job_capacity"])

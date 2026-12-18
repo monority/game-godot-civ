@@ -259,9 +259,7 @@ func test_governor_plays_a_healthy_growing_village() -> void:
 	equal(ColonyReads.count_active(state, "residence"), 2, "deux maisons")
 	equal(ColonyReads.count_type(state, "waterSource"), 1, "une seule source d'eau pour la porte de l'age 1")
 	equal(ColonyReads.count_type(state, "well"), 0, "aucun puits pose par le gouverneur")
-	# Vers 400 ticks, le village renouvelle ses deux camps epuises : ils peuvent
-	# etre des chantiers ce tick-la, puis operationnels apres le trajet.
-	check(ColonyReads.count_type(state, "lumberCamp") >= 1, "des camps de bucherons")
+	check(ColonyReads.count_active(state, "lumberCamp") >= 1, "au moins un camp")
 	check(ColonyReads.count_active(state, "quarry") >= 1, "au moins une carriere")
 	check(ColonyReads.count_active(state, "campfire") >= 1, "un feu de camp")
 	check(ColonyReads.count_active(state, "healer") >= 1, "une cabane de guerisseur")
@@ -269,5 +267,3 @@ func test_governor_plays_a_healthy_growing_village() -> void:
 	check(state.resources.food > 0, "le grenier reste garni (%d)" % state.resources.food)
 	check(state.resources.water > 0, "le puits suffit (%d eau)" % state.resources.water)
 	check(state.satisfaction >= 50, "satisfaction tenue (%d)" % state.satisfaction)
-	Simulation.step_ticks(state, 15)
-	check(ColonyReads.count_active(state, "lumberCamp") >= 1, "camp operationnel apres le trajet")

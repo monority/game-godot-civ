@@ -125,7 +125,9 @@ func _manned_sites() -> Array[Building]:
 ## Un trajet par porteur : chauffage vers une maison, puis porteur du feu.
 func _carrier_trips() -> Array[Dictionary]:
 	var trips: Array[Dictionary] = []
-	var home := _colony_center_cell()
+	var home := ConstructionTravel.colony_center_cell(_state)
+	if home == ConstructionTravel.NO_CELL:
+		home = Vector2i.ZERO
 	var targets := Heating.delivery_targets(_state)
 	for index in Heating.carrier_count(_state):
 		if targets.is_empty():
@@ -154,13 +156,6 @@ func _goods_carrier_trips() -> Array[Dictionary]:
 			"home": home, "target": Vector2i(shipment.x, shipment.y), "kind": shipment.kind,
 		})
 	return trips
-
-
-func _colony_center_cell() -> Vector2i:
-	for building: Building in _state.buildings.values():
-		if building.type == "colonyCenter":
-			return Vector2i(building.x, building.y)
-	return Vector2i.ZERO
 
 
 func _signature_of(

@@ -30,7 +30,7 @@ func _fire(state: GameState, reserve: int = 0) -> Building:
 func test_carrier_fills_reserve_and_fire_burns_from_it() -> void:
 	var state := _state(5, 20)
 	var fire := _fire(state)
-	check(not Campfire.is_lit(state, fire), "reserve vide : feu eteint meme avec du bois au stock")
+	check(not Campfire.is_lit(fire), "reserve vide : feu eteint meme avec du bois au stock")
 	equal(Campfire.burn_wood(state), 0, "aucune buche brulee sans reserve")
 	equal(state.resources.wood, 20, "le stock global n'est pas touche par la combustion")
 	equal(FireSupply.carrier_count(state), 1, "un porteur libre pour le feu")
@@ -86,7 +86,7 @@ func test_trip_returns_wood_when_fire_disappears_or_reserve_low() -> void:
 	equal(partial.fire_trips.size(), 1, "trajet lance")
 	FireSupply.advance(partial)
 	FireSupply.advance(partial)
-	equal(low.wood, Campfire.RESERVE_CAPACITY, "la reserve plafonne a 12 buches")
+	equal(low.wood, Campfire.RESERVE_CAPACITY, "la reserve plafonne a son maximum")
 	equal(partial.resources.wood, 18, "aucune buche en trop n'est debitee")
 
 
@@ -129,6 +129,7 @@ func test_opening_with_governor_keeps_the_fire_alive() -> void:
 	var governor := Governor.new()
 	var broken := 0
 	var lit_ticks := 0
+	var autumn_dry := 0
 	for _turn in range(GOVERNOR_TURNS):
 		Simulation.step_simulation(state)
 		governor.play_turn(state)
@@ -136,9 +137,22 @@ func test_opening_with_governor_keeps_the_fire_alive() -> void:
 			broken += 1
 		if state.campfire_lit >= 1:
 			lit_ticks += 1
+		if _autumn_dry(state):
+			autumn_dry += 1
 	equal(broken, 0, "aucune violation en %d ticks" % GOVERNOR_TURNS)
 	equal(state.population, 8, "huit habitants")
 	equal(ColonyReads.count_active(state, "campfire"), 1, "un feu de camp actif")
-	check(lit_ticks >= 300, "le feu brule la plus grande partie du temps (%d ticks)" % lit_ticks)
+	check(lit_ticks >= 370, "le feu brule presque tout le temps (%d ticks)" % lit_ticks)
+	equal(autumn_dry, 0, "aucun tick sec en automne : la reserve couvre la saison")
 	check(state.fire_trips.size() <= FireSupply.MAX_CARRIERS, "un porteur au plus")
 	check(state.satisfaction >= 50, "satisfaction tenue (%d)" % state.satisfaction)
+
+
+## Vrai quand un feu operationnel a une reserve vide en automne.
+func _autumn_dry(state: GameState) -> bool:
+	if str(Season.current_season(state.tick)["id"]) != "autumn":
+		return false
+	for building: Building in state.buildings.values():
+		if building.type == "campfire" and building.is_active() and building.wood == 0:
+			return true
+	return false

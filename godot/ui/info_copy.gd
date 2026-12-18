@@ -81,7 +81,7 @@ static func activity_line(state: GameState, building: Building, reason: String) 
 	if reason == Activity.UNDER_CONSTRUCTION:
 		return _site_line(state, building)
 	if building.type == "campfire":
-		if Campfire.is_lit(state, building):
+		if Campfire.is_lit(building):
 			return "Feu allumé : rassemble les habitants sans poste (satisfaction +%d)." % Campfire.BONUS_PER_FIRE
 		return "Feu éteint : il faut du bois."
 	if building.type == "healer" and reason == Activity.OPERATIONAL:

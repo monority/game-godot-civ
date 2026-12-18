@@ -39,13 +39,6 @@ static func pending_cost(state: GameState) -> Dictionary:
 	return total
 
 
-## Vrai si le chantier est piloté par le drapeau et que sa prise manque.
-static func can_take(state: GameState, building: Building) -> bool:
-	if not needs_carry(state, building):
-		return false
-	return _can_pay(state, cost(state, building))
-
-
 ## Vrai quand le chantier est piloté par le drapeau et que le stock manque
 ## au départ : le manœuvre attend au Centre.
 static func waiting(state: GameState, building: Building) -> bool:

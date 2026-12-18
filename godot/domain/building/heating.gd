@@ -84,6 +84,11 @@ static func posted_hands(state: GameState) -> int:
 	return hands
 
 
+## Mains que les postes relies au reseau d'acces ne prennent pas.
+static func free_hands(state: GameState) -> int:
+	return maxi(0, state.population - posted_hands(state))
+
+
 ## Nombre de porteurs detaches : borne par le bati (un pour quatre maisons),
 ## les mains libres, et un sixieme de la population au plus.
 static func carrier_count(state: GameState) -> int:
@@ -92,9 +97,7 @@ static func carrier_count(state: GameState) -> int:
 		return 0
 	if not _has_delivery_work(state, houses):
 		return 0
-	if state.population == 0:
-		return 0
-	var free := maxi(0, state.population - posted_hands(state))
+	var free := free_hands(state)
 	if free == 0:
 		return 0
 	var want := ceili(float(houses.size()) / float(HeatingContent.HOUSES_PER_CARRIER))
