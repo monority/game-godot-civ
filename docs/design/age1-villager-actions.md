@@ -81,11 +81,14 @@ gisement dans `GameState.worker_cycles` (champ Godot seul, hors snapshots).
   (oracles TS) garde 8 / 12 / 10, la charge 3 et une unité par tick.
 - **Récolte sans gaspillage** : en mode économique, le prélèvement de bois ou
   de pierre est borné par la place libre du stock matériaux
-  (`Storage.material_capacity`, `WorkStock._material_room`). Stock plein, le
+  (`Storage.material_capacity`, `WorkStock.material_room`). Stock plein, le
   gisement n'est pas débité et le cycle attend au gisement, sac vide ; une
   place partielle donne un prélèvement partiel ; la place libérée est reprise
   au tick suivant. La nourriture repousse et l'eau ne s'épuise pas : elles
-  gardent la règle nominale.
+  gardent la règle nominale. L'attente est dite dans les panneaux
+  (`WorkCycles.waiting_at_deposit` → ligne « Bûcheron — attend au gisement
+  (stock plein) · sac vide », Inventaire et habitant cliqué) ; elle est
+  fausse en mode affichage, pour la nourriture et pour l'eau.
 - **Cible de nourriture** : le gouverneur vise `population + 1` (la part
   d'herbes rares est déjà retirée par `Gathering.expected_food`) au lieu de
   `population + 2`, pour que deux huttes suffisent à 8 habitants avec les
@@ -132,7 +135,8 @@ gisement dans `GameState.worker_cycles` (champ Godot seul, hors snapshots).
   au réseau d'accès et porteurs de chauffage retirés des mains). Il choisit
   le feu le plus vide (`carrier_targets`), prend
   `Campfire.WOOD_PER_TRIP = 6` bûches au stock du Centre au départ (borné par
-  la place libre du feu), marche à pied (Manhattan, 1 case/tick, sans route),
+  la place libre du feu), suit `ConstructionTravel.travel_ticks` (1 case/tick
+  à pied, 2 par route reliée au Centre, comme le portage des matériaux),
   verse la charge dans la réserve à l'arrivée, revient à vide, puis repart.
   Un feu qui disparaît en route rend sa charge au stock.
 - **Rendu** : porteur à sac marron (`wood`) entre le Centre et le feu,

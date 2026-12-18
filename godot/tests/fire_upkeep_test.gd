@@ -123,6 +123,22 @@ func test_fire_carrier_visible_clickable_and_listed() -> void:
 	equal(VillagerPlan.places(state, []).size(), 4, "les quatre habitants se rassemblent")
 
 
+func test_fire_carrier_uses_a_road_from_the_center() -> void:
+	var state := _state(5, 20)
+	state.roads["road-1"] = Road.create("road-1", ["3,4"])
+	var fire := _fire(state)
+	equal(ConstructionTravel.travel_ticks(state, fire.x, fire.y), 1, "route : un tick")
+	FireSupply.advance(state)
+	equal(state.resources.wood, 14, "charge prise au depart")
+	equal(fire.wood, 0, "le porteur marche encore")
+	FireSupply.advance(state)
+	equal(fire.wood, 6, "arrivee au deuxieme tick par la route")
+	equal(state.fire_trips.size(), 1, "retour par la route")
+	FireSupply.advance(state)
+	equal(fire.wood, 6, "la reserve ne bouge pas au retour")
+	equal(state.resources.wood, 8, "retour en un tick, second voyage pris")
+
+
 func test_opening_with_governor_keeps_the_fire_alive() -> void:
 	var center := OpeningContent.DEFAULT_CENTER_CELL
 	var state := GameOpening.build(center.x, center.y)
