@@ -10,10 +10,12 @@ export function startFrameLoop(
   renderer: THREE.WebGLRenderer,
   scene: THREE.Scene,
   camera: THREE.Camera,
+  animate?: (nowMs: number) => void,
 ): () => void {
   let handle = 0;
-  const frame = (): void => {
+  const frame = (nowMs: number): void => {
     orbit.apply();
+    animate?.(nowMs);
     renderer.render(scene, camera);
     handle = requestAnimationFrame(frame);
   };

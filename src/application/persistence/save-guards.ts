@@ -96,6 +96,27 @@ export function expectCellKeyArray(value: unknown, field: string): string[] {
   return value;
 }
 
+/** L'aire d'origine d'un troupeau (Step191) : absente ou une clé de cellule, sur du gibier seulement. */
+function readDepositHome(
+  value: unknown,
+  kind: FoodGroundKind | undefined,
+  field: string,
+): string | undefined {
+  if (value === undefined) return undefined;
+  if (kind !== "game") {
+    throw new SaveValidationError(`${field} is only valid on a game herd`);
+  }
+  if (typeof value !== "string") {
+    throw new SaveValidationError(`${field} must be a cell key`);
+  }
+  try {
+    parseCellKey(value);
+  } catch {
+    throw new SaveValidationError(`${field} has an invalid cell key: ${value}`);
+  }
+  return value;
+}
+
 export function expectDeposits(value: unknown, field: string): Deposits {
   if (!isRecord(value)) throw new SaveValidationError(`${field} must be an object`);
   const deposits: Deposits = {};
@@ -114,7 +135,13 @@ export function expectDeposits(value: unknown, field: string): Deposits {
       throw new SaveValidationError(`${field}.${key}.remaining exceeds capacity`);
     }
     const kind = expectOptionalGroundKind(raw.kind, `${field}.${key}.kind`);
-    deposits[key] = kind === undefined ? { remaining, capacity } : { remaining, capacity, kind };
+    const home = readDepositHome(raw.home, kind, `${field}.${key}.home`);
+    deposits[key] = {
+      remaining,
+      capacity,
+      ...(kind === undefined ? {} : { kind }),
+      ...(home === undefined ? {} : { home }),
+    };
   }
   return deposits;
 }

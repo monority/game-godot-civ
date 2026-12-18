@@ -7,6 +7,7 @@ import {
   constructionSites,
   freeHands,
   manoeuvreCount,
+  mannedSiteIds,
 } from "@/domain/jobs/manoeuvres.js";
 import { freeCell, mustOk, stockedState, stripToAnchor } from "./helpers.js";
 
@@ -77,6 +78,21 @@ describe("the manœuvre pool (Step188 étape 4)", () => {
     placeHouses(alone, 1);
     stepTicks(alone, 4);
     expect(constructionSites(alone)).toHaveLength(1);
+  });
+
+  it("names the first sites in canonical order as the ones with a worker", () => {
+    const thin = board(1);
+    placeHouses(thin, 2);
+    const sites = constructionSites(thin).map((site) => site.id);
+    expect(sites).toHaveLength(2);
+    expect([...mannedSiteIds(thin)]).toEqual([sites[0]]);
+
+    const wide = board(2);
+    placeHouses(wide, 2);
+    expect([...mannedSiteIds(wide)].sort()).toEqual([...constructionSites(wide).map((s) => s.id)].sort());
+
+    const quiet = board(2);
+    expect(mannedSiteIds(quiet).size).toBe(0);
   });
 
   it("is deterministic: two identical boards give the same pool", () => {

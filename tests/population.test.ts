@@ -109,13 +109,14 @@ describe("population", () => {
     state.resources.food = 0;
     stepTicks(state, 1);
     expect(state.population).toBe(10); // Step169: nobody dies of hunger
-    expect(state.satisfaction).toBe(98); // the gauge glides down by two points
+    expect(state.satisfaction).toBe(99); // the gauge glides down by one point
     // Le grenier est vide et la citerne aussi : la cible est 18 % depuis le
     // 2026-12-12 — la faim pèse 4 parts sur 7, la soif 2, et un seul besoin
-    // essentiel servi sur trois (le toit) multiplie le reste par 1/3. La jauge
-    // s'y arrête : elle ne tombe pas à zéro, mais elle est SOUS le seuil.
-    stepTicks(state, 40);
-    expect(state.satisfaction).toBe(18);
+    // essentiel servi sur trois (le toit) multiplie le reste par 1/3. Depuis
+    // Step215 la jauge descend d'un point par tick : il lui faut 60 ticks pour
+    // passer sous le seuil, et elle s'arrête à 18 %.
+    stepTicks(state, 60);
+    expect(state.satisfaction).toBe(39);
     expect(state.satisfaction).toBeLessThan(50);
     // Deux cents ticks de grenier vide : la faim coûte enfin des bouches, par
     // la porte que la loi prévoit (90 ticks de bande `precaire`), et non par

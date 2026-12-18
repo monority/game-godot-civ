@@ -68,7 +68,8 @@ describe("technology copy", () => {
     // Step179 : Maçonnerie est le premier verrou livré, et l'Entrepôt le
     // premier client. La ligne affichée vient de `requiresTech`, pas d'une
     // liste parallèle.
-    expect(buildingsRequiringTech("masonry")).toEqual(["warehouse"]);
+    // Step189 : le grand dépôt rejoint l'entrepôt sous le même verrou.
+    expect(buildingsRequiringTech("masonry")).toEqual(["largeDepot", "warehouse"]);
     expect(techUnlockLine([BUILDING_DEFINITIONS.warehouse.displayName])).toBe(
       "Débloque : Entrepôt",
     );

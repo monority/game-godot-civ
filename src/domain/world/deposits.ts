@@ -22,6 +22,14 @@ interface Deposit {
    * au lieu d'être migrée. Le bois et la pierre ne le portent jamais.
    */
   kind?: FoodGroundKind;
+  /**
+   * L'AIRE D'ORIGINE d'un troupeau mobile (Step191) : la clé de cellule d'où
+   * part le gibier, et autour de laquelle il reste dans son rayon. Absent =
+   * la cellule courante (une vieille sauvegarde d'avant Step191) : le champ
+   * est écrit dès le semis du gibier et transporté à chaque pas. Le bois et
+   * la pierre ne le portent jamais.
+   */
+  home?: string;
 }
 
 export type Deposits = Record<string, Deposit>;
@@ -43,10 +51,12 @@ export function normalizeDeposits(seeds: readonly DepositSeed[]): Deposits {
     const key = cellKey(seed.x, seed.y);
     const existing = deposits[key];
     const kind = existing?.kind ?? seed.kind;
+    const home = kind === "game" ? (existing?.home ?? key) : undefined;
     deposits[key] = {
       remaining: (existing?.remaining ?? 0) + seed.amount,
       capacity: (existing?.capacity ?? 0) + seed.amount,
       ...(kind === undefined ? {} : { kind }),
+      ...(home === undefined ? {} : { home }),
     };
   }
   return deposits;
@@ -103,13 +113,16 @@ export function hasDepositAt(deposits: Deposits, x: number, y: number): boolean 
 export function addDepositSeeds(deposits: Deposits, seeds: readonly DepositSeed[]): void {
   for (const [key, seed] of Object.entries(normalizeDeposits(seeds))) {
     const existing = deposits[key];
+    const kind = existing?.kind ?? seed.kind;
+    const home = kind === "game" ? (existing?.home ?? key) : undefined;
     deposits[key] = existing
       ? {
           remaining: existing.remaining + seed.remaining,
           capacity: existing.capacity + seed.capacity,
-          ...(seed.kind === undefined ? {} : { kind: existing.kind ?? seed.kind }),
+          ...(kind === undefined ? {} : { kind }),
+          ...(home === undefined ? {} : { home }),
         }
-      : seed;
+      : { ...seed, ...(home === undefined ? {} : { home }) };
   }
 }
 

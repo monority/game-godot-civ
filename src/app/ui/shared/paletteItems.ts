@@ -25,6 +25,7 @@ const BUILDING_GROUP: Record<BuildingType, string> = {
   quarry: "production",
   warehouse: "production",
   depot: "production",
+  largeDepot: "production",
   park: "nature",
 };
 

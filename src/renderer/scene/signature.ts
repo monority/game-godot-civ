@@ -4,6 +4,7 @@ import {
   environmentalQuality,
 } from "@/domain/environment/environment.js";
 import { housingCapacity } from "@/domain/population/population.js";
+import { mannedSiteIds } from "@/domain/jobs/manoeuvres.js";
 import { computeCauseWarnings, type OverlayMode } from "../overlay.js";
 
 /**
@@ -21,8 +22,11 @@ import { computeCauseWarnings, type OverlayMode } from "../overlay.js";
  *
  * What is deliberately NOT here: `constructionTicksLeft` (a site looks the
  * same until it is finished), production, stocks, money, tick counters — no
- * mesh reads them. Anything added here that no mesh reads only costs a rebuild;
- * anything a mesh reads and this omits is a stale scene.
+ * mesh reads them. The exception is whether a site is held by a manœuvre
+ * (`mannedSiteIds`): the animated worker is drawn only there (lot 2, chantier
+ * visible), so that fact is part of the signature. Anything added here that no
+ * mesh reads only costs a rebuild; anything a mesh reads and this omits is a
+ * stale scene.
  */
 
 interface SceneSignatures {
@@ -39,11 +43,13 @@ function buildingSignature(state: GameState, overlayMode: OverlayMode): string {
     environmentalQuality(state) < ENV_QUALITY_ALERT_THRESHOLD ? "dirty" : "clean",
     state.population >= housingCapacity(state) ? "capped" : "room",
   ];
+  const manned = mannedSiteIds(state);
   for (const building of Object.values(state.buildings)) {
+    const worker = building.status === "underConstruction" && manned.has(building.id) ? "w" : "";
     parts.push(
       `${building.id},${building.type},${String(building.x)},${String(building.y)},` +
         `${building.status},${building.active ? "1" : "0"},` +
-        `${building.staffed ? "1" : "0"},${String(building.level)}`,
+        `${building.staffed ? "1" : "0"},${String(building.level)},${worker}`,
     );
   }
   // The "needs a road" sign is drawn on the building, and it is a fact about

@@ -24,8 +24,9 @@ import { SHIPPED_TUNING, playGame } from "./selfplay.governor.js";
  *   b. the reference player opens the Age-1 gate within the deadline. The
  *      door asks 24 colonists, 200 of larder and the 70 % band held for 30
  *      ticks (Step184) plus one technology — never a treasury. Measured on
- *      this board on 2026-12-15 (un seul camp de bûcherons à l'âge 1) :
- *      `ready@120`, 60 colonists (t95 with the reference's eight camps);
+ *      this board on 2026-12-15 (un seul camp de bûcherons à l'âge 1, puis le
+ *      camp de chasseurs sur le gibier mobile, Step191) : `ready@38`,
+ *      32 colonists, 2 camps de chasseurs staffés ;
  *   c. the passive line does NOT open the gate: with no house the village also
  *      never grows, so `canAdvanceAge` stays false and the command is refused;
  *   d. research alone never opens it either: the village ships timber, so the
@@ -64,8 +65,14 @@ const SESSION_TICKS = 120;
  * à **t120**, avec 60 bouches — datée avec sa cause : le jeu ne s'accélère pas,
  * il ralentit de 25 ticks, et la promesse « dans la première saison » (60 ticks)
  * ne tient plus depuis Step188 étape 5.
+ *
+ * 2026-12-15 (Step191) : le joueur de village chasse le gibier mobile —
+ * 12 nourriture/tick par camp, plus qu'une hutte — et déplace un camp dont
+ * l'aire est vidée vers une aire vivante. La porte s'ouvre à **t38**, avec
+ * 32 bouches et 2 camps staffés : l'échéance redescend à cette mesure, avec
+ * sa cause.
  */
-const GATE_DEADLINE = 120;
+const GATE_DEADLINE = 38;
 /** The Age-1 door (content/progression.ts): floors of the two milestones. */
 // Step184 (2026-12-12) : la porte de l'âge 1 demande 24 bouches et 200 de
 // réserve — mesures de `src/content/progression.ts`, pas une seconde source.
@@ -121,16 +128,16 @@ function research(state: GameState, techId: string): void {
 const TECHS = ["masonry", "cropRotation"] as const;
 
 describe("session contract (docs/game/12-SESSION-CONTRACT.md)", () => {
-  it("passive line: 120 ticks cost exactly one colonist, announced by the gauge (Step169)", () => {
+  it("passive line: 120 ticks cost nobody; the gauge announces the first departure at tick 140 (Step215)", () => {
     const state = boot();
     const floor = runTicks(state, SESSION_TICKS);
 
     expect(state.tick).toBe(SESSION_TICKS);
-    // Step169: the village ships nothing, so a player who does nothing sits at
-    // 0 % and the gauge announces the departure before it happens. One colon
-    // leaves at tick 91 — never a wipe, and never a surprise.
-    expect(floor, "a passive village lost more than one colonist").toBe(START_KIT.population - 1);
-    expect(state.population).toBe(START_KIT.population - 1);
+    // Step215: the gauge falls one point per tick, so the passive village stays
+    // above the threshold for 50 ticks and the first departure comes at tick
+    // 140 — after the 120-tick contract window. The gauge still announces it.
+    expect(floor, "a passive village lost a colonist inside 120 ticks").toBe(START_KIT.population);
+    expect(state.population).toBe(START_KIT.population);
     // Re-dated 2026-12-14 avec sa cause : depuis que le contrat pose le Centre
     // (la jauge ne juge qu'une colonie installée), le ruissellement du Centre
     // nourrit UNE bouche par tick (Step166). Une bouche nourrie sur cinq donne
@@ -139,6 +146,10 @@ describe("session contract (docs/game/12-SESSION-CONTRACT.md)", () => {
     // Nothing is produced and five mouths eat the Center's trickle: the granary
     // is empty, and nobody dies of it (Step169).
     expect(state.resources.food).toBe(0);
+    // The departure is announced, not a surprise: 20 more ticks and one leaves.
+    const after = runTicks(state, 20);
+    expect(after).toBe(START_KIT.population - 1);
+    expect(state.population).toBe(START_KIT.population - 1);
   });
 
   it("active line: the player opens the Age-1 gate within the deadline", () => {
@@ -188,7 +199,8 @@ describe("session contract (docs/game/12-SESSION-CONTRACT.md)", () => {
     const state = boot();
     runTicks(state, SESSION_TICKS);
 
-    expect(state.population).toBe(START_KIT.population - 1);
+    // Step215: the first departure is at tick 140, after the 120-tick window.
+    expect(state.population).toBe(START_KIT.population);
     expect(canAdvanceAge(state)).toBe(false);
     expect(applyCommand(state, { kind: "advanceAge" }).ok).toBe(false);
   });
@@ -218,9 +230,9 @@ describe("session contract (docs/game/12-SESSION-CONTRACT.md)", () => {
     expect(Object.keys(state.buildings).sort(), "a building was built").toEqual(day0);
     expect(bought.length, "no technology was affordable").toBeGreaterThan(0);
     // Step169 : la recherche ne nourrit personne. Sans ferme ni puits la jauge
-    // tombe à zéro et, au bout de 90 ticks, un colon s'en va — la colonie perd
-    // une bouche, et la porte reste fermée pour autant.
-    expect(state.population).toBe(START_KIT.population - 1);
+    // tombe à 1 %, mais depuis Step215 le premier départ n'arrive qu'au tick
+    // 140 : la colonie garde ses cinq bouches, et la porte reste fermée.
+    expect(state.population).toBe(START_KIT.population);
     expect(canAdvanceAge(state), "research alone opened the gate").toBe(false);
   });
 });

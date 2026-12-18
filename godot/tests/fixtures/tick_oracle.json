@@ -1,0 +1,819 @@
+{
+  "cases": [
+    {
+      "name": "village_well_and_hut_30",
+      "config": {
+        "seed": "tick-world",
+        "width": 8,
+        "height": 8,
+        "blocked_cells": []
+      },
+      "ticks": 30,
+      "state": {
+        "tick": 0,
+        "population": 5,
+        "resources": {
+          "food": 0,
+          "water": 0,
+          "wood": 30
+        },
+        "satisfaction": 100,
+        "satisfaction_palier_ticks": 0,
+        "mecontentement_ticks": 0,
+        "water_pressure": 0,
+        "water_crisis_ticks": 0,
+        "water_reserve_latched": false,
+        "pollution": 0,
+        "food_spoil_carry": 0,
+        "roads": [
+          {
+            "id": "r1",
+            "cells": [
+              "2,4"
+            ]
+          }
+        ],
+        "buildings": [
+          {
+            "id": "colony-center",
+            "type": "colonyCenter",
+            "x": 4,
+            "y": 4,
+            "status": "operational",
+            "construction_ticks_left": 0,
+            "active": true,
+            "staffed": false,
+            "level": 1,
+            "wood": 0
+          },
+          {
+            "id": "building-1",
+            "type": "well",
+            "x": 3,
+            "y": 4,
+            "active": true,
+            "staffed": false,
+            "level": 1,
+            "wood": 0
+          },
+          {
+            "id": "building-2",
+            "type": "gatheringHut",
+            "x": 5,
+            "y": 4,
+            "active": true,
+            "staffed": false,
+            "level": 1,
+            "wood": 0
+          }
+        ],
+        "deposits": {
+          "wood": [],
+          "stone": [],
+          "food": [
+            {
+              "x": 5,
+              "y": 3,
+              "amount": 100
+            }
+          ]
+        }
+      },
+      "expected": {
+        "tick": 30,
+        "population": 5,
+        "resources": {
+          "food": 0,
+          "water": 140,
+          "money": 0,
+          "wood": 30,
+          "stone": 0,
+          "planks": 0,
+          "tools": 0
+        },
+        "satisfaction": 70,
+        "satisfaction_palier_ticks": 15,
+        "mecontentement_ticks": 0,
+        "water_pressure": 0,
+        "water_crisis_ticks": 0,
+        "water_reserve_latched": false,
+        "pollution": 0,
+        "food_spoil_carry": 0.7580000000000002,
+        "buildings": {
+          "colony-center": {
+            "type": "colonyCenter",
+            "x": 4,
+            "y": 4,
+            "status": "operational",
+            "construction_ticks_left": 0,
+            "active": true,
+            "staffed": false,
+            "level": 1,
+            "wood": 0
+          },
+          "building-1": {
+            "type": "well",
+            "x": 3,
+            "y": 4,
+            "status": "operational",
+            "construction_ticks_left": 0,
+            "active": true,
+            "staffed": true,
+            "level": 1,
+            "wood": 0
+          },
+          "building-2": {
+            "type": "gatheringHut",
+            "x": 5,
+            "y": 4,
+            "status": "operational",
+            "construction_ticks_left": 0,
+            "active": true,
+            "staffed": true,
+            "level": 1,
+            "wood": 0
+          }
+        },
+        "roads": {
+          "r1": {
+            "cells": [
+              "2,4"
+            ]
+          }
+        },
+        "wood_deposits": {},
+        "stone_deposits": {},
+        "food_deposits": {
+          "5,3": {
+            "remaining": 1,
+            "capacity": 100
+          }
+        }
+      }
+    },
+    {
+      "name": "village_extraction_40",
+      "config": {
+        "seed": "tick-world",
+        "width": 8,
+        "height": 8,
+        "blocked_cells": []
+      },
+      "ticks": 40,
+      "state": {
+        "tick": 0,
+        "population": 6,
+        "resources": {
+          "food": 0,
+          "water": 0,
+          "wood": 10,
+          "stone": 0
+        },
+        "satisfaction": 100,
+        "satisfaction_palier_ticks": 0,
+        "mecontentement_ticks": 0,
+        "water_pressure": 0,
+        "water_crisis_ticks": 0,
+        "water_reserve_latched": false,
+        "pollution": 0,
+        "food_spoil_carry": 0,
+        "roads": [],
+        "buildings": [
+          {
+            "id": "colony-center",
+            "type": "colonyCenter",
+            "x": 4,
+            "y": 4,
+            "status": "operational",
+            "construction_ticks_left": 0,
+            "active": true,
+            "staffed": false,
+            "level": 1,
+            "wood": 0
+          },
+          {
+            "id": "building-1",
+            "type": "residence",
+            "x": 3,
+            "y": 3,
+            "status": "operational",
+            "construction_ticks_left": 0,
+            "active": true,
+            "staffed": false,
+            "level": 1,
+            "wood": 0
+          },
+          {
+            "id": "building-2",
+            "type": "gatheringHut",
+            "x": 3,
+            "y": 4,
+            "status": "operational",
+            "construction_ticks_left": 0,
+            "active": true,
+            "staffed": false,
+            "level": 1,
+            "wood": 0
+          },
+          {
+            "id": "building-3",
+            "type": "huntingCamp",
+            "x": 4,
+            "y": 5,
+            "status": "operational",
+            "construction_ticks_left": 0,
+            "active": true,
+            "staffed": false,
+            "level": 1,
+            "wood": 0
+          },
+          {
+            "id": "building-4",
+            "type": "well",
+            "x": 5,
+            "y": 4,
+            "status": "operational",
+            "construction_ticks_left": 0,
+            "active": true,
+            "staffed": false,
+            "level": 1,
+            "wood": 0
+          },
+          {
+            "id": "building-5",
+            "type": "lumberCamp",
+            "x": 3,
+            "y": 5,
+            "status": "operational",
+            "construction_ticks_left": 0,
+            "active": true,
+            "staffed": false,
+            "level": 1,
+            "wood": 0
+          },
+          {
+            "id": "building-6",
+            "type": "quarry",
+            "x": 5,
+            "y": 5,
+            "status": "operational",
+            "construction_ticks_left": 0,
+            "active": true,
+            "staffed": false,
+            "level": 1,
+            "wood": 0
+          }
+        ],
+        "deposits": {
+          "wood": [
+            {
+              "x": 2,
+              "y": 5,
+              "amount": 25
+            },
+            {
+              "x": 4,
+              "y": 3,
+              "amount": 10
+            }
+          ],
+          "stone": [
+            {
+              "x": 6,
+              "y": 5,
+              "amount": 20
+            }
+          ],
+          "food": [
+            {
+              "x": 2,
+              "y": 4,
+              "amount": 100
+            },
+            {
+              "x": 4,
+              "y": 6,
+              "amount": 40,
+              "kind": "game"
+            }
+          ]
+        }
+      },
+      "expected": {
+        "tick": 40,
+        "population": 6,
+        "resources": {
+          "food": 0,
+          "water": 156,
+          "money": 0,
+          "wood": 45,
+          "stone": 20,
+          "planks": 0,
+          "tools": 0
+        },
+        "satisfaction": 76,
+        "satisfaction_palier_ticks": 9,
+        "mecontentement_ticks": 0,
+        "water_pressure": 0,
+        "water_crisis_ticks": 0,
+        "water_reserve_latched": false,
+        "pollution": 40,
+        "food_spoil_carry": 0.24400000000000005,
+        "buildings": {
+          "colony-center": {
+            "type": "colonyCenter",
+            "x": 4,
+            "y": 4,
+            "status": "operational",
+            "construction_ticks_left": 0,
+            "active": true,
+            "staffed": false,
+            "level": 1,
+            "wood": 0
+          },
+          "building-1": {
+            "type": "residence",
+            "x": 3,
+            "y": 3,
+            "status": "operational",
+            "construction_ticks_left": 0,
+            "active": true,
+            "staffed": false,
+            "level": 1,
+            "wood": 0
+          },
+          "building-2": {
+            "type": "gatheringHut",
+            "x": 3,
+            "y": 4,
+            "status": "operational",
+            "construction_ticks_left": 0,
+            "active": true,
+            "staffed": true,
+            "level": 1,
+            "wood": 0
+          },
+          "building-3": {
+            "type": "huntingCamp",
+            "x": 4,
+            "y": 5,
+            "status": "operational",
+            "construction_ticks_left": 0,
+            "active": true,
+            "staffed": true,
+            "level": 1,
+            "wood": 0
+          },
+          "building-4": {
+            "type": "well",
+            "x": 5,
+            "y": 4,
+            "status": "operational",
+            "construction_ticks_left": 0,
+            "active": true,
+            "staffed": true,
+            "level": 1,
+            "wood": 0
+          },
+          "building-5": {
+            "type": "lumberCamp",
+            "x": 3,
+            "y": 5,
+            "status": "operational",
+            "construction_ticks_left": 0,
+            "active": true,
+            "staffed": true,
+            "level": 1,
+            "wood": 0
+          },
+          "building-6": {
+            "type": "quarry",
+            "x": 5,
+            "y": 5,
+            "status": "operational",
+            "construction_ticks_left": 0,
+            "active": true,
+            "staffed": true,
+            "level": 1,
+            "wood": 0
+          }
+        },
+        "roads": {},
+        "wood_deposits": {
+          "2,5": {
+            "remaining": 0,
+            "capacity": 25
+          },
+          "4,3": {
+            "remaining": 0,
+            "capacity": 10
+          }
+        },
+        "stone_deposits": {
+          "6,5": {
+            "remaining": 0,
+            "capacity": 20
+          }
+        },
+        "food_deposits": {
+          "2,4": {
+            "remaining": 1,
+            "capacity": 100
+          },
+          "4,6": {
+            "remaining": 0,
+            "capacity": 40,
+            "kind": "game",
+            "home": "4,6"
+          }
+        }
+      }
+    },
+    {
+      "name": "autumn_winter_heating_45",
+      "config": {
+        "seed": "tick-world",
+        "width": 8,
+        "height": 8,
+        "blocked_cells": []
+      },
+      "ticks": 45,
+      "state": {
+        "tick": 80,
+        "population": 4,
+        "resources": {
+          "food": 30,
+          "water": 0,
+          "wood": 15
+        },
+        "satisfaction": 100,
+        "satisfaction_palier_ticks": 0,
+        "mecontentement_ticks": 0,
+        "water_pressure": 0,
+        "water_crisis_ticks": 0,
+        "water_reserve_latched": false,
+        "pollution": 0,
+        "food_spoil_carry": 0,
+        "roads": [],
+        "buildings": [
+          {
+            "id": "colony-center",
+            "type": "colonyCenter",
+            "x": 4,
+            "y": 4,
+            "status": "operational",
+            "construction_ticks_left": 0,
+            "active": true,
+            "staffed": false,
+            "level": 1,
+            "wood": 0
+          },
+          {
+            "id": "h1",
+            "type": "residence",
+            "x": 3,
+            "y": 4,
+            "status": "operational",
+            "construction_ticks_left": 0,
+            "active": true,
+            "staffed": false,
+            "level": 1,
+            "wood": 0
+          },
+          {
+            "id": "building-1",
+            "type": "gatheringHut",
+            "x": 3,
+            "y": 3,
+            "status": "operational",
+            "construction_ticks_left": 0,
+            "active": true,
+            "staffed": false,
+            "level": 1,
+            "wood": 0
+          },
+          {
+            "id": "building-2",
+            "type": "well",
+            "x": 5,
+            "y": 4,
+            "status": "operational",
+            "construction_ticks_left": 0,
+            "active": true,
+            "staffed": false,
+            "level": 1,
+            "wood": 0
+          }
+        ],
+        "deposits": {
+          "wood": [],
+          "stone": [],
+          "food": [
+            {
+              "x": 2,
+              "y": 3,
+              "amount": 100
+            }
+          ]
+        }
+      },
+      "expected": {
+        "tick": 125,
+        "population": 4,
+        "resources": {
+          "food": 1,
+          "water": 264,
+          "money": 0,
+          "wood": 0,
+          "stone": 0,
+          "planks": 0,
+          "tools": 0
+        },
+        "satisfaction": 100,
+        "satisfaction_palier_ticks": 45,
+        "mecontentement_ticks": 0,
+        "water_pressure": 0,
+        "water_crisis_ticks": 0,
+        "water_reserve_latched": false,
+        "pollution": 0,
+        "food_spoil_carry": 0.32200000000000006,
+        "buildings": {
+          "colony-center": {
+            "type": "colonyCenter",
+            "x": 4,
+            "y": 4,
+            "status": "operational",
+            "construction_ticks_left": 0,
+            "active": true,
+            "staffed": false,
+            "level": 1,
+            "wood": 0
+          },
+          "h1": {
+            "type": "residence",
+            "x": 3,
+            "y": 4,
+            "status": "operational",
+            "construction_ticks_left": 0,
+            "active": true,
+            "staffed": false,
+            "level": 1,
+            "wood": 0
+          },
+          "building-1": {
+            "type": "gatheringHut",
+            "x": 3,
+            "y": 3,
+            "status": "operational",
+            "construction_ticks_left": 0,
+            "active": true,
+            "staffed": true,
+            "level": 1,
+            "wood": 0
+          },
+          "building-2": {
+            "type": "well",
+            "x": 5,
+            "y": 4,
+            "status": "operational",
+            "construction_ticks_left": 0,
+            "active": true,
+            "staffed": true,
+            "level": 1,
+            "wood": 0
+          }
+        },
+        "roads": {},
+        "wood_deposits": {},
+        "stone_deposits": {},
+        "food_deposits": {
+          "2,3": {
+            "remaining": 0,
+            "capacity": 100
+          }
+        }
+      }
+    },
+    {
+      "name": "lumber_camp_rate_6",
+      "config": {
+        "seed": "tick-world",
+        "width": 8,
+        "height": 8,
+        "blocked_cells": []
+      },
+      "ticks": 6,
+      "state": {
+        "tick": 0,
+        "population": 2,
+        "resources": {
+          "wood": 0
+        },
+        "satisfaction": 100,
+        "satisfaction_palier_ticks": 0,
+        "mecontentement_ticks": 0,
+        "water_pressure": 0,
+        "water_crisis_ticks": 0,
+        "water_reserve_latched": false,
+        "pollution": 0,
+        "food_spoil_carry": 0,
+        "roads": [],
+        "buildings": [
+          {
+            "id": "colony-center",
+            "type": "colonyCenter",
+            "x": 4,
+            "y": 4,
+            "status": "operational",
+            "construction_ticks_left": 0,
+            "active": true,
+            "staffed": false,
+            "level": 1,
+            "wood": 0
+          },
+          {
+            "id": "building-1",
+            "type": "lumberCamp",
+            "x": 3,
+            "y": 4,
+            "status": "operational",
+            "construction_ticks_left": 0,
+            "active": true,
+            "staffed": false,
+            "level": 1,
+            "wood": 0
+          }
+        ],
+        "deposits": {
+          "wood": [
+            {
+              "x": 2,
+              "y": 4,
+              "amount": 100
+            }
+          ],
+          "stone": [],
+          "food": []
+        }
+      },
+      "expected": {
+        "tick": 6,
+        "population": 2,
+        "resources": {
+          "food": 0,
+          "water": 0,
+          "money": 0,
+          "wood": 10,
+          "stone": 0,
+          "planks": 0,
+          "tools": 0
+        },
+        "satisfaction": 94,
+        "satisfaction_palier_ticks": 6,
+        "mecontentement_ticks": 0,
+        "water_pressure": 6,
+        "water_crisis_ticks": 0,
+        "water_reserve_latched": false,
+        "pollution": 0,
+        "food_spoil_carry": 0.012,
+        "buildings": {
+          "colony-center": {
+            "type": "colonyCenter",
+            "x": 4,
+            "y": 4,
+            "status": "operational",
+            "construction_ticks_left": 0,
+            "active": true,
+            "staffed": false,
+            "level": 1,
+            "wood": 0
+          },
+          "building-1": {
+            "type": "lumberCamp",
+            "x": 3,
+            "y": 4,
+            "status": "operational",
+            "construction_ticks_left": 0,
+            "active": true,
+            "staffed": true,
+            "level": 1,
+            "wood": 0
+          }
+        },
+        "roads": {},
+        "wood_deposits": {
+          "2,4": {
+            "remaining": 90,
+            "capacity": 100
+          }
+        },
+        "stone_deposits": {},
+        "food_deposits": {}
+      }
+    },
+    {
+      "name": "famine_and_thirst_departure_130",
+      "config": {
+        "seed": "tick-world",
+        "width": 8,
+        "height": 8,
+        "blocked_cells": []
+      },
+      "ticks": 130,
+      "state": {
+        "tick": 0,
+        "population": 2,
+        "resources": {},
+        "satisfaction": 100,
+        "satisfaction_palier_ticks": 0,
+        "mecontentement_ticks": 0,
+        "water_pressure": 0,
+        "water_crisis_ticks": 0,
+        "water_reserve_latched": false,
+        "pollution": 0,
+        "food_spoil_carry": 0,
+        "roads": [],
+        "buildings": [
+          {
+            "id": "colony-center",
+            "type": "colonyCenter",
+            "x": 4,
+            "y": 4,
+            "status": "operational",
+            "construction_ticks_left": 0,
+            "active": true,
+            "staffed": false,
+            "level": 1,
+            "wood": 0
+          },
+          {
+            "id": "h1",
+            "type": "residence",
+            "x": 3,
+            "y": 4,
+            "status": "operational",
+            "construction_ticks_left": 0,
+            "active": true,
+            "staffed": false,
+            "level": 1,
+            "wood": 0
+          }
+        ],
+        "deposits": {
+          "wood": [],
+          "stone": [],
+          "food": []
+        }
+      },
+      "expected": {
+        "tick": 130,
+        "population": 4,
+        "resources": {
+          "food": 0,
+          "water": 0,
+          "money": 0,
+          "wood": 0,
+          "stone": 0,
+          "planks": 0,
+          "tools": 0
+        },
+        "satisfaction": 12,
+        "satisfaction_palier_ticks": 80,
+        "mecontentement_ticks": 80,
+        "water_pressure": 100,
+        "water_crisis_ticks": 10,
+        "water_reserve_latched": true,
+        "pollution": 0,
+        "food_spoil_carry": 0.32000000000000023,
+        "buildings": {
+          "colony-center": {
+            "type": "colonyCenter",
+            "x": 4,
+            "y": 4,
+            "status": "operational",
+            "construction_ticks_left": 0,
+            "active": true,
+            "staffed": false,
+            "level": 1,
+            "wood": 0
+          },
+          "h1": {
+            "type": "residence",
+            "x": 3,
+            "y": 4,
+            "status": "operational",
+            "construction_ticks_left": 0,
+            "active": true,
+            "staffed": false,
+            "level": 1,
+            "wood": 0
+          }
+        },
+        "roads": {},
+        "wood_deposits": {},
+        "stone_deposits": {},
+        "food_deposits": {}
+      }
+    }
+  ]
+}

@@ -19,6 +19,7 @@ import {
 } from "@/domain/production/foodGrounds.js";
 import { LUMBER_CAMP_REACH, lumberCampReachCells } from "@/domain/production/extraction.js";
 import { reachSummary } from "@/application/queries/reach.js";
+import { herdRangeCells } from "@/domain/world/herds.js";
 import { inspectAt } from "./inspect.js";
 import { commitRoads, placeBuilding } from "./placement.js";
 import type { InputContext, PointerState } from "./types.js";
@@ -90,7 +91,10 @@ function onHover(ctx: InputContext, state: PointerState, event: PointerEvent): v
   const buildType = ui.activeBuildType();
   if (!buildType && !ui.roadMode()) {
     renderer.setHover(null, false);
-    renderer.setReach(null);
+    // Step191 bis : survoler un terrain de gibier montre la zone où le
+    // troupeau se déplace (losange autour de son aire), comme la portée d'un
+    // poste au placement.
+    renderer.setReach(herdRangeCells(ctx.getState(), cellKey(cell.x, cell.y)));
     ui.showTooltip(describeCell(ctx.getState(), cell.x, cell.y), event.clientX, event.clientY);
     return;
   }

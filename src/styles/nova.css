@@ -851,6 +851,12 @@ body {
   --nova-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill-rule='evenodd' d='M2 12.4h16V18H2zM3.6 7.4h12.8v4.2H3.6zM6.4 2.6h7.2v4H6.4zm-1.2 10.8h2.4v2.4H5.2zm4.4 0h2.4v2.4H9.6zm4.4 0h2.4v2.4h-2.4z'/%3E%3C/svg%3E");
 }
 
+/* Le grand dépôt (Step189) : le même tas, sous un toit et sur un socle —
+   le magasin de l'âge 2, plus haut et plus large que la caisse de l'âge 1. */
+.nova-glyph[data-building-icon="largeDepot"] {
+  --nova-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill-rule='evenodd' d='M1.4 16.6h17.2V18.8H1.4zM2.4 8.4h15.2v7.4H2.4zM4.4 3.2h11.2v4.4H4.4zM1.6 8.2 10 1.6l8.4 6.6z'/%3E%3C/svg%3E");
+}
+
 .nova-glyph[data-building-icon="park"] {
   --nova-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 1.8 3.6 10h3.2L3.2 14.4h13.6L13.2 10h3.2zM8.8 14h2.4v4.2H8.8z'/%3E%3C/svg%3E");
 }

@@ -6,6 +6,7 @@ import { getColonyStats } from "@/application/queries/stats.js";
 import {
   BASE_MATERIAL_CAPACITY,
   MATERIAL_PER_DEPOT,
+  MATERIAL_PER_LARGE_DEPOT,
   clampStorage,
   foodCapacity,
   materialCapacity,
@@ -66,6 +67,44 @@ describe("material capacity — the depot (Step188)", () => {
     mustOk(applyCommand(state, { kind: "setBuildingActive", id: depot.id, active: false }));
     expect(materialCapacity(state)).toBe(BASE_MATERIAL_CAPACITY);
     expect(clampStorage(state).woodWasted).toBe(MATERIAL_PER_DEPOT);
+  });
+});
+
+describe("large depot — the Age-2 storehouse (Step189)", () => {
+  it("is refused before Age 2 and before Masonry, pays planks and stone, then lifts the ceiling three depots' worth", () => {
+    const state = freshState();
+    stripToAnchor(state);
+    state.resources.planks = 4;
+    state.resources.stone = 8;
+    const spot = freeCell(state);
+    expect(
+      applyCommand(state, { kind: "placeBuilding", type: "largeDepot", x: spot.x, y: spot.y }),
+    ).toEqual({ ok: false, reason: "techLocked" });
+
+    const stoneAge = freshState();
+    stoneAge.age = 1;
+    stoneAge.resources.planks = 4;
+    stoneAge.resources.stone = 8;
+    const old = freeCell(stoneAge);
+    expect(
+      applyCommand(stoneAge, { kind: "placeBuilding", type: "largeDepot", x: old.x, y: old.y }),
+    ).toEqual({ ok: false, reason: "ageLocked" });
+
+    grantTech(state, "masonry");
+    mustOk(applyCommand(state, { kind: "placeBuilding", type: "largeDepot", x: spot.x, y: spot.y }));
+    expect(state.resources).toMatchObject({ planks: 0, stone: 0 });
+    expect(materialCapacity(state)).toBe(BASE_MATERIAL_CAPACITY); // under construction
+    stepTicks(state, 2);
+    expect(materialCapacity(state)).toBe(BASE_MATERIAL_CAPACITY + MATERIAL_PER_LARGE_DEPOT);
+    expect(MATERIAL_PER_LARGE_DEPOT).toBe(3 * MATERIAL_PER_DEPOT);
+
+    state.resources.wood = BASE_MATERIAL_CAPACITY + MATERIAL_PER_LARGE_DEPOT + 30;
+    expect(clampStorage(state).woodWasted).toBe(30);
+
+    const depot = Object.values(state.buildings).find((b) => b.type === "largeDepot");
+    if (!depot) throw new Error("large depot missing");
+    mustOk(applyCommand(state, { kind: "setBuildingActive", id: depot.id, active: false }));
+    expect(materialCapacity(state)).toBe(BASE_MATERIAL_CAPACITY);
   });
 });
 

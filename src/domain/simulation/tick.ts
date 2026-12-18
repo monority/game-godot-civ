@@ -4,6 +4,7 @@ import { assignJobs, type IndustryAllocationPolicy } from "@/domain/jobs/jobs.js
 import { updateEnvironment } from "@/domain/environment/environment.js";
 import { produceStone, produceWood } from "@/domain/production/extraction.js";
 import { produceGatheredFood, regrowFoodGrounds } from "@/domain/production/gathering.js";
+import { moveGameHerds } from "@/domain/world/herds.js";
 import { producePlanks } from "@/domain/production/transformation.js";
 import { clampStorage } from "@/domain/storage/storage.js";
 import { applyFoodSpoilage } from "@/domain/storage/spoilage.js";
@@ -83,6 +84,7 @@ function totalWoodRemaining(state: GameState): number {
  *      drain their ground) / produceWater (previous tick's staffing)
  *   3. produceWood / produceStone (extraction from finite deposits), then
  *      regrowFoodGrounds (the land regrows, at half speed in the lean season)
+ *      then moveGameHerds (Step191: game herds take one step on their beat)
  *   3b. deliverWood then burnHeatingWood (Step176: the carriers fill the
  *      houses' chests, then each house burns from ITS OWN chest — after the
  *      cut and BEFORE the workshops, survival before industry. The wood moved
@@ -114,6 +116,16 @@ function totalWoodRemaining(state: GameState): number {
  */
 
 /**
+ * L'horloge de la terre : la repousse des terrains (vert en saison, lent en
+ * saison maigre), puis le pas du gibier sur son battement (Step191) — le
+ * troupeau emporte son stock et son aire d'origine.
+ */
+function advanceLand(state: GameState): void {
+  regrowFoodGrounds(state);
+  moveGameHerds(state);
+}
+
+/**
  * Phases 1–6 (Step163, out of `stepSimulation`): produce, spoil, feed, drink,
  * clamp. Every number it reports is a stock delta the phases really moved, so
  * the second half and the flow record read measurements, never a re-derivation.
@@ -131,8 +143,7 @@ function runHarvest(state: GameState, flows?: TickFlows): Harvest {
   const depositsBeforeExtraction = flows ? totalWoodRemaining(state) : 0;
   produceWood(state);
   produceStone(state);
-  // The land's clock: growth in the growing seasons, rot in the lean one.
-  regrowFoodGrounds(state);
+  advanceLand(state);
   const woodProduced = flows ? depositsBeforeExtraction - totalWoodRemaining(state) : 0;
   // Step176 : les porteurs rentrent le bois dans les coffres, PUIS chaque
   // maison brûle dans le sien (`heating.ts` porte la loi et ses raisons).

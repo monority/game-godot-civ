@@ -39,10 +39,11 @@ function stepOnce(t0: number, n: number): void {
 }
 
 describe("speed law", () => {
-  it("pins the documented pace: 1 000 ms at 1×, 125 ms at 8×", () => {
-    // SPEED_SETTINGS is an absolute rate (1 tick/s at 1×, 8 at 8×);
+  it("pins the documented pace: 2 000 ms at 1×, 250 ms at 8×", () => {
+    // SPEED_SETTINGS is an absolute rate (0.5 tick/s at 1×, 4 at 8×);
     // dividing the 1× interval instead ran every speed twice as fast.
-    expect(tickIntervalMs(1)).toBe(BASE_TICK_MS);
+    expect(tickIntervalMs(0.5)).toBe(BASE_TICK_MS);
+    expect(tickIntervalMs(1)).toBe(1000);
     expect(tickIntervalMs(2)).toBe(500);
     expect(tickIntervalMs(4)).toBe(250);
     expect(tickIntervalMs(8)).toBe(125);

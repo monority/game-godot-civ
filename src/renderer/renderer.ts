@@ -104,7 +104,7 @@ export function createRenderer(container: HTMLElement, state: GameState): Render
     update(state);
   }
 
-  const stopFrameLoop = startFrameLoop(orbit, renderer, scene, camera);
+  const stopFrameLoop = startFrameLoop(orbit, renderer, scene, camera, content.animate);
 
   update(state);
 

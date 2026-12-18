@@ -90,6 +90,9 @@ feat(ui): add resource inspection drill-down
 fix(population): prevent growth above housing capacity
 ```
 
+Branch naming (owner, 2026-12-15): a pull request branch is named
+`features/<name-of-the-feature>`, never `agent/<subject>`.
+
 ## 6. Product decisions
 
 If a new requirement changes a durable design rule, record an ADR rather than burying the decision in implementation.

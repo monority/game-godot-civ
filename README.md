@@ -72,7 +72,10 @@ src/app/          UI, input and bootstrap
 e2e/              Playwright browser journeys
 tests/            Vitest unit and self-play tests
 tools/agent/      Headless play + evaluation cockpit (JSONL over the real rules)
+godot/            Godot 4.8 project (migration in progress; phase 0 = skeleton)
 ```
+
+Godot tests (headless, no addon): `godot --headless --path godot --script res://tests/run.gd`.
 
 ## Validation
 

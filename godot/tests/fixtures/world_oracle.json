@@ -1,0 +1,158 @@
+{
+  "create_cases": [
+    {
+      "name": "shipped_seed",
+      "config": {
+        "seed": "nova-default",
+        "width": 24,
+        "height": 24
+      },
+      "expected": {
+        "seed": "nova-default",
+        "width": 24,
+        "height": 24,
+        "blocked_cells": [
+          "0,16",
+          "0,6",
+          "10,13",
+          "10,23",
+          "13,0",
+          "13,9",
+          "14,1",
+          "14,10",
+          "14,3",
+          "14,9",
+          "15,10",
+          "15,3",
+          "15,5",
+          "16,17",
+          "16,2",
+          "18,11",
+          "19,20",
+          "2,1",
+          "2,13",
+          "20,17",
+          "20,6",
+          "21,21",
+          "22,14",
+          "22,22",
+          "3,15",
+          "3,22",
+          "5,12",
+          "5,8",
+          "7,12",
+          "9,11",
+          "9,15",
+          "9,5"
+        ]
+      }
+    },
+    {
+      "name": "small_board",
+      "config": {
+        "seed": "small",
+        "width": 10,
+        "height": 8
+      },
+      "expected": {
+        "seed": "small",
+        "width": 10,
+        "height": 8,
+        "blocked_cells": [
+          "3,0",
+          "8,0",
+          "8,7",
+          "9,7"
+        ]
+      }
+    },
+    {
+      "name": "explicit_blocked_and_duplicates",
+      "config": {
+        "seed": "nova-default",
+        "width": 12,
+        "height": 10,
+        "blocked_cells": [
+          "2,1",
+          "2,1",
+          "0,0",
+          "11,9"
+        ]
+      },
+      "expected": {
+        "seed": "nova-default",
+        "width": 12,
+        "height": 10,
+        "blocked_cells": [
+          "0,0",
+          "0,6",
+          "1,9",
+          "10,8",
+          "11,9",
+          "2,1",
+          "2,3",
+          "7,2",
+          "7,3",
+          "7,4"
+        ]
+      }
+    }
+  ],
+  "probe_cases": [
+    {
+      "name": "probe_board",
+      "config": {
+        "seed": "probe",
+        "width": 6,
+        "height": 4,
+        "blocked_cells": [
+          "2,1"
+        ]
+      },
+      "probes": [
+        {
+          "x": -1,
+          "y": 0,
+          "in_bounds": false,
+          "blocked": false
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "in_bounds": true,
+          "blocked": false
+        },
+        {
+          "x": 5,
+          "y": 3,
+          "in_bounds": true,
+          "blocked": false
+        },
+        {
+          "x": 6,
+          "y": 3,
+          "in_bounds": false,
+          "blocked": false
+        },
+        {
+          "x": 0,
+          "y": 4,
+          "in_bounds": false,
+          "blocked": false
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "in_bounds": true,
+          "blocked": true
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "in_bounds": true,
+          "blocked": false
+        }
+      ]
+    }
+  ]
+}

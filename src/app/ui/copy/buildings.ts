@@ -6,6 +6,7 @@ import {
   BASE_WATER_CAPACITY,
   FOOD_PER_WAREHOUSE,
   MATERIAL_PER_DEPOT,
+  MATERIAL_PER_LARGE_DEPOT,
   WATER_PER_WAREHOUSE,
 } from "@/domain/storage/storage.js";
 import {
@@ -15,7 +16,11 @@ import {
   WATER_PER_WELL_PER_TICK,
 } from "@/domain/production/production.js";
 import { FOOD_PER_GATHERING_HUT_PER_TICK } from "@/domain/production/gathering.js";
-import { FOOD_PER_HUNTING_CAMP_PER_TICK } from "@/content/gathering.js";
+import {
+  FOOD_PER_HUNTING_CAMP_PER_TICK,
+  GAME_HERD_RANGE,
+  GAME_REPRODUCTION_MIN_SHARE,
+} from "@/content/gathering.js";
 import {
   STONE_PER_QUARRY_PER_TICK,
   WOOD_PER_COLONY_CENTER_PER_TICK,
@@ -65,9 +70,10 @@ export const BUILDING_DETAIL: Record<BuildingType, string> = {
   // whose patch thins, and the "insufficient input" activity reason once the
   // ground is empty.
   gatheringHut: `${String(FOOD_PER_GATHERING_HUT_PER_TICK)} nourriture/tick depuis les terrains à portée (ils s'épuisent, puis repoussent)`,
-  // Step183 : le gibier ne revient pas, et c'est la ligne qui le dit — sinon
-  // le camp de chasseurs se lit comme une hutte plus rapide, sans le prix.
-  huntingCamp: `${String(FOOD_PER_HUNTING_CAMP_PER_TICK)} nourriture/tick depuis le gibier à portée · plus qu'une hutte par main, mais le gibier ne revient pas`,
+  // Step190/191 : le gibier repousse s'il en reste assez pour se reproduire,
+  // et il se déplace dans son aire — les deux nombres sont lus sur la loi,
+  // pour que le camp de chasseurs ne cache pas le prix de sa cadence.
+  huntingCamp: `${String(FOOD_PER_HUNTING_CAMP_PER_TICK)} nourriture/tick depuis le gibier à portée · plus qu'une hutte par main ; le gibier repousse s'il en reste ${String(Math.round(GAME_REPRODUCTION_MIN_SHARE * 100))} % et se déplace dans un rayon de ${String(GAME_HERD_RANGE)} cases`,
   farm: `+${String(FOOD_PER_FARM_PER_TICK)} nourriture/tick avec un ouvrier (la technologie ajoute) · ne s'épuise jamais`,
   well: `+${String(WATER_PER_WELL_PER_TICK)} eau/tick avec un ouvrier`,
   workshop: `+${String(COMMERCE_PER_CONNECTED_WORKSHOP_PER_TICK)} commerce/tick s'il est relié (fonctionne sans ouvriers) · +${String(PLANKS_PER_WORKSHOP_PER_TICK)}/tick en produisant des planches · ${String(WOOD_PER_PLANK_BATCH)} bois → ${String(PLANKS_PER_WORKSHOP_PER_TICK)} planches · émet ${String(pollutionContributionPerTick("workshop"))} pollution/tick`,
@@ -75,6 +81,7 @@ export const BUILDING_DETAIL: Record<BuildingType, string> = {
   quarry: `+${String(STONE_PER_QUARRY_PER_TICK)} pierre/tick depuis les gisements adjacents (avec un ouvrier ; la technologie ajoute) · émet de la pollution`,
   park: `Absorbe ${String(-pollutionContributionPerTick("park"))} pollution/tick, régénère ${String(WOOD_REGROWTH_PER_PARK_PER_TICK)} bois adjacent/tick`,
   depot: `+${String(MATERIAL_PER_DEPOT)} de plafond pour le bois, la pierre et les planches (base ${String(BASE_MATERIAL_CAPACITY)}) · sans ouvrier`,
+  largeDepot: `+${String(MATERIAL_PER_LARGE_DEPOT)} de plafond pour le bois, la pierre et les planches (base ${String(BASE_MATERIAL_CAPACITY)}) · sans ouvrier`,
   warehouse: `+${String(FOOD_PER_WAREHOUSE)} nourriture / +${String(WATER_PER_WAREHOUSE)} eau de stockage (base ${String(BASE_FOOD_CAPACITY)} / ${String(BASE_WATER_CAPACITY)}) · sans ouvrier`,
   colonyCenter: `+${String(WOOD_PER_COLONY_CENTER_PER_TICK)} bois/tick · toujours actif · ne peut être retiré ni mis au repos`,
 };

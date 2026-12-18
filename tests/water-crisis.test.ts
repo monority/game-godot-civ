@@ -227,7 +227,7 @@ describe("hydric crisis is a measure, never a departure (Step169)", () => {
     // l'assertion qui encodait le défaut (un besoin valait un tiers et ne
     // pouvait jamais franchir le seuil).
     expect(state.population).toBe(10);
-    expect(state.satisfaction).toBe(24);
+    expect(state.satisfaction).toBe(60);
     stepWater(state, 200);
     expect(state.population).toBeLessThan(10);
   });
@@ -341,8 +341,8 @@ describe("crisis copy", () => {
 describe("consecutive critical ticks (Step081 counting)", () => {
   it("counts the tick that reaches 100 as the first critical tick", () => {
     const state = crisisState(10, 0);
-    stepWater(state, 24); // 4 points per tick: 96 after twenty-four
-    expect(state.waterPressure).toBe(96);
+    stepWater(state, 99); // 1 point per tick (Step215): 99 after ninety-nine
+    expect(state.waterPressure).toBe(99);
     expect(state.waterCrisisTicks).toBe(0);
     stepWater(state, 1);
     expect(state.waterPressure).toBe(100);

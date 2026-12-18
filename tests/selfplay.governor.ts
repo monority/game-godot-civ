@@ -21,6 +21,7 @@ import { housingCapacity } from "@/domain/population/population.js";
 import { isActive } from "@/domain/building/building.js";
 import { maxResidenceLevel, residenceLevelDefinition } from "@/content/residence.js";
 import { canPay, retireDeadHuts } from "./selfplay.stoneage.js";
+import { campHome, liveGameHomes, unservedGameHomes } from "./selfplay.hunting.js";
 import { applyMothballBands, type MothballReport } from "./selfplay.mothballs.js";
 import { growthGroups, groupOf, planOrder, type GrowthDeps } from "./selfplay.growth.js";
 
@@ -1175,6 +1176,38 @@ function placeNearDeposit(
 }
 
 /**
+ * Step191 — un camp de chasseurs dont l'aire est morte (troupeau vidé) est
+ * déplacé vers une aire de troupeau vivant encore sans camp ; s'il n'y en a
+ * plus, le camp s'éteint. La même forme que `relocateEmptyCamp` : on essaie
+ * d'abord sur une copie pour ne jamais perdre le camp sans nouveau toit, puis
+ * on retire l'ancien. Le camp ne suit PAS un troupeau qui sort de sa portée :
+ * l'aire est le point fixe où il revient, et un déplacement coûterait deux fois
+ * le prix pour un troupeau qui revient au pas suivant.
+ */
+export function relocateEmptyHuntingCamp(
+  state: GameState,
+  depositPolicy: DepositPolicy,
+): boolean {
+  const live = liveGameHomes(state);
+  const dead = Object.values(state.buildings).find((b) => {
+    if (b.type !== "huntingCamp" || !isActive(b)) return false;
+    const home = campHome(state, b);
+    return home !== null && live[home] === undefined;
+  });
+  if (!dead) return false;
+  const unserved = unservedGameHomes(state);
+  if (Object.keys(unserved).length === 0) {
+    return applyCommand(state, { kind: "setBuildingActive", id: dead.id, active: false }).ok;
+  }
+  const probe = structuredClone(state);
+  if (!tryBuildNearDeposit(probe, "huntingCamp", unserved, true, 0, depositPolicy)) {
+    return false;
+  }
+  if (!applyCommand(state, { kind: "removeBuilding", id: dead.id }).ok) return false;
+  return tryBuildNearDeposit(state, "huntingCamp", unserved, true, 0, depositPolicy);
+}
+
+/**
  * P0 (2026-12-04) — the stone-age gesture the bench was missing: **move the
  * camp to the wood**.
  *
@@ -1680,6 +1713,9 @@ function buildActions(
   // pierre reste sur une pile morte — ce que le banc des Steps 032–151
   // faisait, et ce que §9.1.5 du dossier Step151 a mesuré.
   if (o.relocateCamp) relocateEmptyCamp(state, o.depositPolicy);
+  // Step191 : un camp de chasseurs dont l'aire est vidée suit le gibier vivant,
+  // ou s'éteint quand il n'y en a plus — sinon il garde une main pour rien.
+  if (o.opening === "village") relocateEmptyHuntingCamp(state, o.depositPolicy);
   // Step153 (P3) : les mains rendues par une hutte morte vont à la chaîne.
   retireDeadHuts(state);
   return [...coreActions(state, r, o), ...growthActions(state, r, o)];
@@ -1722,13 +1758,7 @@ function coreActions(
         canPay(state, "workshop", { moneyFloor: 50 }),
       () => tryBuild(state, "workshop", true, 0),
     ],
-    // Step188 : le bois déborde au plafond des matériaux. Le dépôt est la
-    // réponse, et il passe AVANT l'entrepôt : il coûte 5 bois, ne demande ni
-    // planche ni pierre, et sans lui la colonie perd sa production.
-    [
-      !banking && materialPinned && countType(state, "depot") < 20 && canPay(state, "depot", { reserve: false }),
-      () => tryBuild(state, "depot", false, 0),
-    ],
+    ...materialStorageActions(state, banking, materialPinned),
     [
       !banking &&
         (foodPinned ||
@@ -1737,6 +1767,34 @@ function coreActions(
         countType(state, "warehouse") < 4 &&
         canPay(state, "warehouse", { moneyFloor: 60 }),
       () => tryBuild(state, "warehouse", false, 20),
+    ],
+  ];
+}
+
+/**
+ * Step188/189 : quand un matériau touche son plafond, le dépôt est la réponse.
+ * À l'âge 2 le grand dépôt passe avant le petit (un bâtiment porte trois
+ * dépôts, payé en planches et en pierre, Maçonnerie requise) ; le petit reste
+ * le repli, et les deux passent AVANT l'entrepôt : sans eux la colonie perd sa
+ * production.
+ */
+function materialStorageActions(
+  state: GameState,
+  banking: boolean,
+  pinned: boolean,
+): Array<[boolean, () => boolean]> {
+  return [
+    [
+      !banking &&
+        pinned &&
+        state.age >= 2 &&
+        countType(state, "largeDepot") < 20 &&
+        canPay(state, "largeDepot", { reserve: false }),
+      () => tryBuild(state, "largeDepot", false, 0),
+    ],
+    [
+      !banking && pinned && countType(state, "depot") < 20 && canPay(state, "depot", { reserve: false }),
+      () => tryBuild(state, "depot", false, 0),
     ],
   ];
 }
@@ -1822,6 +1880,8 @@ function growthPlan(
     // (mesuré : 56 bouches, 100 %, 600 ticks, aucune porte).
     bedsAhead: o.opening === "village" ? bedsAfterRise(state) : housingCapacity(state),
     waterBeds: bedsAfterRise(state),
+    // Step191 : le joueur de village chasse le gibier mobile à l'âge 1.
+    hunting: o.opening === "village",
   });
 }
 

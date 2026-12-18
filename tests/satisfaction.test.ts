@@ -206,9 +206,9 @@ describe("satisfaction — the departure", () => {
     state.satisfaction = 70; // `correct`; the target is 50, so the band changes
     for (let tick = 0; tick < 3; tick++) updateSatisfaction(state, 1, 1);
     // 2026-12-12 : la cible est 57 % (une demi-part de faim, une demi-part
-    // d'eau, un toit plein : 4 parts sur 7), donc la jauge descend de 70 à 64 en
-    // trois ticks de deux points et continue vers sa cible.
-    expect(state.satisfaction).toBe(64);
+    // d'eau, un toit plein : 4 parts sur 7), donc la jauge descend de 70 à 67 en
+    // trois ticks d'un point (Step215) et continue vers sa cible.
+    expect(state.satisfaction).toBe(67);
     expect(state.satisfactionPalierTicks).toBe(3);
     state.satisfaction = 69; // one point under `correct`
     updateSatisfaction(state, 2, 2); // 70 %, correct: a new band
@@ -234,13 +234,13 @@ describe("satisfaction — the tick and the save", () => {
     // The first inhabitant revives the law, on the same state.
     state.population = 1;
     updateSatisfaction(state, 0, 0);
-    expect(state.satisfaction).toBe(98);
+    expect(state.satisfaction).toBe(99);
   });
 
   it("holds the gauge until the Center stands, then lets it fall (owner, 2026-12-14)", () => {
     // Le joueur n'a pas encore choisi où il s'installe : la jauge ne peut pas
     // lui reprocher de ne rien avoir construit. Mesuré avant la règle sur le
-    // départ livré : 100 → 98 → 96 pendant la pose du Centre.
+    // départ livré : 100 → 99 → 98 pendant la pose du Centre (Step215).
     const state = village();
     expect(state.population).toBe(START_KIT.population);
 
@@ -253,10 +253,10 @@ describe("satisfaction — the tick and the save", () => {
     const spot = freeCell(state);
     mustOk(applyCommand(state, { kind: "placeBuilding", type: "colonyCenter", x: spot.x, y: spot.y }));
     updateSatisfaction(state, 0, 0);
-    expect(state.satisfaction).toBe(98);
+    expect(state.satisfaction).toBe(99);
   });
 
-  it("the bar glides toward the house's target, two points down and one up (Step169)", () => {
+  it("the bar glides toward the house's target, one point down and one up (Step169)", () => {
     const state = village();
     // Step169: the village start ships no material at all, so the fixture funds
     // the house it is about to place.
@@ -265,17 +265,17 @@ describe("satisfaction — the tick and the save", () => {
     mustOk(applyCommand(state, { kind: "placeBuilding", type: "colonyCenter", x: spot.x, y: spot.y }));
     state.satisfaction = 100; // the reading before the first tick
     stepSimulation(state);
-    // Five colonists, no bed, no food: the target is 0 and the bar loses two
-    // points a tick instead of falling to zero in one.
-    expect(state.satisfaction).toBe(98);
+    // Five colonists, no bed, no food: the target is 0 and the bar loses one
+    // point a tick instead of falling to zero in one.
+    expect(state.satisfaction).toBe(99);
 
     const homes = freeCell(state);
     mustOk(applyCommand(state, { kind: "placeBuilding", type: "residence", x: homes.x, y: homes.y }));
     stepSimulation(state);
     stepSimulation(state);
-    // Four beds for five colonists: the target is 80 %, and the bar climbs
-    // toward it one point per tick — it does not jump there.
-    expect(state.satisfaction).toBe(94);
+    // Four beds for five colonists: the target is still low, and the bar keeps
+    // falling one point per tick — it does not jump there.
+    expect(state.satisfaction).toBe(97);
     expect(state.mecontentementTicks).toBe(0);
     expect(ticksUntilDiscontentDeparture(state)).toBeNull();
   });

@@ -109,8 +109,12 @@ function build(state: GameState, type: "farm" | "well" | "residence", count: num
  * qu'un tiers de la barre, sans pour autant la mettre à zéro quand les deux
  * autres besoins sont tenus. Re-mesuré, jamais élargi : E1 81 → 47, E2 75 →
  * 43, E3 76 → 32.
+ *
+ * Step215 (2026-12-16) : la pente passe de 2 à 1 point par tick et la
+ * population est épinglée pendant la mesure (la jauge reste au-dessus du seuil
+ * d'admission plus longtemps). Re-mesuré : E1 93, E2 85, E3 58.
  */
-const MINIMUM_FLOORS: Record<string, number> = { E1: 47, E2: 43, E3: 32 };
+const MINIMUM_FLOORS: Record<string, number> = { E1: 93, E2: 85, E3: 58 };
 
 interface Run {
   spec: Spec;
@@ -150,6 +154,10 @@ function run(spec: Spec): Run {
   let satisfactionFloor = state.satisfaction;
   for (let i = 0; i < 40; i++) {
     stepTicks(state, 1);
+    // Step215 : la jauge descend d'un point par tick, donc elle reste au-dessus
+    // du seuil d'admission pendant le déficit ; on épingle la population pour
+    // mesurer la jauge seule, pas l'admission.
+    state.population = spec.pop;
     minPopulation = Math.min(minPopulation, state.population);
     satisfactionFloor = Math.min(satisfactionFloor, state.satisfaction);
   }
@@ -173,6 +181,7 @@ function run(spec: Spec): Run {
   for (let i = 0; i < 60; i++) {
     state.resources.water = waterCapacity(state);
     stepTicks(state, 1);
+    state.population = spec.pop;
   }
 
   return {

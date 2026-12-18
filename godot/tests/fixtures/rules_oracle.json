@@ -1,0 +1,49 @@
+{
+  "default_difficulty": "standard",
+  "labels": {
+    "standard": "Standard"
+  },
+  "standard": {
+    "id": "standard",
+    "rules": {
+      "storage": {
+        "food_base_capacity": 600,
+        "water_base_capacity": 600,
+        "food_per_warehouse": 600,
+        "water_per_warehouse": 400,
+        "material_base_capacity": 150,
+        "material_per_depot": 150,
+        "material_per_large_depot": 450
+      },
+      "satisfaction": {
+        "decay_per_tick": 1,
+        "recovery_per_tick": 1,
+        "discontent_threshold": 50,
+        "departure_ticks": 90
+      },
+      "needs": {
+        "comfort_population_per_park": 10
+      },
+      "water": {
+        "pressure_max": 100,
+        "pressure_gain_at_blackout": 1,
+        "pressure_recovery_per_tick": 1,
+        "crisis_max_ticks": 10
+      }
+    }
+  },
+  "id_probes": [
+    {
+      "value": "standard",
+      "known": true
+    },
+    {
+      "value": "impossible",
+      "known": false
+    },
+    {
+      "value": 42,
+      "known": false
+    }
+  ]
+}

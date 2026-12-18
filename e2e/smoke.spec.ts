@@ -112,6 +112,7 @@ test.describe("NOVA smoke", () => {
       "lumberCamp",
       "quarry",
       "depot",
+      "largeDepot",
       "workshop",
       "warehouse",
       "road",

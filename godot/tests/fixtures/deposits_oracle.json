@@ -1,0 +1,652 @@
+{
+  "normalize_cases": [
+    {
+      "name": "empty",
+      "seeds": [],
+      "expected": {}
+    },
+    {
+      "name": "single",
+      "seeds": [
+        {
+          "x": 1,
+          "y": 2,
+          "amount": 400
+        }
+      ],
+      "expected": {
+        "1,2": {
+          "remaining": 400,
+          "capacity": 400
+        }
+      }
+    },
+    {
+      "name": "duplicates_sum",
+      "seeds": [
+        {
+          "x": 1,
+          "y": 2,
+          "amount": 400
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "amount": 100
+        }
+      ],
+      "expected": {
+        "1,2": {
+          "remaining": 500,
+          "capacity": 500
+        }
+      }
+    },
+    {
+      "name": "game_gets_home",
+      "seeds": [
+        {
+          "x": 4,
+          "y": 5,
+          "amount": 800,
+          "kind": "game"
+        }
+      ],
+      "expected": {
+        "4,5": {
+          "remaining": 800,
+          "capacity": 800,
+          "kind": "game",
+          "home": "4,5"
+        }
+      }
+    },
+    {
+      "name": "forage_kind_kept",
+      "seeds": [
+        {
+          "x": 2,
+          "y": 2,
+          "amount": 2000,
+          "kind": "forage"
+        }
+      ],
+      "expected": {
+        "2,2": {
+          "remaining": 2000,
+          "capacity": 2000,
+          "kind": "forage"
+        }
+      }
+    },
+    {
+      "name": "merge_kind_precedence",
+      "seeds": [
+        {
+          "x": 3,
+          "y": 3,
+          "amount": 100,
+          "kind": "game"
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "amount": 50
+        }
+      ],
+      "expected": {
+        "3,3": {
+          "remaining": 150,
+          "capacity": 150,
+          "kind": "game",
+          "home": "3,3"
+        }
+      }
+    }
+  ],
+  "capacities_cases": [
+    {
+      "name": "empty",
+      "seeds": [],
+      "expected": {}
+    },
+    {
+      "name": "single",
+      "seeds": [
+        {
+          "x": 1,
+          "y": 2,
+          "amount": 400
+        }
+      ],
+      "expected": {
+        "1,2": 400
+      }
+    },
+    {
+      "name": "duplicates_sum",
+      "seeds": [
+        {
+          "x": 1,
+          "y": 2,
+          "amount": 400
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "amount": 100
+        }
+      ],
+      "expected": {
+        "1,2": 500
+      }
+    },
+    {
+      "name": "game_gets_home",
+      "seeds": [
+        {
+          "x": 4,
+          "y": 5,
+          "amount": 800,
+          "kind": "game"
+        }
+      ],
+      "expected": {
+        "4,5": 800
+      }
+    },
+    {
+      "name": "forage_kind_kept",
+      "seeds": [
+        {
+          "x": 2,
+          "y": 2,
+          "amount": 2000,
+          "kind": "forage"
+        }
+      ],
+      "expected": {
+        "2,2": 2000
+      }
+    },
+    {
+      "name": "merge_kind_precedence",
+      "seeds": [
+        {
+          "x": 3,
+          "y": 3,
+          "amount": 100,
+          "kind": "game"
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "amount": 50
+        }
+      ],
+      "expected": {
+        "3,3": 150
+      }
+    }
+  ],
+  "add_cases": [
+    {
+      "name": "add_to_empty",
+      "base": {},
+      "seeds": [
+        {
+          "x": 1,
+          "y": 2,
+          "amount": 400
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "amount": 100
+        }
+      ],
+      "expected": {
+        "1,2": {
+          "remaining": 500,
+          "capacity": 500
+        }
+      }
+    },
+    {
+      "name": "add_keeps_existing_kind_and_home",
+      "base": {
+        "2,2": {
+          "remaining": 100,
+          "capacity": 300,
+          "kind": "game",
+          "home": "1,1"
+        }
+      },
+      "seeds": [
+        {
+          "x": 2,
+          "y": 2,
+          "amount": 50
+        }
+      ],
+      "expected": {
+        "2,2": {
+          "remaining": 150,
+          "capacity": 350,
+          "kind": "game",
+          "home": "1,1"
+        }
+      }
+    },
+    {
+      "name": "new_game_gets_key_as_home",
+      "base": {
+        "2,2": {
+          "remaining": 100,
+          "capacity": 300
+        }
+      },
+      "seeds": [
+        {
+          "x": 2,
+          "y": 2,
+          "amount": 800,
+          "kind": "game"
+        }
+      ],
+      "expected": {
+        "2,2": {
+          "remaining": 900,
+          "capacity": 1100,
+          "kind": "game",
+          "home": "2,2"
+        }
+      }
+    }
+  ],
+  "extract_cases": [
+    {
+      "name": "canonical_order",
+      "base": {
+        "5,4": {
+          "remaining": 2,
+          "capacity": 400
+        },
+        "4,5": {
+          "remaining": 10,
+          "capacity": 400
+        },
+        "6,5": {
+          "remaining": 10,
+          "capacity": 400
+        },
+        "5,6": {
+          "remaining": 10,
+          "capacity": 400
+        },
+        "4,4": {
+          "remaining": 400,
+          "capacity": 400
+        }
+      },
+      "x": 5,
+      "y": 5,
+      "amount": 5,
+      "expected": {
+        "taken": 5,
+        "deposits": {
+          "5,4": {
+            "remaining": 0,
+            "capacity": 400
+          },
+          "4,5": {
+            "remaining": 7,
+            "capacity": 400
+          },
+          "6,5": {
+            "remaining": 10,
+            "capacity": 400
+          },
+          "5,6": {
+            "remaining": 10,
+            "capacity": 400
+          },
+          "4,4": {
+            "remaining": 400,
+            "capacity": 400
+          }
+        }
+      }
+    },
+    {
+      "name": "more_than_available",
+      "base": {
+        "5,4": {
+          "remaining": 2,
+          "capacity": 400
+        },
+        "4,5": {
+          "remaining": 10,
+          "capacity": 400
+        },
+        "6,5": {
+          "remaining": 10,
+          "capacity": 400
+        },
+        "5,6": {
+          "remaining": 10,
+          "capacity": 400
+        },
+        "4,4": {
+          "remaining": 400,
+          "capacity": 400
+        }
+      },
+      "x": 5,
+      "y": 5,
+      "amount": 100,
+      "expected": {
+        "taken": 32,
+        "deposits": {
+          "5,4": {
+            "remaining": 0,
+            "capacity": 400
+          },
+          "4,5": {
+            "remaining": 0,
+            "capacity": 400
+          },
+          "6,5": {
+            "remaining": 0,
+            "capacity": 400
+          },
+          "5,6": {
+            "remaining": 0,
+            "capacity": 400
+          },
+          "4,4": {
+            "remaining": 400,
+            "capacity": 400
+          }
+        }
+      }
+    },
+    {
+      "name": "nothing_adjacent",
+      "base": {
+        "4,4": {
+          "remaining": 400,
+          "capacity": 400
+        }
+      },
+      "x": 5,
+      "y": 5,
+      "amount": 5,
+      "expected": {
+        "taken": 0,
+        "deposits": {
+          "4,4": {
+            "remaining": 400,
+            "capacity": 400
+          }
+        }
+      }
+    },
+    {
+      "name": "zero_amount",
+      "base": {
+        "5,4": {
+          "remaining": 2,
+          "capacity": 400
+        },
+        "4,5": {
+          "remaining": 10,
+          "capacity": 400
+        },
+        "6,5": {
+          "remaining": 10,
+          "capacity": 400
+        },
+        "5,6": {
+          "remaining": 10,
+          "capacity": 400
+        },
+        "4,4": {
+          "remaining": 400,
+          "capacity": 400
+        }
+      },
+      "x": 5,
+      "y": 5,
+      "amount": 0,
+      "expected": {
+        "taken": 0,
+        "deposits": {
+          "5,4": {
+            "remaining": 2,
+            "capacity": 400
+          },
+          "4,5": {
+            "remaining": 10,
+            "capacity": 400
+          },
+          "6,5": {
+            "remaining": 10,
+            "capacity": 400
+          },
+          "5,6": {
+            "remaining": 10,
+            "capacity": 400
+          },
+          "4,4": {
+            "remaining": 400,
+            "capacity": 400
+          }
+        }
+      }
+    }
+  ],
+  "source_cases": [
+    {
+      "name": "two_sources_drain_same_pool",
+      "base": {
+        "4,5": {
+          "remaining": 10,
+          "capacity": 400
+        },
+        "6,5": {
+          "remaining": 10,
+          "capacity": 400
+        },
+        "6,4": {
+          "remaining": 400,
+          "capacity": 400
+        }
+      },
+      "sources": [
+        {
+          "x": 5,
+          "y": 5,
+          "share": 3
+        },
+        {
+          "x": 5,
+          "y": 5,
+          "share": 20
+        },
+        {
+          "x": 7,
+          "y": 5,
+          "share": 4
+        }
+      ],
+      "expected": {
+        "taken": 20,
+        "deposits": {
+          "4,5": {
+            "remaining": 0,
+            "capacity": 400
+          },
+          "6,5": {
+            "remaining": 0,
+            "capacity": 400
+          },
+          "6,4": {
+            "remaining": 400,
+            "capacity": 400
+          }
+        }
+      }
+    }
+  ],
+  "regrow_cases": [
+    {
+      "name": "caps_and_skips_full",
+      "base": {
+        "5,4": {
+          "remaining": 398,
+          "capacity": 400
+        },
+        "4,5": {
+          "remaining": 390,
+          "capacity": 400
+        },
+        "6,5": {
+          "remaining": 400,
+          "capacity": 400
+        },
+        "4,4": {
+          "remaining": 0,
+          "capacity": 400
+        }
+      },
+      "x": 5,
+      "y": 5,
+      "amount": 5,
+      "expected": {
+        "grown": 5,
+        "deposits": {
+          "5,4": {
+            "remaining": 400,
+            "capacity": 400
+          },
+          "4,5": {
+            "remaining": 393,
+            "capacity": 400
+          },
+          "6,5": {
+            "remaining": 400,
+            "capacity": 400
+          },
+          "4,4": {
+            "remaining": 0,
+            "capacity": 400
+          }
+        }
+      }
+    },
+    {
+      "name": "amount_beyond_room",
+      "base": {
+        "5,4": {
+          "remaining": 398,
+          "capacity": 400
+        },
+        "4,5": {
+          "remaining": 390,
+          "capacity": 400
+        },
+        "6,5": {
+          "remaining": 400,
+          "capacity": 400
+        },
+        "4,4": {
+          "remaining": 0,
+          "capacity": 400
+        }
+      },
+      "x": 5,
+      "y": 5,
+      "amount": 100,
+      "expected": {
+        "grown": 12,
+        "deposits": {
+          "5,4": {
+            "remaining": 400,
+            "capacity": 400
+          },
+          "4,5": {
+            "remaining": 400,
+            "capacity": 400
+          },
+          "6,5": {
+            "remaining": 400,
+            "capacity": 400
+          },
+          "4,4": {
+            "remaining": 0,
+            "capacity": 400
+          }
+        }
+      }
+    },
+    {
+      "name": "no_adjacent",
+      "base": {
+        "4,4": {
+          "remaining": 0,
+          "capacity": 400
+        }
+      },
+      "x": 5,
+      "y": 5,
+      "amount": 3,
+      "expected": {
+        "grown": 0,
+        "deposits": {
+          "4,4": {
+            "remaining": 0,
+            "capacity": 400
+          }
+        }
+      }
+    }
+  ],
+  "has_cases": [
+    {
+      "name": "with_stock_and_without",
+      "base": {
+        "5,4": {
+          "remaining": 2,
+          "capacity": 400
+        },
+        "4,5": {
+          "remaining": 0,
+          "capacity": 400
+        }
+      },
+      "probes": [
+        {
+          "x": 5,
+          "y": 4,
+          "expected": true
+        },
+        {
+          "x": 4,
+          "y": 5,
+          "expected": false
+        },
+        {
+          "x": 4,
+          "y": 4,
+          "expected": false
+        },
+        {
+          "x": 7,
+          "y": 7,
+          "expected": false
+        }
+      ]
+    }
+  ]
+}

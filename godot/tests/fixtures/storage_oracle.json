@@ -1,0 +1,279 @@
+{
+  "cases": [
+    {
+      "name": "empty_overflow",
+      "buildings": [],
+      "resources": {
+        "food": 700,
+        "water": 700,
+        "wood": 190,
+        "stone": 152,
+        "planks": 150
+      },
+      "expected": {
+        "capacities": {
+          "food": 600,
+          "water": 600,
+          "material": 150
+        },
+        "waste": {
+          "food": 100,
+          "water": 100,
+          "wood": 40,
+          "stone": 2,
+          "planks": 0
+        },
+        "resources_after": {
+          "food": 600,
+          "water": 600,
+          "wood": 150,
+          "stone": 150,
+          "planks": 150
+        }
+      }
+    },
+    {
+      "name": "warehouse_active",
+      "buildings": [
+        {
+          "type": "warehouse",
+          "status": "operational",
+          "active": true
+        }
+      ],
+      "resources": {
+        "food": 1300,
+        "water": 1050,
+        "wood": 150,
+        "stone": 150,
+        "planks": 150
+      },
+      "expected": {
+        "capacities": {
+          "food": 1200,
+          "water": 1000,
+          "material": 150
+        },
+        "waste": {
+          "food": 100,
+          "water": 50,
+          "wood": 0,
+          "stone": 0,
+          "planks": 0
+        },
+        "resources_after": {
+          "food": 1200,
+          "water": 1000,
+          "wood": 150,
+          "stone": 150,
+          "planks": 150
+        }
+      }
+    },
+    {
+      "name": "warehouse_wip_and_off",
+      "buildings": [
+        {
+          "type": "warehouse",
+          "status": "underConstruction",
+          "active": true
+        },
+        {
+          "type": "warehouse",
+          "status": "operational",
+          "active": false
+        }
+      ],
+      "resources": {
+        "food": 610,
+        "water": 600,
+        "wood": 0,
+        "stone": 0,
+        "planks": 0
+      },
+      "expected": {
+        "capacities": {
+          "food": 600,
+          "water": 600,
+          "material": 150
+        },
+        "waste": {
+          "food": 10,
+          "water": 0,
+          "wood": 0,
+          "stone": 0,
+          "planks": 0
+        },
+        "resources_after": {
+          "food": 600,
+          "water": 600,
+          "wood": 0,
+          "stone": 0,
+          "planks": 0
+        }
+      }
+    },
+    {
+      "name": "depot_active",
+      "buildings": [
+        {
+          "type": "depot",
+          "status": "operational",
+          "active": true
+        }
+      ],
+      "resources": {
+        "food": 0,
+        "water": 0,
+        "wood": 300,
+        "stone": 320,
+        "planks": 300
+      },
+      "expected": {
+        "capacities": {
+          "food": 600,
+          "water": 600,
+          "material": 300
+        },
+        "waste": {
+          "food": 0,
+          "water": 0,
+          "wood": 0,
+          "stone": 20,
+          "planks": 0
+        },
+        "resources_after": {
+          "food": 0,
+          "water": 0,
+          "wood": 300,
+          "stone": 300,
+          "planks": 300
+        }
+      }
+    },
+    {
+      "name": "two_depots_and_large_depot",
+      "buildings": [
+        {
+          "type": "depot",
+          "status": "operational",
+          "active": true
+        },
+        {
+          "type": "depot",
+          "status": "operational",
+          "active": true
+        },
+        {
+          "type": "largeDepot",
+          "status": "operational",
+          "active": true
+        }
+      ],
+      "resources": {
+        "food": 0,
+        "water": 0,
+        "wood": 950,
+        "stone": 900,
+        "planks": 899
+      },
+      "expected": {
+        "capacities": {
+          "food": 600,
+          "water": 600,
+          "material": 900
+        },
+        "waste": {
+          "food": 0,
+          "water": 0,
+          "wood": 50,
+          "stone": 0,
+          "planks": 0
+        },
+        "resources_after": {
+          "food": 0,
+          "water": 0,
+          "wood": 900,
+          "stone": 900,
+          "planks": 899
+        }
+      }
+    },
+    {
+      "name": "large_depot_off",
+      "buildings": [
+        {
+          "type": "largeDepot",
+          "status": "operational",
+          "active": false
+        }
+      ],
+      "resources": {
+        "food": 0,
+        "water": 0,
+        "wood": 151,
+        "stone": 150,
+        "planks": 150
+      },
+      "expected": {
+        "capacities": {
+          "food": 600,
+          "water": 600,
+          "material": 150
+        },
+        "waste": {
+          "food": 0,
+          "water": 0,
+          "wood": 1,
+          "stone": 0,
+          "planks": 0
+        },
+        "resources_after": {
+          "food": 0,
+          "water": 0,
+          "wood": 150,
+          "stone": 150,
+          "planks": 150
+        }
+      }
+    },
+    {
+      "name": "house_is_ignored",
+      "buildings": [
+        {
+          "type": "house",
+          "status": "operational",
+          "active": true
+        }
+      ],
+      "resources": {
+        "food": 600,
+        "water": 600,
+        "wood": 150,
+        "stone": 150,
+        "planks": 150
+      },
+      "expected": {
+        "capacities": {
+          "food": 600,
+          "water": 600,
+          "material": 150
+        },
+        "waste": {
+          "food": 0,
+          "water": 0,
+          "wood": 0,
+          "stone": 0,
+          "planks": 0
+        },
+        "resources_after": {
+          "food": 600,
+          "water": 600,
+          "wood": 150,
+          "stone": 150,
+          "planks": 150
+        }
+      }
+    }
+  ]
+}

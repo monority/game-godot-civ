@@ -24,8 +24,8 @@ import {
  * seule une bande `precaire` tenue assez longtemps fait partir un colon.
  *
  * Pourquoi une jauge qui glisse et non un ratio instantané : un ratio saute de
- * 0 à 100 d'un tick à l'autre, donc il ne se lit pas ; une jauge qui descend de
- * deux points par tick laisse au joueur le temps de voir venir, de comprendre
+ * 0 à 100 d'un tick à l'autre, donc il ne se lit pas ; une jauge qui descend
+ * d'un point par tick laisse au joueur le temps de voir venir, de comprendre
  * quel besoin manque, et de le corriger. C'est le modèle d'un city builder, et
  * c'est ce qui rend un départ à 0/0/0 jouable.
  *
@@ -38,10 +38,14 @@ import {
  *
  * Step170 : valeur de référence de la difficulté `standard` ; la loi lit
  * `state.rules.satisfaction.decayPerTick`, jamais cette constante.
+ * Step215 (propriétaire, 2026-12-16) : « la satisfaction et tout, l'eau, tout
+ * ça, ça va trop vite » — la pente passe de 2 à 1 point par tick, avec une
+ * horloge à 0,5 tick/s : la jauge perd 0,5 point par seconde au lieu de 4.
  */
-export const SATISFACTION_DECAY_PER_TICK = 2;
+export const SATISFACTION_DECAY_PER_TICK = 1;
 /**
- * Points gagnés par tick quand tout est servi (le soin répare, plus lentement).
+ * Points gagnés par tick quand tout est servi (le soin répare à la même pente
+ * que la baisse depuis Step215).
  * Même statut que ci-dessus : référence de `standard`, lue sur `state.rules`.
  */
 export const SATISFACTION_RECOVERY_PER_TICK = 1;

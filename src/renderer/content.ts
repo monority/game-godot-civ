@@ -9,6 +9,7 @@ import { buildDeposits } from "./scene/deposits.js";
 import { buildRoads } from "./scene/roads.js";
 import { buildBuildings } from "./scene/buildings.js";
 import { sceneSignatures } from "./scene/signature.js";
+import { animateSiteWorker, type SiteWorkerHandle } from "./scene/site.js";
 
 /**
  * What the renderer rebuilds (Step163, out of `renderer.ts`): the static
@@ -58,6 +59,18 @@ function rebuildChanged(
   }
 }
 
+function collectWorkers(buildingGroup: THREE.Group, workers: SiteWorkerHandle[]): void {
+  workers.length = 0;
+  buildingGroup.traverse((object) => {
+    const handle = object.userData.worker as SiteWorkerHandle | undefined;
+    if (handle) workers.push(handle);
+  });
+}
+
+function animateWorkers(workers: SiteWorkerHandle[], nowMs: number): void {
+  for (const worker of workers) animateSiteWorker(worker, nowMs / 1000);
+}
+
 export function createSceneContent(
   scene: THREE.Scene,
   sun: THREE.DirectionalLight,
@@ -65,6 +78,7 @@ export function createSceneContent(
   initialState: GameState,
 ): {
   update(state: GameState, overlayMode: OverlayMode): void;
+  animate(nowMs: number): void;
   dispose(): void;
 } {
   // --- static terrain -----------------------------------------------------
@@ -83,6 +97,7 @@ export function createSceneContent(
    * runs because the signatures start empty.
    */
   const seen: SceneSignatures = { buildings: "", roads: "", deposits: "" };
+  const workers: SiteWorkerHandle[] = [];
 
   function update(state: GameState, overlayMode: OverlayMode): void {
     // age atmosphere (Step041): each age is a visible chapter; palettes
@@ -99,6 +114,7 @@ export function createSceneContent(
       atmosphere,
       buildingMaterialCache,
     );
+    collectWorkers(buildingGroup, workers);
   }
 
   function dispose(): void {
@@ -111,5 +127,5 @@ export function createSceneContent(
     buildingMaterialCache.clear();
   }
 
-  return { update, dispose };
+  return { update, animate: (nowMs) => animateWorkers(workers, nowMs), dispose };
 }

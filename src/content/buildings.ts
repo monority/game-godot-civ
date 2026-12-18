@@ -20,6 +20,7 @@
  */
 
 import type { BuildingDefinition, BuildingType } from "./buildingTypes.js";
+import { DEPOT_DEFINITIONS } from "./depots.js";
 
 /**
  * Le TYPE et la FORME des bâtiments vivent dans `buildingTypes.ts` (Step183) ;
@@ -245,24 +246,8 @@ export const BUILDING_DEFINITIONS: Record<BuildingType, BuildingDefinition> = {
     jobCapacity: 0,
     housingCapacity: 0,
   },
-  depot: {
-    type: "depot",
-    displayName: "Dépôt",
-    displayNamePlural: "Dépôts",
-    constructionTicks: 2,
-    // Step188 : « un dépôt pour les ressources (toutes les ressources) ». Âge 1
-    // (un tas de bois ne demande aucune technique), ne produit rien, n'emploie
-    // personne, ÉLÈVE le plafond des matériaux (`materialCapacity`). 5 bois,
-    // sans pierre : jamais devant la carrière (8) ni le camp (2 pierre).
-    requiredAge: 1,
-    moneyCost: 0,
-    woodCost: 5,
-    plankCost: 0,
-    stoneCost: 0,
-    waterCost: 0,
-    jobCapacity: 0,
-    housingCapacity: 0,
-  },
+  // Step189 : les dépôts (petit et grand) vivent dans `depots.ts`.
+  ...DEPOT_DEFINITIONS,
   warehouse: {
     type: "warehouse",
     displayName: "Entrepôt",

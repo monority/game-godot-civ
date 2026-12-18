@@ -19,6 +19,8 @@ import { resolveRules } from "@/content/difficulties.js";
 
 /** Step170 : la loi d'eau reçoit ses règles ; ces cas testent la difficulté livrée. */
 const WATER_RULES = resolveRules().water;
+/** Même loi avec un gain de 4 au blackout : la proportionnalité reste testée. */
+const HIGH_GAIN = { ...WATER_RULES, pressureGainAtBlackout: 4 };
 import {
   WATER_PER_WELL_PER_TICK,
   nominalWaterPerWell,
@@ -72,12 +74,15 @@ describe("water pressure", () => {
   it("rises proportionally to the shortage, with a floor of one point, capped and bounded", () => {
     // the boundary case is the slowest climb there is, but it does climb.
     expect(waterPressureGain(64, 86, WATER_RULES)).toBe(1);
-    expect(waterPressureGain(43, 86, WATER_RULES)).toBe(1); // 50 %
-    expect(waterPressureGain(21, 86, WATER_RULES)).toBe(3); // 24.4 %
-    expect(waterPressureGain(0, 86, WATER_RULES)).toBe(4); // blackout
+    expect(waterPressureGain(0, 86, WATER_RULES)).toBe(1); // standard: 1 point/tick
+    // proportionality is kept by the law, tested with a 4-point rule set.
+    expect(waterPressureGain(64, 86, HIGH_GAIN)).toBe(1);
+    expect(waterPressureGain(43, 86, HIGH_GAIN)).toBe(1); // 50 %
+    expect(waterPressureGain(21, 86, HIGH_GAIN)).toBe(3); // 24.4 %
+    expect(waterPressureGain(0, 86, HIGH_GAIN)).toBe(4); // blackout
     // monotone: a worse shortage never gains less.
-    expect(waterPressureGain(21, 86, WATER_RULES)).toBeGreaterThanOrEqual(waterPressureGain(43, 86, WATER_RULES));
-    expect(waterPressureGain(0, 86, WATER_RULES)).toBeGreaterThanOrEqual(waterPressureGain(21, 86, WATER_RULES));
+    expect(waterPressureGain(21, 86, HIGH_GAIN)).toBeGreaterThanOrEqual(waterPressureGain(43, 86, HIGH_GAIN));
+    expect(waterPressureGain(0, 86, HIGH_GAIN)).toBeGreaterThanOrEqual(waterPressureGain(21, 86, HIGH_GAIN));
     // ceiling and floor hold even when the input is not bounded.
     expect(updateWaterPressure(99, 0, 86, WATER_RULES)).toBe(WATER_PRESSURE_MAX);
     expect(updateWaterPressure(WATER_PRESSURE_MAX, 0, 86, WATER_RULES)).toBe(WATER_PRESSURE_MAX);
@@ -133,7 +138,7 @@ describe("water pressure in the tick", () => {
     const dry = thirstyState();
     stepTicks(dry, 1);
     // no wells, empty stock: nothing served against ten thirsty colonists.
-    expect(dry.waterPressure).toBe(4);
+    expect(dry.waterPressure).toBe(1);
     expect(dry.resources.water).toBe(0);
 
     const funded = thirstyState();
@@ -152,8 +157,8 @@ describe("water pressure in the tick", () => {
   it("caps at 100 in a sustained blackout and is bit-identical across two runs", () => {
     const a = thirstyState();
     const b = thirstyState();
-    stepTicks(a, 30);
-    stepTicks(b, 30);
+    stepTicks(a, 100);
+    stepTicks(b, 100);
     expect(a.waterPressure).toBe(WATER_PRESSURE_MAX);
     expect(b.waterPressure).toBe(WATER_PRESSURE_MAX);
     expect(saveToString(a)).toBe(saveToString(b));

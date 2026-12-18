@@ -45,6 +45,7 @@ export const BUILDING_PALETTE: Record<BuildingType, BuildingPalette> = {
   park: { body: 0x3f7a44, accent: 0x6dbf6a },
   warehouse: { body: 0x6b5a8a, accent: 0xa890c8 },
   depot: { body: 0x8a7f63, accent: 0xc9b98f },
+  largeDepot: { body: 0x6f7a70, accent: 0xc8d0b8 },
   colonyCenter: { body: 0x8a9455, accent: 0xd6e07a },
 };
 
@@ -114,6 +115,20 @@ const BUILDERS: Record<BuildingType, (parts: Parts, level: number) => void> = {
     for (const side of [-1, 1]) {
       const post = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.3, 0.06), parts.body);
       parts.add(post, side * 0.26, 0.15, -0.2);
+    }
+  },
+  // Step189 : le grand dépôt est un MAGASIN — socle de pierre, pile haute et
+  // toit à deux pans — pour ne pas se lire comme le petit tas de rondins.
+  largeDepot: (parts) => {
+    parts.add(new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.12, 0.72), parts.body), 0, 0.06, 0);
+    parts.add(new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.3, 0.58), parts.accent), 0, 0.27, 0);
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(0.64, 0.26, 4), parts.body);
+    roof.rotation.y = Math.PI / 4;
+    parts.add(roof, 0, 0.55, 0);
+    for (const z of [-0.16, 0.16]) {
+      const log = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.78, 8), parts.accent);
+      log.rotation.z = Math.PI / 2;
+      parts.add(log, 0, 0.44, z);
     }
   },
   farm: (parts) => {

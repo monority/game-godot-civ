@@ -39,7 +39,9 @@ Exact schema is an implementation decision.
 > = the saved population, the only baseline the file can support),
 > `difficulty` (v27, absent = `standard`, exactly the rules the colony was
 > played under) and the research project (v29, absent = no project: a colony
-> saved before projects existed was not in the middle of one). The difficulty is stored as an **id**, not as a copy of its
+> saved before projects existed was not in the middle of one), and the herd's
+> `home` on game deposits (Step191 lot 1, absent = the current cell; like
+> `kind`, written on game deposits only). The difficulty is stored as an **id**, not as a copy of its
 > numbers: rules are content, like building prices, and are re-resolved by
 > `resolveRules` on load. The chain:
 > mothball flag (v14), pollution (v15), age + techs (v16), deposit capacity

@@ -1,0 +1,377 @@
+{
+  "constants": {
+    "colony_center_id": "colony-center",
+    "starting_depot_id": "depot-starting"
+  },
+  "create_cases": [
+    {
+      "id": "b-residence",
+      "type": "residence",
+      "x": -6,
+      "y": 1,
+      "expected": {
+        "id": "b-residence",
+        "type": "residence",
+        "x": -6,
+        "y": 1,
+        "status": "underConstruction",
+        "construction_ticks_left": 3,
+        "staffed": false,
+        "active": true,
+        "level": 1,
+        "wood": 0
+      }
+    },
+    {
+      "id": "b-farm",
+      "type": "farm",
+      "x": -5,
+      "y": 2,
+      "expected": {
+        "id": "b-farm",
+        "type": "farm",
+        "x": -5,
+        "y": 2,
+        "status": "underConstruction",
+        "construction_ticks_left": 3,
+        "staffed": false,
+        "active": true,
+        "level": 1,
+        "wood": 0
+      }
+    },
+    {
+      "id": "b-gatheringHut",
+      "type": "gatheringHut",
+      "x": -4,
+      "y": 3,
+      "expected": {
+        "id": "b-gatheringHut",
+        "type": "gatheringHut",
+        "x": -4,
+        "y": 3,
+        "status": "underConstruction",
+        "construction_ticks_left": 3,
+        "staffed": false,
+        "active": true,
+        "level": 1,
+        "wood": 0
+      }
+    },
+    {
+      "id": "b-huntingCamp",
+      "type": "huntingCamp",
+      "x": -3,
+      "y": 4,
+      "expected": {
+        "id": "b-huntingCamp",
+        "type": "huntingCamp",
+        "x": -3,
+        "y": 4,
+        "status": "underConstruction",
+        "construction_ticks_left": 3,
+        "staffed": false,
+        "active": true,
+        "level": 1,
+        "wood": 0
+      }
+    },
+    {
+      "id": "b-well",
+      "type": "well",
+      "x": -2,
+      "y": 5,
+      "expected": {
+        "id": "b-well",
+        "type": "well",
+        "x": -2,
+        "y": 5,
+        "status": "underConstruction",
+        "construction_ticks_left": 3,
+        "staffed": false,
+        "active": true,
+        "level": 1,
+        "wood": 0
+      }
+    },
+    {
+      "id": "b-workshop",
+      "type": "workshop",
+      "x": -1,
+      "y": 6,
+      "expected": {
+        "id": "b-workshop",
+        "type": "workshop",
+        "x": -1,
+        "y": 6,
+        "status": "underConstruction",
+        "construction_ticks_left": 3,
+        "staffed": false,
+        "active": true,
+        "level": 1,
+        "wood": 0
+      }
+    },
+    {
+      "id": "b-lumberCamp",
+      "type": "lumberCamp",
+      "x": 0,
+      "y": 7,
+      "expected": {
+        "id": "b-lumberCamp",
+        "type": "lumberCamp",
+        "x": 0,
+        "y": 7,
+        "status": "underConstruction",
+        "construction_ticks_left": 3,
+        "staffed": false,
+        "active": true,
+        "level": 1,
+        "wood": 0
+      }
+    },
+    {
+      "id": "b-quarry",
+      "type": "quarry",
+      "x": 1,
+      "y": 8,
+      "expected": {
+        "id": "b-quarry",
+        "type": "quarry",
+        "x": 1,
+        "y": 8,
+        "status": "underConstruction",
+        "construction_ticks_left": 3,
+        "staffed": false,
+        "active": true,
+        "level": 1,
+        "wood": 0
+      }
+    },
+    {
+      "id": "b-colonyCenter",
+      "type": "colonyCenter",
+      "x": 2,
+      "y": 9,
+      "expected": {
+        "id": "b-colonyCenter",
+        "type": "colonyCenter",
+        "x": 2,
+        "y": 9,
+        "status": "underConstruction",
+        "construction_ticks_left": 3,
+        "staffed": false,
+        "active": true,
+        "level": 1,
+        "wood": 0
+      }
+    },
+    {
+      "id": "b-park",
+      "type": "park",
+      "x": 3,
+      "y": 10,
+      "expected": {
+        "id": "b-park",
+        "type": "park",
+        "x": 3,
+        "y": 10,
+        "status": "underConstruction",
+        "construction_ticks_left": 3,
+        "staffed": false,
+        "active": true,
+        "level": 1,
+        "wood": 0
+      }
+    },
+    {
+      "id": "b-depot",
+      "type": "depot",
+      "x": 4,
+      "y": 11,
+      "expected": {
+        "id": "b-depot",
+        "type": "depot",
+        "x": 4,
+        "y": 11,
+        "status": "underConstruction",
+        "construction_ticks_left": 3,
+        "staffed": false,
+        "active": true,
+        "level": 1,
+        "wood": 0
+      }
+    },
+    {
+      "id": "b-largeDepot",
+      "type": "largeDepot",
+      "x": 5,
+      "y": 12,
+      "expected": {
+        "id": "b-largeDepot",
+        "type": "largeDepot",
+        "x": 5,
+        "y": 12,
+        "status": "underConstruction",
+        "construction_ticks_left": 3,
+        "staffed": false,
+        "active": true,
+        "level": 1,
+        "wood": 0
+      }
+    },
+    {
+      "id": "b-warehouse",
+      "type": "warehouse",
+      "x": 6,
+      "y": 13,
+      "expected": {
+        "id": "b-warehouse",
+        "type": "warehouse",
+        "x": 6,
+        "y": 13,
+        "status": "underConstruction",
+        "construction_ticks_left": 3,
+        "staffed": false,
+        "active": true,
+        "level": 1,
+        "wood": 0
+      }
+    }
+  ],
+  "is_working_cases": [
+    {
+      "status": "operational",
+      "active": true,
+      "staffed": true,
+      "expected": true
+    },
+    {
+      "status": "operational",
+      "active": true,
+      "staffed": false,
+      "expected": false
+    },
+    {
+      "status": "operational",
+      "active": false,
+      "staffed": true,
+      "expected": false
+    },
+    {
+      "status": "operational",
+      "active": false,
+      "staffed": false,
+      "expected": false
+    },
+    {
+      "status": "underConstruction",
+      "active": true,
+      "staffed": true,
+      "expected": false
+    },
+    {
+      "status": "underConstruction",
+      "active": true,
+      "staffed": false,
+      "expected": false
+    },
+    {
+      "status": "underConstruction",
+      "active": false,
+      "staffed": true,
+      "expected": false
+    },
+    {
+      "status": "underConstruction",
+      "active": false,
+      "staffed": false,
+      "expected": false
+    }
+  ],
+  "is_food_post": {
+    "residence": false,
+    "farm": true,
+    "gatheringHut": true,
+    "huntingCamp": true,
+    "well": false,
+    "workshop": false,
+    "lumberCamp": false,
+    "quarry": false,
+    "colonyCenter": false,
+    "park": false,
+    "depot": false,
+    "largeDepot": false,
+    "warehouse": false
+  },
+  "count_buildings": [
+    {
+      "type": "warehouse",
+      "status": "operational",
+      "active": true,
+      "staffed": true
+    },
+    {
+      "type": "warehouse",
+      "status": "operational",
+      "active": true,
+      "staffed": false
+    },
+    {
+      "type": "warehouse",
+      "status": "operational",
+      "active": false,
+      "staffed": true
+    },
+    {
+      "type": "warehouse",
+      "status": "underConstruction",
+      "active": true,
+      "staffed": true
+    },
+    {
+      "type": "depot",
+      "status": "operational",
+      "active": true,
+      "staffed": true
+    }
+  ],
+  "count_cases": [
+    {
+      "name": "warehouse_none",
+      "type": "warehouse",
+      "filter": "none",
+      "expected": 2
+    },
+    {
+      "name": "warehouse_staffed",
+      "type": "warehouse",
+      "filter": "staffed",
+      "expected": 1
+    },
+    {
+      "name": "warehouse_active",
+      "type": "warehouse",
+      "filter": "active",
+      "expected": 2
+    },
+    {
+      "name": "depot_none",
+      "type": "depot",
+      "filter": "none",
+      "expected": 1
+    },
+    {
+      "name": "depot_staffed",
+      "type": "depot",
+      "filter": "staffed",
+      "expected": 1
+    },
+    {
+      "name": "depot_active",
+      "type": "depot",
+      "filter": "active",
+      "expected": 1
+    }
+  ]
+}

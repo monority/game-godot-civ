@@ -11,10 +11,10 @@ interface SpeedSetting {
 
 export const SPEED_SETTINGS: SpeedSetting[] = [
   { id: "pause", ticksPerSecond: 0 },
-      { id: "1x", ticksPerSecond: 1 },
-      { id: "2x", ticksPerSecond: 2 },
-      { id: "4x", ticksPerSecond: 4 },
-      { id: "8x", ticksPerSecond: 8 },
+  { id: "1x", ticksPerSecond: 0.5 },
+  { id: "2x", ticksPerSecond: 1 },
+  { id: "4x", ticksPerSecond: 2 },
+  { id: "8x", ticksPerSecond: 4 },
 ];
 
 /** Themed absolutely positioned panel; position/layout rules live in CSS (#stats etc.). */

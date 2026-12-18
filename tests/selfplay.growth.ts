@@ -14,6 +14,7 @@
  */
 import type { GameState } from "@/domain/simulation/state.js";
 import { nominalWaterPerWell } from "@/domain/production/production.js";
+import { foodGroundsOfKind } from "@/domain/production/foodGrounds.js";
 import { housingCapacity } from "@/domain/population/population.js";
 import { moneyExists } from "@/domain/economy/economy.js";
 import type { FoodReservePlan } from "@/domain/storage/reserve.js";
@@ -21,9 +22,10 @@ import {
   canPay,
   farmsForAgeFoodGoal,
   farmsNeeded,
-  foodPostType,
+  foodPostsBuilt,
   foodPostsNeeded,
 } from "./selfplay.stoneage.js";
+import { unservedGameHomes } from "./selfplay.hunting.js";
 import type { BuildingType } from "@/content/buildings.js";
 import type { BuildGroup, ParkPriority } from "./selfplay.governor.js";
 
@@ -73,6 +75,8 @@ exige `puits × 10 > lits suivants`, et une cible calculée sur les lits du
    * 56 bouches à 100 %, âge 1 pour toujours). Le parc, lui, garde `bedsAhead`.
    */
   waterBeds: number;
+  /** Step191 : le joueur de village chasse le gibier mobile à l'âge 1. */
+  hunting: boolean;
 }
 
 export interface GrowthGroups {
@@ -139,7 +143,7 @@ const housingGroup = (ctx: GrowthContext): Step[] => {
         // Step182 : le poste de nourriture de l'ÂGE (hutte à l'âge 1, ferme
         // ensuite), pas la ferme en dur — sinon une colonie d'âge 1 attend une
         // ferme que sa porte interdit et ne bâtit plus jamais une maison.
-        ctx.deps.count(foodPostType(state)) >= foodPostsNeeded(state, pop + 1) &&
+        foodPostsBuilt(state) >= foodPostsNeeded(state, pop + 1) &&
         canPay(state, "residence", { moneyFloor: 60 }),
       () => ctx.deps.build("residence", false, 20),
     ],
@@ -147,22 +151,51 @@ const housingGroup = (ctx: GrowthContext): Step[] => {
 };
 
 /**
- * L'âge 1 se nourrit de cueillette (Step182).
+ * L'âge 1 se nourrit de cueillette et de chasse (Step182, Step191).
  *
  * Le propriétaire : « deux huttes, pour l'instant on est sur la cueillette ».
  * Une hutte rend 8 nourriture/tick pour une main, donc deux huttes tiennent
  * 16 bouches et la porte des 20 habitants s'ouvre à la troisième. La hutte est
- * posée À PORTÉE d'un terrain (`foodDeposits`), sinon elle ne produit rien — la
- * même loi que la carrière lit pour la pierre.
+ * posée À PORTÉE de la CUEILLETTE (`foodGroundsOfKind`), sinon elle ne produit
+ * rien — la même loi que la carrière lit pour la pierre.
+ *
+ * Step191 : le gibier est mobile et rapporte 12/tick, plus qu'une hutte. Le
+ * joueur de village pose donc d'abord un camp de chasseurs à côté de l'AIRE
+ * d'un troupeau vivant (pas de sa case du moment), tant qu'il reste un poste à
+ * poser. Sans gibier joignable ou sans pierre pour le camp, il retombe sur la
+ * hutte. Le camp se pose là où le troupeau revient, pas là où il passe.
  */
-const hutGroup = (ctx: GrowthContext): Step[] => {
-  const { state, banking } = ctx;
+const foodPostGroup = (ctx: GrowthContext): Step[] => {
+  const { state, banking, hunting } = ctx;
   const target = foodPostsNeeded(state, state.population + 1);
+  const built = foodPostsBuilt(state);
+  const hunt = hunting && state.age === 1;
   return [
     [
-      !banking && ctx.deps.count("gatheringHut") < target &&
+      !banking &&
+        hunt &&
+        built < target &&
+        Object.keys(unservedGameHomes(state)).length > 0 &&
+        canPay(state, "huntingCamp", { reserve: false }),
+      () =>
+        ctx.deps.buildNearDeposit(
+          "huntingCamp",
+          unservedGameHomes(state),
+          true,
+          20,
+        ),
+    ],
+    [
+      !banking &&
+        built < target &&
         canPay(state, "gatheringHut", { reserve: false }),
-      () => ctx.deps.buildNearDeposit("gatheringHut", state.foodDeposits, true, 20),
+      () =>
+        ctx.deps.buildNearDeposit(
+          "gatheringHut",
+          foodGroundsOfKind(state.foodDeposits, "forage"),
+          true,
+          20,
+        ),
     ],
   ];
 };
@@ -172,7 +205,7 @@ const farmGroup = (ctx: GrowthContext): Step[] => {
   // Step182 : tant que l'âge est de pierre, la ferme n'existe pas encore et
   // c'est la hutte qui porte la nourriture. L'âge 2 retrouve la doctrine ferme
   // ci-dessous, sans un chiffre de changé.
-  if (state.age < 2) return hutGroup(ctx);
+  if (state.age < 2) return foodPostGroup(ctx);
   const pop = state.population;
   // Step152: the ground is a CLOCK, not a source. A band that keeps eating off
   // it and builds nothing stands on a larder that empties in about 125 ticks;

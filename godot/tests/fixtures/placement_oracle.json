@@ -1,0 +1,1494 @@
+{
+  "placement_cases": [
+    {
+      "name": "valid_residence",
+      "config": {
+        "seed": "place-a",
+        "width": 6,
+        "height": 5
+      },
+      "center": {
+        "x": 2,
+        "y": 2
+      },
+      "age": 1,
+      "resources": {},
+      "roads": [],
+      "query": {
+        "type": "residence",
+        "x": 0,
+        "y": 0
+      },
+      "expected": {
+        "ok": true,
+        "reason": ""
+      }
+    },
+    {
+      "name": "unknown_type",
+      "config": {
+        "seed": "place-a",
+        "width": 6,
+        "height": 5
+      },
+      "center": {
+        "x": 2,
+        "y": 2
+      },
+      "age": 1,
+      "resources": {},
+      "roads": [],
+      "query": {
+        "type": "castle",
+        "x": 0,
+        "y": 0
+      },
+      "expected": {
+        "ok": false,
+        "reason": "unknownBuildingType"
+      }
+    },
+    {
+      "name": "out_of_bounds",
+      "config": {
+        "seed": "place-a",
+        "width": 6,
+        "height": 5
+      },
+      "center": {
+        "x": 2,
+        "y": 2
+      },
+      "age": 1,
+      "resources": {},
+      "roads": [],
+      "query": {
+        "type": "residence",
+        "x": -1,
+        "y": 0
+      },
+      "expected": {
+        "ok": false,
+        "reason": "outOfBounds"
+      }
+    },
+    {
+      "name": "blocked_cell",
+      "config": {
+        "seed": "place-a",
+        "width": 6,
+        "height": 5,
+        "blocked_cells": [
+          "0,0"
+        ]
+      },
+      "center": {
+        "x": 2,
+        "y": 2
+      },
+      "age": 1,
+      "resources": {},
+      "roads": [],
+      "query": {
+        "type": "residence",
+        "x": 0,
+        "y": 0
+      },
+      "expected": {
+        "ok": false,
+        "reason": "blockedCell"
+      }
+    },
+    {
+      "name": "deposit_blocked",
+      "config": {
+        "seed": "place-a",
+        "width": 6,
+        "height": 5,
+        "food_deposits": [
+          {
+            "x": 0,
+            "y": 0,
+            "amount": 100
+          }
+        ]
+      },
+      "center": {
+        "x": 2,
+        "y": 2
+      },
+      "age": 1,
+      "resources": {},
+      "roads": [],
+      "query": {
+        "type": "residence",
+        "x": 0,
+        "y": 0
+      },
+      "expected": {
+        "ok": false,
+        "reason": "depositBlocked"
+      }
+    },
+    {
+      "name": "occupied_building",
+      "config": {
+        "seed": "place-a",
+        "width": 6,
+        "height": 5
+      },
+      "center": {
+        "x": 2,
+        "y": 2
+      },
+      "age": 1,
+      "resources": {},
+      "roads": [],
+      "query": {
+        "type": "residence",
+        "x": 2,
+        "y": 2
+      },
+      "expected": {
+        "ok": false,
+        "reason": "occupied"
+      }
+    },
+    {
+      "name": "occupied_road",
+      "config": {
+        "seed": "place-a",
+        "width": 6,
+        "height": 5
+      },
+      "center": {
+        "x": 2,
+        "y": 2
+      },
+      "age": 1,
+      "resources": {},
+      "roads": [
+        "0,1"
+      ],
+      "query": {
+        "type": "residence",
+        "x": 0,
+        "y": 1
+      },
+      "expected": {
+        "ok": false,
+        "reason": "occupied"
+      }
+    },
+    {
+      "name": "center_exists",
+      "config": {
+        "seed": "place-a",
+        "width": 6,
+        "height": 5
+      },
+      "center": {
+        "x": 2,
+        "y": 2
+      },
+      "age": 1,
+      "resources": {},
+      "roads": [],
+      "query": {
+        "type": "colonyCenter",
+        "x": 0,
+        "y": 0
+      },
+      "expected": {
+        "ok": false,
+        "reason": "colonyCenterExists"
+      }
+    },
+    {
+      "name": "age_locked",
+      "config": {
+        "seed": "place-a",
+        "width": 6,
+        "height": 5
+      },
+      "center": {
+        "x": 2,
+        "y": 2
+      },
+      "age": 1,
+      "resources": {},
+      "roads": [],
+      "query": {
+        "type": "farm",
+        "x": 0,
+        "y": 0
+      },
+      "expected": {
+        "ok": false,
+        "reason": "ageLocked"
+      }
+    },
+    {
+      "name": "age_before_site",
+      "config": {
+        "seed": "place-a",
+        "width": 6,
+        "height": 5
+      },
+      "center": {
+        "x": 2,
+        "y": 2
+      },
+      "age": 1,
+      "resources": {},
+      "roads": [],
+      "query": {
+        "type": "farm",
+        "x": 2,
+        "y": 2
+      },
+      "expected": {
+        "ok": false,
+        "reason": "ageLocked"
+      }
+    },
+    {
+      "name": "tech_locked",
+      "config": {
+        "seed": "place-a",
+        "width": 6,
+        "height": 5
+      },
+      "center": {
+        "x": 2,
+        "y": 2
+      },
+      "age": 2,
+      "resources": {},
+      "roads": [],
+      "query": {
+        "type": "warehouse",
+        "x": 0,
+        "y": 0
+      },
+      "expected": {
+        "ok": false,
+        "reason": "techLocked"
+      }
+    },
+    {
+      "name": "tech_before_site",
+      "config": {
+        "seed": "place-a",
+        "width": 6,
+        "height": 5
+      },
+      "center": {
+        "x": 2,
+        "y": 2
+      },
+      "age": 2,
+      "resources": {},
+      "roads": [],
+      "query": {
+        "type": "warehouse",
+        "x": 2,
+        "y": 2
+      },
+      "expected": {
+        "ok": false,
+        "reason": "techLocked"
+      }
+    },
+    {
+      "name": "insufficient_water",
+      "config": {
+        "seed": "place-a",
+        "width": 6,
+        "height": 5
+      },
+      "center": {
+        "x": 2,
+        "y": 2
+      },
+      "age": 2,
+      "resources": {
+        "wood": 30,
+        "stone": 6,
+        "planks": 10,
+        "water": 0
+      },
+      "roads": [],
+      "query": {
+        "type": "workshop",
+        "x": 0,
+        "y": 0
+      },
+      "expected": {
+        "ok": false,
+        "reason": "insufficientWater"
+      }
+    },
+    {
+      "name": "insufficient_wood",
+      "config": {
+        "seed": "place-a",
+        "width": 6,
+        "height": 5
+      },
+      "center": {
+        "x": 2,
+        "y": 2
+      },
+      "age": 1,
+      "resources": {
+        "wood": 2
+      },
+      "roads": [],
+      "query": {
+        "type": "residence",
+        "x": 0,
+        "y": 0
+      },
+      "expected": {
+        "ok": false,
+        "reason": "insufficientWood"
+      }
+    },
+    {
+      "name": "insufficient_planks",
+      "config": {
+        "seed": "place-a",
+        "width": 6,
+        "height": 5
+      },
+      "center": {
+        "x": 2,
+        "y": 2
+      },
+      "age": 2,
+      "resources": {
+        "wood": 0,
+        "planks": 2
+      },
+      "roads": [],
+      "query": {
+        "type": "residence",
+        "x": 0,
+        "y": 0
+      },
+      "expected": {
+        "ok": false,
+        "reason": "insufficientPlanks"
+      }
+    },
+    {
+      "name": "insufficient_stone",
+      "config": {
+        "seed": "place-a",
+        "width": 6,
+        "height": 5
+      },
+      "center": {
+        "x": 2,
+        "y": 2
+      },
+      "age": 1,
+      "resources": {
+        "wood": 30,
+        "stone": 0
+      },
+      "roads": [],
+      "query": {
+        "type": "huntingCamp",
+        "x": 0,
+        "y": 0
+      },
+      "expected": {
+        "ok": false,
+        "reason": "insufficientStone"
+      }
+    },
+    {
+      "name": "well_free_stone_at_age_one",
+      "config": {
+        "seed": "place-a",
+        "width": 6,
+        "height": 5
+      },
+      "center": {
+        "x": 2,
+        "y": 2
+      },
+      "age": 1,
+      "resources": {
+        "wood": 5,
+        "stone": 0
+      },
+      "roads": [],
+      "query": {
+        "type": "well",
+        "x": 0,
+        "y": 0
+      },
+      "expected": {
+        "ok": true,
+        "reason": ""
+      }
+    },
+    {
+      "name": "quarry_valid",
+      "config": {
+        "seed": "place-a",
+        "width": 6,
+        "height": 5
+      },
+      "center": {
+        "x": 2,
+        "y": 2
+      },
+      "age": 1,
+      "resources": {
+        "wood": 8
+      },
+      "roads": [],
+      "query": {
+        "type": "quarry",
+        "x": 0,
+        "y": 0
+      },
+      "expected": {
+        "ok": true,
+        "reason": ""
+      }
+    },
+    {
+      "name": "depot_valid",
+      "config": {
+        "seed": "place-a",
+        "width": 6,
+        "height": 5
+      },
+      "center": {
+        "x": 2,
+        "y": 2
+      },
+      "age": 1,
+      "resources": {
+        "wood": 5
+      },
+      "roads": [],
+      "query": {
+        "type": "depot",
+        "x": 0,
+        "y": 0
+      },
+      "expected": {
+        "ok": true,
+        "reason": ""
+      }
+    }
+  ],
+  "road_cases": [
+    {
+      "name": "road_empty",
+      "config": {
+        "seed": "place-a",
+        "width": 6,
+        "height": 5
+      },
+      "center": {
+        "x": 2,
+        "y": 2
+      },
+      "age": 1,
+      "resources": {},
+      "roads": [],
+      "cells": [],
+      "expected": {
+        "ok": false,
+        "reason": "emptyPath"
+      }
+    },
+    {
+      "name": "road_valid",
+      "config": {
+        "seed": "place-a",
+        "width": 6,
+        "height": 5
+      },
+      "center": {
+        "x": 2,
+        "y": 2
+      },
+      "age": 1,
+      "resources": {},
+      "roads": [],
+      "cells": [
+        "0,0",
+        "0,1"
+      ],
+      "expected": {
+        "ok": true,
+        "reason": ""
+      }
+    },
+    {
+      "name": "road_out_of_bounds",
+      "config": {
+        "seed": "place-a",
+        "width": 6,
+        "height": 5
+      },
+      "center": {
+        "x": 2,
+        "y": 2
+      },
+      "age": 1,
+      "resources": {},
+      "roads": [],
+      "cells": [
+        "6,0"
+      ],
+      "expected": {
+        "ok": false,
+        "reason": "outOfBounds"
+      }
+    },
+    {
+      "name": "road_blocked",
+      "config": {
+        "seed": "place-a",
+        "width": 6,
+        "height": 5,
+        "blocked_cells": [
+          "0,0"
+        ]
+      },
+      "center": {
+        "x": 2,
+        "y": 2
+      },
+      "age": 1,
+      "resources": {},
+      "roads": [],
+      "cells": [
+        "0,0"
+      ],
+      "expected": {
+        "ok": false,
+        "reason": "blockedCell"
+      }
+    },
+    {
+      "name": "road_occupied_building",
+      "config": {
+        "seed": "place-a",
+        "width": 6,
+        "height": 5
+      },
+      "center": {
+        "x": 2,
+        "y": 2
+      },
+      "age": 1,
+      "resources": {},
+      "roads": [],
+      "cells": [
+        "2,2"
+      ],
+      "expected": {
+        "ok": false,
+        "reason": "occupied"
+      }
+    },
+    {
+      "name": "road_occupied_road",
+      "config": {
+        "seed": "place-a",
+        "width": 6,
+        "height": 5
+      },
+      "center": {
+        "x": 2,
+        "y": 2
+      },
+      "age": 1,
+      "resources": {},
+      "roads": [
+        "0,1"
+      ],
+      "cells": [
+        "0,1"
+      ],
+      "expected": {
+        "ok": false,
+        "reason": "occupied"
+      }
+    },
+    {
+      "name": "road_insufficient_money",
+      "config": {
+        "seed": "place-a",
+        "width": 6,
+        "height": 5
+      },
+      "center": {
+        "x": 2,
+        "y": 2
+      },
+      "age": 3,
+      "resources": {
+        "money": 4
+      },
+      "roads": [],
+      "cells": [
+        "0,0",
+        "0,1"
+      ],
+      "expected": {
+        "ok": false,
+        "reason": "insufficientMoney"
+      }
+    },
+    {
+      "name": "road_valid_age_three_paid",
+      "config": {
+        "seed": "place-a",
+        "width": 6,
+        "height": 5
+      },
+      "center": {
+        "x": 2,
+        "y": 2
+      },
+      "age": 3,
+      "resources": {
+        "money": 10
+      },
+      "roads": [],
+      "cells": [
+        "0,1",
+        "0,0",
+        "0,1"
+      ],
+      "expected": {
+        "ok": true,
+        "reason": ""
+      }
+    }
+  ],
+  "place_building_cases": [
+    {
+      "name": "build_residence",
+      "config": {
+        "seed": "place-a",
+        "width": 6,
+        "height": 5
+      },
+      "center": {
+        "x": 2,
+        "y": 2
+      },
+      "age": 1,
+      "resources": {
+        "wood": 30,
+        "stone": 6
+      },
+      "roads": [],
+      "command": {
+        "kind": "placeBuilding",
+        "type": "residence",
+        "x": 0,
+        "y": 0
+      },
+      "expected": {
+        "result": {
+          "ok": true,
+          "reason": ""
+        },
+        "state": {
+          "age": 1,
+          "resources": {
+            "food": 0,
+            "water": 0,
+            "money": 0,
+            "wood": 27,
+            "stone": 6,
+            "planks": 0
+          },
+          "buildings": {
+            "colony-center": {
+              "type": "colonyCenter",
+              "x": 2,
+              "y": 2,
+              "status": "operational",
+              "construction_ticks_left": 0
+            },
+            "depot-starting": {
+              "type": "depot",
+              "x": 3,
+              "y": 2,
+              "status": "operational",
+              "construction_ticks_left": 0
+            },
+            "building-1": {
+              "type": "residence",
+              "x": 0,
+              "y": 0,
+              "status": "underConstruction",
+              "construction_ticks_left": 3
+            }
+          },
+          "roads": {},
+          "building_counter": 2,
+          "road_counter": 1
+        }
+      }
+    },
+    {
+      "name": "build_well_free_stone",
+      "config": {
+        "seed": "place-a",
+        "width": 6,
+        "height": 5
+      },
+      "center": {
+        "x": 2,
+        "y": 2
+      },
+      "age": 1,
+      "resources": {
+        "wood": 30,
+        "stone": 0
+      },
+      "roads": [],
+      "command": {
+        "kind": "placeBuilding",
+        "type": "well",
+        "x": 0,
+        "y": 0
+      },
+      "expected": {
+        "result": {
+          "ok": true,
+          "reason": ""
+        },
+        "state": {
+          "age": 1,
+          "resources": {
+            "food": 0,
+            "water": 0,
+            "money": 0,
+            "wood": 25,
+            "stone": 0,
+            "planks": 0
+          },
+          "buildings": {
+            "colony-center": {
+              "type": "colonyCenter",
+              "x": 2,
+              "y": 2,
+              "status": "operational",
+              "construction_ticks_left": 0
+            },
+            "depot-starting": {
+              "type": "depot",
+              "x": 3,
+              "y": 2,
+              "status": "operational",
+              "construction_ticks_left": 0
+            },
+            "building-1": {
+              "type": "well",
+              "x": 0,
+              "y": 0,
+              "status": "underConstruction",
+              "construction_ticks_left": 3
+            }
+          },
+          "roads": {},
+          "building_counter": 2,
+          "road_counter": 1
+        }
+      }
+    },
+    {
+      "name": "build_hunting_camp",
+      "config": {
+        "seed": "place-a",
+        "width": 6,
+        "height": 5
+      },
+      "center": {
+        "x": 2,
+        "y": 2
+      },
+      "age": 1,
+      "resources": {
+        "wood": 30,
+        "stone": 5
+      },
+      "roads": [],
+      "command": {
+        "kind": "placeBuilding",
+        "type": "huntingCamp",
+        "x": 0,
+        "y": 0
+      },
+      "expected": {
+        "result": {
+          "ok": true,
+          "reason": ""
+        },
+        "state": {
+          "age": 1,
+          "resources": {
+            "food": 0,
+            "water": 0,
+            "money": 0,
+            "wood": 28,
+            "stone": 4,
+            "planks": 0
+          },
+          "buildings": {
+            "colony-center": {
+              "type": "colonyCenter",
+              "x": 2,
+              "y": 2,
+              "status": "operational",
+              "construction_ticks_left": 0
+            },
+            "depot-starting": {
+              "type": "depot",
+              "x": 3,
+              "y": 2,
+              "status": "operational",
+              "construction_ticks_left": 0
+            },
+            "building-1": {
+              "type": "huntingCamp",
+              "x": 0,
+              "y": 0,
+              "status": "underConstruction",
+              "construction_ticks_left": 3
+            }
+          },
+          "roads": {},
+          "building_counter": 2,
+          "road_counter": 1
+        }
+      }
+    },
+    {
+      "name": "build_quarry",
+      "config": {
+        "seed": "place-a",
+        "width": 6,
+        "height": 5
+      },
+      "center": {
+        "x": 2,
+        "y": 2
+      },
+      "age": 1,
+      "resources": {
+        "wood": 30
+      },
+      "roads": [],
+      "command": {
+        "kind": "placeBuilding",
+        "type": "quarry",
+        "x": 0,
+        "y": 0
+      },
+      "expected": {
+        "result": {
+          "ok": true,
+          "reason": ""
+        },
+        "state": {
+          "age": 1,
+          "resources": {
+            "food": 0,
+            "water": 0,
+            "money": 0,
+            "wood": 22,
+            "stone": 0,
+            "planks": 0
+          },
+          "buildings": {
+            "colony-center": {
+              "type": "colonyCenter",
+              "x": 2,
+              "y": 2,
+              "status": "operational",
+              "construction_ticks_left": 0
+            },
+            "depot-starting": {
+              "type": "depot",
+              "x": 3,
+              "y": 2,
+              "status": "operational",
+              "construction_ticks_left": 0
+            },
+            "building-1": {
+              "type": "quarry",
+              "x": 0,
+              "y": 0,
+              "status": "underConstruction",
+              "construction_ticks_left": 3
+            }
+          },
+          "roads": {},
+          "building_counter": 2,
+          "road_counter": 1
+        }
+      }
+    },
+    {
+      "name": "build_depot",
+      "config": {
+        "seed": "place-a",
+        "width": 6,
+        "height": 5
+      },
+      "center": {
+        "x": 2,
+        "y": 2
+      },
+      "age": 1,
+      "resources": {
+        "wood": 30
+      },
+      "roads": [],
+      "command": {
+        "kind": "placeBuilding",
+        "type": "depot",
+        "x": 0,
+        "y": 0
+      },
+      "expected": {
+        "result": {
+          "ok": true,
+          "reason": ""
+        },
+        "state": {
+          "age": 1,
+          "resources": {
+            "food": 0,
+            "water": 0,
+            "money": 0,
+            "wood": 25,
+            "stone": 0,
+            "planks": 0
+          },
+          "buildings": {
+            "colony-center": {
+              "type": "colonyCenter",
+              "x": 2,
+              "y": 2,
+              "status": "operational",
+              "construction_ticks_left": 0
+            },
+            "depot-starting": {
+              "type": "depot",
+              "x": 3,
+              "y": 2,
+              "status": "operational",
+              "construction_ticks_left": 0
+            },
+            "building-1": {
+              "type": "depot",
+              "x": 0,
+              "y": 0,
+              "status": "underConstruction",
+              "construction_ticks_left": 3
+            }
+          },
+          "roads": {},
+          "building_counter": 2,
+          "road_counter": 1
+        }
+      }
+    },
+    {
+      "name": "build_refused_insufficient_wood",
+      "config": {
+        "seed": "place-a",
+        "width": 6,
+        "height": 5
+      },
+      "center": {
+        "x": 2,
+        "y": 2
+      },
+      "age": 1,
+      "resources": {
+        "wood": 2
+      },
+      "roads": [],
+      "command": {
+        "kind": "placeBuilding",
+        "type": "residence",
+        "x": 0,
+        "y": 0
+      },
+      "expected": {
+        "result": {
+          "ok": false,
+          "reason": "insufficientWood"
+        },
+        "state": {
+          "age": 1,
+          "resources": {
+            "food": 0,
+            "water": 0,
+            "money": 0,
+            "wood": 2,
+            "stone": 0,
+            "planks": 0
+          },
+          "buildings": {
+            "colony-center": {
+              "type": "colonyCenter",
+              "x": 2,
+              "y": 2,
+              "status": "operational",
+              "construction_ticks_left": 0
+            },
+            "depot-starting": {
+              "type": "depot",
+              "x": 3,
+              "y": 2,
+              "status": "operational",
+              "construction_ticks_left": 0
+            }
+          },
+          "roads": {},
+          "building_counter": 1,
+          "road_counter": 1
+        }
+      }
+    },
+    {
+      "name": "build_refused_occupied",
+      "config": {
+        "seed": "place-a",
+        "width": 6,
+        "height": 5
+      },
+      "center": {
+        "x": 2,
+        "y": 2
+      },
+      "age": 1,
+      "resources": {},
+      "roads": [],
+      "command": {
+        "kind": "placeBuilding",
+        "type": "residence",
+        "x": 2,
+        "y": 2
+      },
+      "expected": {
+        "result": {
+          "ok": false,
+          "reason": "occupied"
+        },
+        "state": {
+          "age": 1,
+          "resources": {
+            "food": 0,
+            "water": 0,
+            "money": 0,
+            "wood": 30,
+            "stone": 0,
+            "planks": 0
+          },
+          "buildings": {
+            "colony-center": {
+              "type": "colonyCenter",
+              "x": 2,
+              "y": 2,
+              "status": "operational",
+              "construction_ticks_left": 0
+            },
+            "depot-starting": {
+              "type": "depot",
+              "x": 3,
+              "y": 2,
+              "status": "operational",
+              "construction_ticks_left": 0
+            }
+          },
+          "roads": {},
+          "building_counter": 1,
+          "road_counter": 1
+        }
+      }
+    },
+    {
+      "name": "build_colony_center_free",
+      "config": {
+        "seed": "place-a",
+        "width": 6,
+        "height": 5
+      },
+      "center": null,
+      "age": 1,
+      "resources": {
+        "wood": 30
+      },
+      "roads": [],
+      "command": {
+        "kind": "placeBuilding",
+        "type": "colonyCenter",
+        "x": 2,
+        "y": 2
+      },
+      "expected": {
+        "result": {
+          "ok": true,
+          "reason": ""
+        },
+        "state": {
+          "age": 1,
+          "resources": {
+            "food": 0,
+            "water": 0,
+            "money": 0,
+            "wood": 30,
+            "stone": 0,
+            "planks": 0
+          },
+          "buildings": {
+            "colony-center": {
+              "type": "colonyCenter",
+              "x": 2,
+              "y": 2,
+              "status": "operational",
+              "construction_ticks_left": 0
+            },
+            "depot-starting": {
+              "type": "depot",
+              "x": 3,
+              "y": 2,
+              "status": "operational",
+              "construction_ticks_left": 0
+            }
+          },
+          "roads": {},
+          "building_counter": 1,
+          "road_counter": 1
+        }
+      }
+    },
+    {
+      "name": "build_refused_age_locked",
+      "config": {
+        "seed": "place-a",
+        "width": 6,
+        "height": 5
+      },
+      "center": {
+        "x": 2,
+        "y": 2
+      },
+      "age": 1,
+      "resources": {},
+      "roads": [],
+      "command": {
+        "kind": "placeBuilding",
+        "type": "farm",
+        "x": 0,
+        "y": 0
+      },
+      "expected": {
+        "result": {
+          "ok": false,
+          "reason": "ageLocked"
+        },
+        "state": {
+          "age": 1,
+          "resources": {
+            "food": 0,
+            "water": 0,
+            "money": 0,
+            "wood": 30,
+            "stone": 0,
+            "planks": 0
+          },
+          "buildings": {
+            "colony-center": {
+              "type": "colonyCenter",
+              "x": 2,
+              "y": 2,
+              "status": "operational",
+              "construction_ticks_left": 0
+            },
+            "depot-starting": {
+              "type": "depot",
+              "x": 3,
+              "y": 2,
+              "status": "operational",
+              "construction_ticks_left": 0
+            }
+          },
+          "roads": {},
+          "building_counter": 1,
+          "road_counter": 1
+        }
+      }
+    }
+  ],
+  "place_road_cases": [
+    {
+      "name": "road_age_one_free",
+      "config": {
+        "seed": "place-a",
+        "width": 6,
+        "height": 5
+      },
+      "center": {
+        "x": 2,
+        "y": 2
+      },
+      "age": 1,
+      "resources": {
+        "money": 0
+      },
+      "roads": [],
+      "command": {
+        "kind": "placeRoads",
+        "cells": [
+          "1,0",
+          "0,0"
+        ]
+      },
+      "expected": {
+        "result": {
+          "ok": true,
+          "reason": ""
+        },
+        "state": {
+          "age": 1,
+          "resources": {
+            "food": 0,
+            "water": 0,
+            "money": 0,
+            "wood": 30,
+            "stone": 0,
+            "planks": 0
+          },
+          "buildings": {
+            "colony-center": {
+              "type": "colonyCenter",
+              "x": 2,
+              "y": 2,
+              "status": "operational",
+              "construction_ticks_left": 0
+            },
+            "depot-starting": {
+              "type": "depot",
+              "x": 3,
+              "y": 2,
+              "status": "operational",
+              "construction_ticks_left": 0
+            }
+          },
+          "roads": {
+            "road-1": {
+              "cells": [
+                "0,0",
+                "1,0"
+              ]
+            }
+          },
+          "building_counter": 1,
+          "road_counter": 2
+        }
+      }
+    },
+    {
+      "name": "road_age_three_paid",
+      "config": {
+        "seed": "place-a",
+        "width": 6,
+        "height": 5
+      },
+      "center": {
+        "x": 2,
+        "y": 2
+      },
+      "age": 3,
+      "resources": {
+        "money": 20
+      },
+      "roads": [],
+      "command": {
+        "kind": "placeRoads",
+        "cells": [
+          "1,0",
+          "0,0",
+          "1,0"
+        ]
+      },
+      "expected": {
+        "result": {
+          "ok": true,
+          "reason": ""
+        },
+        "state": {
+          "age": 3,
+          "resources": {
+            "food": 0,
+            "water": 0,
+            "money": 10,
+            "wood": 30,
+            "stone": 0,
+            "planks": 0
+          },
+          "buildings": {
+            "colony-center": {
+              "type": "colonyCenter",
+              "x": 2,
+              "y": 2,
+              "status": "operational",
+              "construction_ticks_left": 0
+            },
+            "depot-starting": {
+              "type": "depot",
+              "x": 3,
+              "y": 2,
+              "status": "operational",
+              "construction_ticks_left": 0
+            }
+          },
+          "roads": {
+            "road-1": {
+              "cells": [
+                "0,0",
+                "1,0"
+              ]
+            }
+          },
+          "building_counter": 1,
+          "road_counter": 2
+        }
+      }
+    },
+    {
+      "name": "road_refused_empty",
+      "config": {
+        "seed": "place-a",
+        "width": 6,
+        "height": 5
+      },
+      "center": {
+        "x": 2,
+        "y": 2
+      },
+      "age": 1,
+      "resources": {},
+      "roads": [],
+      "command": {
+        "kind": "placeRoads",
+        "cells": []
+      },
+      "expected": {
+        "result": {
+          "ok": false,
+          "reason": "emptyPath"
+        },
+        "state": {
+          "age": 1,
+          "resources": {
+            "food": 0,
+            "water": 0,
+            "money": 0,
+            "wood": 30,
+            "stone": 0,
+            "planks": 0
+          },
+          "buildings": {
+            "colony-center": {
+              "type": "colonyCenter",
+              "x": 2,
+              "y": 2,
+              "status": "operational",
+              "construction_ticks_left": 0
+            },
+            "depot-starting": {
+              "type": "depot",
+              "x": 3,
+              "y": 2,
+              "status": "operational",
+              "construction_ticks_left": 0
+            }
+          },
+          "roads": {},
+          "building_counter": 1,
+          "road_counter": 1
+        }
+      }
+    },
+    {
+      "name": "road_refused_occupied",
+      "config": {
+        "seed": "place-a",
+        "width": 6,
+        "height": 5
+      },
+      "center": {
+        "x": 2,
+        "y": 2
+      },
+      "age": 1,
+      "resources": {},
+      "roads": [],
+      "command": {
+        "kind": "placeRoads",
+        "cells": [
+          "2,2"
+        ]
+      },
+      "expected": {
+        "result": {
+          "ok": false,
+          "reason": "occupied"
+        },
+        "state": {
+          "age": 1,
+          "resources": {
+            "food": 0,
+            "water": 0,
+            "money": 0,
+            "wood": 30,
+            "stone": 0,
+            "planks": 0
+          },
+          "buildings": {
+            "colony-center": {
+              "type": "colonyCenter",
+              "x": 2,
+              "y": 2,
+              "status": "operational",
+              "construction_ticks_left": 0
+            },
+            "depot-starting": {
+              "type": "depot",
+              "x": 3,
+              "y": 2,
+              "status": "operational",
+              "construction_ticks_left": 0
+            }
+          },
+          "roads": {},
+          "building_counter": 1,
+          "road_counter": 1
+        }
+      }
+    }
+  ]
+}

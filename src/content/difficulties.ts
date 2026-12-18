@@ -5,6 +5,7 @@ import {
   BASE_WATER_CAPACITY,
   FOOD_PER_WAREHOUSE,
   MATERIAL_PER_DEPOT,
+  MATERIAL_PER_LARGE_DEPOT,
   WATER_PER_WAREHOUSE,
 } from "@/domain/storage/storage.js";
 import {
@@ -72,6 +73,7 @@ export const DIFFICULTIES: Record<DifficultyId, DifficultyDefinition> = {
         waterPerWarehouse: WATER_PER_WAREHOUSE,
         materialBaseCapacity: BASE_MATERIAL_CAPACITY,
         materialPerDepot: MATERIAL_PER_DEPOT,
+        materialPerLargeDepot: MATERIAL_PER_LARGE_DEPOT,
       },
       satisfaction: {
         decayPerTick: SATISFACTION_DECAY_PER_TICK,

@@ -1,0 +1,664 @@
+{
+  "cases": [
+    {
+      "name": "stone_age_everything_zero",
+      "age": 1,
+      "population": 30,
+      "buildings": [
+        {
+          "type": "colonyCenter",
+          "x": 0,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "level": 1
+        },
+        {
+          "type": "residence",
+          "x": 1,
+          "y": 1,
+          "status": "operational",
+          "active": true,
+          "level": 2
+        },
+        {
+          "type": "residence",
+          "x": 2,
+          "y": 2,
+          "status": "operational",
+          "active": true,
+          "level": 3
+        },
+        {
+          "type": "workshop",
+          "x": 4,
+          "y": 5,
+          "status": "operational",
+          "active": true,
+          "level": 1
+        },
+        {
+          "type": "workshop",
+          "x": 5,
+          "y": 4,
+          "status": "operational",
+          "active": true,
+          "level": 1
+        }
+      ],
+      "road_cells": [
+        "5,5"
+      ],
+      "researched_techs": [
+        "tradeRoutes"
+      ],
+      "trade_closed": true,
+      "planks_produced": 4,
+      "money": 10,
+      "expected": {
+        "money_exists": false,
+        "taxes": 0,
+        "commerce_per_workshop": 3,
+        "connected_workshops": 2,
+        "commerce": 0,
+        "maintenance": 0,
+        "operational_building_count": 2,
+        "crowding": 0,
+        "revenue": {
+          "taxes": 0,
+          "commerce": 0
+        },
+        "money_after_revenue": 10,
+        "pay_maintenance": 0,
+        "money_after_maintenance": 10,
+        "pay_crowding": 0,
+        "money_after_crowding": 10
+      }
+    },
+    {
+      "name": "age2_opening",
+      "age": 2,
+      "population": 10,
+      "buildings": [
+        {
+          "type": "colonyCenter",
+          "x": 0,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "level": 1
+        },
+        {
+          "type": "residence",
+          "x": 1,
+          "y": 1,
+          "status": "operational",
+          "active": true,
+          "level": 1
+        },
+        {
+          "type": "residence",
+          "x": 2,
+          "y": 2,
+          "status": "operational",
+          "active": true,
+          "level": 1
+        },
+        {
+          "type": "depot",
+          "x": 3,
+          "y": 3,
+          "status": "operational",
+          "active": true,
+          "level": 1
+        },
+        {
+          "type": "workshop",
+          "x": 4,
+          "y": 5,
+          "status": "operational",
+          "active": true,
+          "level": 1
+        }
+      ],
+      "road_cells": [
+        "5,5",
+        "6,5"
+      ],
+      "researched_techs": [],
+      "trade_closed": false,
+      "planks_produced": 0,
+      "money": 0,
+      "expected": {
+        "money_exists": true,
+        "taxes": 10,
+        "commerce_per_workshop": 2,
+        "connected_workshops": 1,
+        "commerce": 2,
+        "maintenance": 0,
+        "operational_building_count": 2,
+        "crowding": 0,
+        "revenue": {
+          "taxes": 10,
+          "commerce": 2
+        },
+        "money_after_revenue": 12,
+        "pay_maintenance": 0,
+        "money_after_maintenance": 12,
+        "pay_crowding": 0,
+        "money_after_crowding": 12
+      }
+    },
+    {
+      "name": "age2_low_population_planks",
+      "age": 2,
+      "population": 7,
+      "buildings": [
+        {
+          "type": "workshop",
+          "x": 4,
+          "y": 5,
+          "status": "operational",
+          "active": true,
+          "level": 1
+        }
+      ],
+      "road_cells": [
+        "5,5",
+        "6,5"
+      ],
+      "researched_techs": [],
+      "trade_closed": false,
+      "planks_produced": 3,
+      "money": 1,
+      "expected": {
+        "money_exists": true,
+        "taxes": 7,
+        "commerce_per_workshop": 2,
+        "connected_workshops": 1,
+        "commerce": 3,
+        "maintenance": 0,
+        "operational_building_count": 1,
+        "crowding": 0,
+        "revenue": {
+          "taxes": 7,
+          "commerce": 3
+        },
+        "money_after_revenue": 11,
+        "pay_maintenance": 0,
+        "money_after_maintenance": 11,
+        "pay_crowding": 0,
+        "money_after_crowding": 11
+      }
+    },
+    {
+      "name": "age2_trade_closure_with_tech",
+      "age": 2,
+      "population": 12,
+      "buildings": [
+        {
+          "type": "workshop",
+          "x": 4,
+          "y": 5,
+          "status": "operational",
+          "active": true,
+          "level": 1
+        },
+        {
+          "type": "workshop",
+          "x": 6,
+          "y": 4,
+          "status": "operational",
+          "active": true,
+          "level": 1
+        },
+        {
+          "type": "workshop",
+          "x": 20,
+          "y": 20,
+          "status": "operational",
+          "active": true,
+          "level": 1
+        }
+      ],
+      "road_cells": [
+        "5,5",
+        "6,5"
+      ],
+      "researched_techs": [
+        "tradeRoutes"
+      ],
+      "trade_closed": true,
+      "planks_produced": 2,
+      "money": 5,
+      "expected": {
+        "money_exists": true,
+        "taxes": 12,
+        "commerce_per_workshop": 3,
+        "connected_workshops": 2,
+        "commerce": 6,
+        "maintenance": 0,
+        "operational_building_count": 3,
+        "crowding": 0,
+        "revenue": {
+          "taxes": 12,
+          "commerce": 6
+        },
+        "money_after_revenue": 23,
+        "pay_maintenance": 0,
+        "money_after_maintenance": 23,
+        "pay_crowding": 0,
+        "money_after_crowding": 23
+      }
+    },
+    {
+      "name": "age2_house_quality",
+      "age": 2,
+      "population": 10,
+      "buildings": [
+        {
+          "type": "residence",
+          "x": 1,
+          "y": 1,
+          "status": "operational",
+          "active": true,
+          "level": 1
+        },
+        {
+          "type": "residence",
+          "x": 2,
+          "y": 2,
+          "status": "operational",
+          "active": true,
+          "level": 2
+        },
+        {
+          "type": "residence",
+          "x": 3,
+          "y": 3,
+          "status": "operational",
+          "active": true,
+          "level": 3
+        },
+        {
+          "type": "residence",
+          "x": 4,
+          "y": 4,
+          "status": "underConstruction",
+          "active": true,
+          "level": 3
+        },
+        {
+          "type": "residence",
+          "x": 5,
+          "y": 5,
+          "status": "operational",
+          "active": false,
+          "level": 2
+        }
+      ],
+      "road_cells": [],
+      "researched_techs": [],
+      "trade_closed": false,
+      "planks_produced": 0,
+      "money": 0,
+      "expected": {
+        "money_exists": true,
+        "taxes": 13,
+        "commerce_per_workshop": 2,
+        "connected_workshops": 0,
+        "commerce": 0,
+        "maintenance": 0,
+        "operational_building_count": 0,
+        "crowding": 0,
+        "revenue": {
+          "taxes": 13,
+          "commerce": 0
+        },
+        "money_after_revenue": 13,
+        "pay_maintenance": 0,
+        "money_after_maintenance": 13,
+        "pay_crowding": 0,
+        "money_after_crowding": 13
+      }
+    },
+    {
+      "name": "age3_maintenance",
+      "age": 3,
+      "population": 24,
+      "buildings": [
+        {
+          "type": "colonyCenter",
+          "x": 0,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "level": 1
+        },
+        {
+          "type": "residence",
+          "x": 1,
+          "y": 1,
+          "status": "operational",
+          "active": true,
+          "level": 1
+        },
+        {
+          "type": "residence",
+          "x": 2,
+          "y": 2,
+          "status": "operational",
+          "active": false,
+          "level": 1
+        },
+        {
+          "type": "workshop",
+          "x": 4,
+          "y": 5,
+          "status": "operational",
+          "active": true,
+          "level": 1
+        },
+        {
+          "type": "workshop",
+          "x": 5,
+          "y": 5,
+          "status": "operational",
+          "active": true,
+          "level": 1
+        },
+        {
+          "type": "workshop",
+          "x": 6,
+          "y": 6,
+          "status": "operational",
+          "active": true,
+          "level": 1
+        },
+        {
+          "type": "depot",
+          "x": 3,
+          "y": 3,
+          "status": "operational",
+          "active": true,
+          "level": 1
+        },
+        {
+          "type": "well",
+          "x": 7,
+          "y": 7,
+          "status": "operational",
+          "active": true,
+          "level": 1
+        }
+      ],
+      "road_cells": [],
+      "researched_techs": [],
+      "trade_closed": false,
+      "planks_produced": 0,
+      "money": 1,
+      "expected": {
+        "money_exists": true,
+        "taxes": 24,
+        "commerce_per_workshop": 2,
+        "connected_workshops": 0,
+        "commerce": 0,
+        "maintenance": 5,
+        "operational_building_count": 5,
+        "crowding": 2,
+        "revenue": {
+          "taxes": 24,
+          "commerce": 0
+        },
+        "money_after_revenue": 25,
+        "pay_maintenance": 5,
+        "money_after_maintenance": 20,
+        "pay_crowding": 2,
+        "money_after_crowding": 18
+      }
+    },
+    {
+      "name": "age3_poor_treasury",
+      "age": 3,
+      "population": 15,
+      "buildings": [
+        {
+          "type": "colonyCenter",
+          "x": 0,
+          "y": 0,
+          "status": "operational",
+          "active": true,
+          "level": 1
+        },
+        {
+          "type": "well",
+          "x": 2,
+          "y": 2,
+          "status": "operational",
+          "active": true,
+          "level": 1
+        },
+        {
+          "type": "workshop",
+          "x": 3,
+          "y": 3,
+          "status": "operational",
+          "active": true,
+          "level": 1
+        },
+        {
+          "type": "depot",
+          "x": 10,
+          "y": 20,
+          "status": "operational",
+          "active": true,
+          "level": 1
+        },
+        {
+          "type": "depot",
+          "x": 11,
+          "y": 20,
+          "status": "operational",
+          "active": true,
+          "level": 1
+        },
+        {
+          "type": "depot",
+          "x": 12,
+          "y": 20,
+          "status": "operational",
+          "active": true,
+          "level": 1
+        },
+        {
+          "type": "depot",
+          "x": 13,
+          "y": 20,
+          "status": "operational",
+          "active": true,
+          "level": 1
+        },
+        {
+          "type": "depot",
+          "x": 14,
+          "y": 20,
+          "status": "operational",
+          "active": true,
+          "level": 1
+        },
+        {
+          "type": "depot",
+          "x": 15,
+          "y": 20,
+          "status": "operational",
+          "active": true,
+          "level": 1
+        },
+        {
+          "type": "depot",
+          "x": 16,
+          "y": 20,
+          "status": "operational",
+          "active": true,
+          "level": 1
+        },
+        {
+          "type": "depot",
+          "x": 17,
+          "y": 20,
+          "status": "operational",
+          "active": true,
+          "level": 1
+        },
+        {
+          "type": "depot",
+          "x": 18,
+          "y": 20,
+          "status": "operational",
+          "active": true,
+          "level": 1
+        },
+        {
+          "type": "depot",
+          "x": 19,
+          "y": 20,
+          "status": "operational",
+          "active": true,
+          "level": 1
+        },
+        {
+          "type": "depot",
+          "x": 20,
+          "y": 20,
+          "status": "operational",
+          "active": true,
+          "level": 1
+        },
+        {
+          "type": "depot",
+          "x": 21,
+          "y": 20,
+          "status": "operational",
+          "active": true,
+          "level": 1
+        }
+      ],
+      "road_cells": [],
+      "researched_techs": [],
+      "trade_closed": false,
+      "planks_produced": 0,
+      "money": 0,
+      "expected": {
+        "money_exists": true,
+        "taxes": 15,
+        "commerce_per_workshop": 2,
+        "connected_workshops": 0,
+        "commerce": 0,
+        "maintenance": 14,
+        "operational_building_count": 14,
+        "crowding": 1,
+        "revenue": {
+          "taxes": 15,
+          "commerce": 0
+        },
+        "money_after_revenue": 15,
+        "pay_maintenance": 14,
+        "money_after_maintenance": 1,
+        "pay_crowding": 1,
+        "money_after_crowding": 0
+      }
+    }
+  ],
+  "water_cases": [
+    {
+      "name": "no_thirst_calm",
+      "pressure": 0,
+      "water_stock": 0,
+      "water_production": 0,
+      "water_served": 0,
+      "population": 4,
+      "unserved_paid": 0,
+      "money": 10,
+      "expected": {
+        "bill": 0,
+        "pay": 0,
+        "money_after": 10
+      }
+    },
+    {
+      "name": "below_grave_with_unserved",
+      "pressure": 74,
+      "water_stock": 0,
+      "water_production": 0,
+      "water_served": 0,
+      "population": 3,
+      "unserved_paid": 3,
+      "money": 10,
+      "expected": {
+        "bill": 0,
+        "pay": 0,
+        "money_after": 10
+      }
+    },
+    {
+      "name": "at_threshold_bills",
+      "pressure": 75,
+      "water_stock": 0,
+      "water_production": 0,
+      "water_served": 0,
+      "population": 4,
+      "unserved_paid": 4,
+      "money": 10,
+      "expected": {
+        "bill": 4,
+        "pay": 4,
+        "money_after": 6
+      }
+    },
+    {
+      "name": "partial_stock_poor_treasury",
+      "pressure": 100,
+      "water_stock": 3,
+      "water_production": 0,
+      "water_served": 3,
+      "population": 10,
+      "unserved_paid": 7,
+      "money": 2,
+      "expected": {
+        "bill": 7,
+        "pay": 7,
+        "money_after": 0
+      }
+    },
+    {
+      "name": "covered_by_well",
+      "pressure": 90,
+      "water_stock": 0,
+      "water_production": 10,
+      "water_served": 10,
+      "population": 10,
+      "unserved_paid": 0,
+      "money": 5,
+      "expected": {
+        "bill": 0,
+        "pay": 0,
+        "money_after": 5
+      }
+    },
+    {
+      "name": "two_wells_cover_twelve",
+      "pressure": 100,
+      "water_stock": 0,
+      "water_production": 20,
+      "water_served": 12,
+      "population": 12,
+      "unserved_paid": 0,
+      "money": 0,
+      "expected": {
+        "bill": 0,
+        "pay": 0,
+        "money_after": 0
+      }
+    }
+  ]
+}
