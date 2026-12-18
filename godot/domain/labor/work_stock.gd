@@ -81,7 +81,7 @@ static func _nominal_rate_per_tick(state: GameState, building_type: String) -> i
 
 ## Place libre du stock materiaux pour ce que le cycle preleve (bois ou
 ## pierre) : stock plein, le gisement reste intact.
-static func _material_room(state: GameState, kind: String) -> int:
+static func material_room(state: GameState, kind: String) -> int:
 	var cap := Storage.material_capacity(state.rules, state.buildings)
 	var stock := state.resources.wood if kind == "wood" else state.resources.stone
 	return maxi(0, cap - stock)
@@ -93,7 +93,7 @@ static func _material_room(state: GameState, kind: String) -> int:
 static func harvest(state: GameState, building: Building, cycle: WorkCycles.Cycle, deposit: Deposit) -> void:
 	var amount := mini(harvest_yield(state, building, cycle), deposit.remaining)
 	if cycle.kind == "wood" or cycle.kind == "stone":
-		amount = mini(amount, _material_room(state, cycle.kind))
+		amount = mini(amount, material_room(state, cycle.kind))
 	if amount <= 0:
 		return
 	var food := 0

@@ -220,6 +220,17 @@ static func _harvest(state: GameState, building: Building, cycle: Cycle) -> void
 		_start_travel(cycle, PHASE_RETURN)
 
 
+## Vrai quand un cycle de bois ou de pierre attend au gisement faute de place
+## dans le stock materiaux (mode economique seulement). La nourriture repousse
+## et l'eau ne s'epuise pas : jamais en attente.
+static func waiting_at_deposit(state: GameState, cycle: Cycle) -> bool:
+	if not state.work_cycles_take_stock or cycle.phase != PHASE_HARVEST:
+		return false
+	if cycle.kind != "wood" and cycle.kind != "stone":
+		return false
+	return WorkStock.material_room(state, cycle.kind) <= 0
+
+
 ## Recolte d'eau : puise une recolte dans la charge, rentre quand elle est
 ## pleine (le premier voyage est plus court si la reserve est vide).
 static func _harvest_water(state: GameState, building: Building, cycle: Cycle) -> void:

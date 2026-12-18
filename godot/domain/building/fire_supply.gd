@@ -5,7 +5,9 @@ extends RefCounted
 ## de `Campfire.WOOD_PER_TRIP` buches, prise au stock du Centre au depart et
 ## versee dans la reserve du feu a l'arrivee (plafonnee a
 ## `Campfire.RESERVE_CAPACITY`). Un feu qui disparait en route rend sa charge
-## au stock. Pas de route : Manhattan, une case par tick.
+## au stock. Trajet par `ConstructionTravel.travel_ticks`, comme le portage
+## des materiaux : deux cases par tick sur une route reliee au Centre, sinon
+## une case par tick.
 
 ## Un seul porteur de bois pour tous les feux.
 const MAX_CARRIERS := 1
@@ -92,7 +94,7 @@ static func _advance_trip(state: GameState, key: String) -> void:
 		_deposit(fire, trip)
 		_return_load(state, trip)
 		trip.phase = PHASE_TO_CENTER
-		trip.ticks_left = _distance(state, trip.target)
+		trip.ticks_left = ConstructionTravel.travel_ticks(state, trip.target.x, trip.target.y)
 		if trip.ticks_left <= 0:
 			state.fire_trips.erase(key)
 		return
@@ -109,7 +111,7 @@ static func _start_trip(state: GameState, fire: Building) -> void:
 	trip.phase = PHASE_TO_FIRE
 	trip.load = load
 	trip.target = Vector2i(fire.x, fire.y)
-	trip.ticks_left = _distance(state, trip.target)
+	trip.ticks_left = ConstructionTravel.travel_ticks(state, trip.target.x, trip.target.y)
 	state.resources.wood -= load
 	state.fire_trips[fire.id] = trip
 
@@ -126,10 +128,3 @@ static func _return_load(state: GameState, trip: Trip) -> void:
 	if trip.load > 0:
 		state.resources.add_wood(trip.load)
 		trip.load = 0
-
-
-static func _distance(state: GameState, target: Vector2i) -> int:
-	var center := ConstructionTravel.colony_center_cell(state)
-	if center == ConstructionTravel.NO_CELL:
-		return 1
-	return maxi(1, absi(target.x - center.x) + absi(target.y - center.y))

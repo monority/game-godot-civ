@@ -95,3 +95,47 @@ func test_stone_quarry_keeps_its_deposit_when_stock_is_full() -> void:
 	var food_cycle: WorkCycles.Cycle = food_state.worker_cycles["hut"]
 	equal(forage.remaining, 84, "la nourriture repousse : la recolte continue stock plein")
 	equal(food_cycle.load, 16, "deux recoltes de huit unites en charge")
+
+
+func test_worker_line_reports_waiting_at_deposit() -> void:
+	var state := _base_state()
+	var cap := Storage.material_capacity(state.rules, state.buildings)
+	state.resources.wood = cap
+	_add_post(state, "camp", "lumberCamp", 3, 3)
+	state.wood_deposits[Cells.cell_key(4, 3)] = _deposit(100)
+	for _step in range(10):
+		WorkCycles.advance(state)
+	var row := ColonyInventory.worker_row(state, "camp")
+	equal(
+		InventoryCopy.villager_line(row),
+		"Bûcheron — attend au gisement (stock plein) · sac vide",
+		"ligne du bucheron en attente",
+	)
+	state.resources.wood = cap - 4
+	WorkCycles.advance(state)
+	row = ColonyInventory.worker_row(state, "camp")
+	equal(
+		InventoryCopy.villager_line(row),
+		"Bûcheron — récolte · 3/24 bois",
+		"place liberee : le cycle repart",
+	)
+	var food := _base_state()
+	food.resources.food = Storage.food_capacity(food.rules, food.buildings)
+	food.gather_rare_rate = 0.0
+	_add_post(food, "hut", "gatheringHut", 3, 3)
+	var forage := _deposit(100)
+	forage.kind = "forage"
+	food.food_deposits[Cells.cell_key(4, 3)] = forage
+	for _step in range(4):
+		WorkCycles.advance(food)
+	var food_row := ColonyInventory.worker_row(food, "hut")
+	check(not bool(food_row.get("waiting", true)), "cueillette : jamais en attente")
+	var display := _base_state()
+	display.work_cycles_take_stock = false
+	display.resources.wood = cap
+	_add_post(display, "camp", "lumberCamp", 3, 3)
+	display.wood_deposits[Cells.cell_key(4, 3)] = _deposit(100)
+	for _step in range(3):
+		WorkCycles.advance(display)
+	var display_row := ColonyInventory.worker_row(display, "camp")
+	check(not bool(display_row.get("waiting", true)), "mode affichage : jamais en attente")

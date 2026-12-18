@@ -84,6 +84,8 @@ static func _worker_line(row: Dictionary) -> String:
 			place = "va au poste"
 		elif phase == WorkCycles.PHASE_RETURN:
 			place = "rentre au Centre"
+	elif bool(row.get("waiting", false)):
+		place = "attend au gisement (stock plein)"
 	return "%s — %s · %s" % [role, place, _load_label(row)]
 
 

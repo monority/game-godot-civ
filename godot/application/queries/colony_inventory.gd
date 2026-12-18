@@ -46,7 +46,7 @@ static func _staffed_jobs(building: Building) -> int:
 static func villagers(state: GameState) -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
 	for cycle in WorkCycles.active_cycles(state):
-		rows.append(_worker_row(cycle))
+		rows.append(_worker_row(state, cycle))
 	rows.append_array(_manoeuvre_rows(state))
 	var heating := Heating.carrier_count(state)
 	if heating > 0:
@@ -66,7 +66,7 @@ static func villagers(state: GameState) -> Array[Dictionary]:
 	return rows
 
 
-static func _worker_row(cycle: WorkCycles.Cycle) -> Dictionary:
+static func _worker_row(state: GameState, cycle: WorkCycles.Cycle) -> Dictionary:
 	return {
 		"role": "worker",
 		"id": cycle.building_id,
@@ -78,6 +78,7 @@ static func _worker_row(cycle: WorkCycles.Cycle) -> Dictionary:
 		"carry_food": cycle.carry_food,
 		"carry_herbs": cycle.carry_herbs,
 		"delivery": cycle.delivery,
+		"waiting": WorkCycles.waiting_at_deposit(state, cycle),
 	}
 
 
@@ -86,7 +87,7 @@ static func worker_row(state: GameState, building_id: String) -> Dictionary:
 	var cycle: WorkCycles.Cycle = state.worker_cycles.get(building_id)
 	if cycle == null or cycle.phase == WorkCycles.PHASE_IDLE:
 		return {}
-	return _worker_row(cycle)
+	return _worker_row(state, cycle)
 
 
 ## Ligne d'un manoeuvre qui tient encore ce chantier, ou {}.
