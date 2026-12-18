@@ -20,7 +20,10 @@ static func free_hands(state: GameState) -> int:
 		if building.staffed:
 			var definition: Dictionary = BuildingCatalog.definition(building.type)
 			staffed += int(definition["job_capacity"])
-	return maxi(0, state.population - staffed - Heating.carrier_count(state))
+	return maxi(
+		0,
+		state.population - staffed - Heating.carrier_count(state) - FireSupply.carrier_count(state),
+	)
 
 
 ## Pool de manoeuvres du tick : mains libres, bornes par les chantiers et le

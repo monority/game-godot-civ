@@ -151,6 +151,8 @@ static func _villager_title(target: Dictionary) -> String:
 			return VILLAGER_PREFIX + "Manœuvre"
 		"heating":
 			return VILLAGER_PREFIX + "Porteur de chauffage"
+		"fire":
+			return VILLAGER_PREFIX + "Porteur de bois"
 		"goods":
 			return VILLAGER_PREFIX + "Porteur"
 		"idle":
@@ -166,6 +168,8 @@ static func _villager_line(state: GameState, target: Dictionary) -> String:
 			return _manoeuvre_line(state, target)
 		"heating":
 			return _heating_line(state, target)
+		"fire":
+			return _fire_line(state, target)
 		"goods":
 			return _goods_line(state, target)
 		"idle":
@@ -190,6 +194,12 @@ static func _manoeuvre_line(state: GameState, target: Dictionary) -> String:
 static func _heating_line(state: GameState, target: Dictionary) -> String:
 	var cell: Vector2i = target.get("target_cell", Vector2i.ZERO)
 	var place := _building_name_at(state, cell, "Maison")
+	return "Porte du bois vers %s (%d,%d)." % [place, cell.x, cell.y]
+
+
+static func _fire_line(state: GameState, target: Dictionary) -> String:
+	var cell: Vector2i = target.get("target_cell", Vector2i.ZERO)
+	var place := _building_name_at(state, cell, "Feu de camp")
 	return "Porte du bois vers %s (%d,%d)." % [place, cell.x, cell.y]
 
 

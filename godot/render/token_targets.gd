@@ -32,6 +32,15 @@ static func heating(target: Vector2i, slot: int) -> Dictionary:
 	}
 
 
+static func fire_carrier(target: Vector2i, slot: int) -> Dictionary:
+	return {
+		"type": "villager",
+		"role": "fire",
+		"key": "fire:%d,%d:%d" % [target.x, target.y, slot],
+		"target_cell": target,
+	}
+
+
 static func goods(kind: String, target: Vector2i, slot: int) -> Dictionary:
 	return {
 		"type": "villager",

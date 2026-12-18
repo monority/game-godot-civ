@@ -51,6 +51,9 @@ static func villagers(state: GameState) -> Array[Dictionary]:
 	var heating := Heating.carrier_count(state)
 	if heating > 0:
 		rows.append({"role": "heating", "count": heating})
+	var fire := FireSupply.carrier_count(state)
+	if fire > 0:
+		rows.append({"role": "fire", "count": fire})
 	for shipment in state.shipments:
 		rows.append({
 			"role": "shipment",

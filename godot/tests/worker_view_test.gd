@@ -262,6 +262,7 @@ func test_campfire_gathers_idle_villagers() -> void:
 	state.buildings[house.id] = house
 	var fire := Building.create_building("building-2", "campfire", 2, 4)
 	fire.status = "operational"
+	fire.wood = Campfire.RESERVE_CAPACITY
 	state.buildings[fire.id] = fire
 	var view := WorkerView.new()
 	view.bind(state)
@@ -274,6 +275,7 @@ func test_campfire_gathers_idle_villagers() -> void:
 	var after := view.villager_tokens[0].position
 	check(Vector2(before.x - after.x, before.z - after.z).length() < 0.05, "il reste au feu")
 	state.resources.wood = 0
+	fire.wood = 0
 	view.sync()
 	view.advance(0.0)
 	var token := view.villager_tokens[0]

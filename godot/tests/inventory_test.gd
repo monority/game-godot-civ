@@ -153,7 +153,8 @@ func test_building_lines_show_contents_and_status() -> void:
 	var house := _add(state, "building-1", "residence", 2, 3)
 	house.wood = 3
 	_add(state, Building.STARTING_DEPOT_ID, "depot", 4, 3)
-	_add(state, "building-2", "campfire", 3, 2)
+	var fire := _add(state, "building-2", "campfire", 3, 2)
+	fire.wood = 5
 	_add(state, "building-3", "healer", 2, 2)
 	var site := Building.create_building("building-4", "residence", 5, 3)
 	site.status = "underConstruction"
@@ -185,6 +186,7 @@ func test_building_lines_show_contents_and_status() -> void:
 		"lignes des batiments",
 	)
 	state.resources.wood = 0
+	fire.wood = 0
 	state.herbs = 0
 	house.active = false
 	rows = ColonyInventory.buildings(state)

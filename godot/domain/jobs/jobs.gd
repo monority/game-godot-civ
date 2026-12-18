@@ -101,7 +101,10 @@ static func _projected_camp_wood(
 static func staffing_decision(state: GameState) -> Decision:
 	var decision := Decision.new()
 	var ordered := JobsAccess.staffing_order(state)
-	var remaining := maxi(0, state.population - Heating.carrier_count(state))
+	var remaining := maxi(
+		0,
+		state.population - Heating.carrier_count(state) - FireSupply.carrier_count(state),
+	)
 	remaining = _staff_hydric_reserve(state, ordered, remaining, decision.assigned)
 	var map := Logistics.build_map(state)
 	var wood_budget := state.resources.wood

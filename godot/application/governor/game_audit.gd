@@ -115,6 +115,8 @@ static func _check_buildings(state: GameState, problems: Array[String]) -> void:
 			problems.append("statut inconnu : %s=%s" % [str(id), building.status])
 		if building.construction_ticks_left < 0:
 			problems.append("chantier negatif : %s" % str(id))
+		if building.type == "campfire" and building.wood > Campfire.RESERVE_CAPACITY:
+			problems.append("reserve de feu trop haute : %s=%d" % [str(id), building.wood])
 		if _has_stock_deposit(state, building.x, building.y):
 			problems.append("batiment sur un gisement : %s" % str(id))
 		var capacity := int(BuildingCatalog.definition(building.type)["job_capacity"])

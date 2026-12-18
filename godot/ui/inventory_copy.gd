@@ -68,6 +68,8 @@ static func villager_line(row: Dictionary) -> String:
 			return _manoeuvre_line(row)
 		"heating":
 			return _heating_line(row)
+		"fire":
+			return _fire_carrier_line(row)
 		"shipment":
 			return _shipment_line(row)
 	return ""
@@ -115,6 +117,13 @@ static func _manoeuvre_line(row: Dictionary) -> String:
 static func _heating_line(row: Dictionary) -> String:
 	var count := int(row["count"])
 	return "Chauffage : %d %s de bois vers les maisons" % [
+		count, _plural(count, "porteur", "porteurs"),
+	]
+
+
+static func _fire_carrier_line(row: Dictionary) -> String:
+	var count := int(row["count"])
+	return "Feu de camp : %d %s de bois" % [
 		count, _plural(count, "porteur", "porteurs"),
 	]
 

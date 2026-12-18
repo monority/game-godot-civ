@@ -4,7 +4,8 @@ extends RefCounted
 ## Un habitant sans poste s'assoit autour d'un feu de camp allume s'il y en
 ## a un ; sinon il marche entre une maison et le Centre par des cases libres
 ## (`WalkRoute`), ou tourne autour du Centre quand aucun logement n'existe
-## encore. Les porteurs de chauffage ne sont pas comptes comme flaneurs.
+## encore. Les porteurs de chauffage et le porteur du feu ne sont pas comptes
+## comme flaneurs.
 
 ## Nombre maximal d'habitants visibles (le reste dort).
 const MAX_VILLAGERS := 4
@@ -24,7 +25,7 @@ static func places(state: GameState, sites: Array[Building]) -> Array[Dictionary
 			busy += 1
 		if building.type == "residence" and building.status == "operational":
 			homes.append(Vector2i(building.x, building.y))
-	busy += Heating.carrier_count(state)
+	busy += Heating.carrier_count(state) + FireSupply.carrier_count(state)
 	var count := clampi(state.population - busy, 0, MAX_VILLAGERS)
 	if count <= 0:
 		return places

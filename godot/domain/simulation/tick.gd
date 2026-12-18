@@ -83,6 +83,7 @@ static func _run_harvest(state: GameState) -> Harvest:
 	Extraction.produce_wood(state)
 	Extraction.produce_stone(state)
 	Campfire.burn_wood(state)
+	FireSupply.advance(state)
 	Healer.treat(state)
 	Gathering.regrow_food_grounds(state)
 	Herds.move_game_herds(state)

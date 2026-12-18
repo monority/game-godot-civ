@@ -71,7 +71,7 @@ static func _active_beds(state: GameState) -> int:
 
 ## Mains que les postes du village peuvent employer : capacite des postes
 ## actifs relies a une route d'acces (borne du portage).
-static func _posted_hands(state: GameState) -> int:
+static func posted_hands(state: GameState) -> int:
 	var road_cells := JobsAccess.village_access_cells(state)
 	var hands := 0
 	for building: Building in state.buildings.values():
@@ -94,7 +94,7 @@ static func carrier_count(state: GameState) -> int:
 		return 0
 	if state.population == 0:
 		return 0
-	var free := maxi(0, state.population - _posted_hands(state))
+	var free := maxi(0, state.population - posted_hands(state))
 	if free == 0:
 		return 0
 	var want := ceili(float(houses.size()) / float(HeatingContent.HOUSES_PER_CARRIER))

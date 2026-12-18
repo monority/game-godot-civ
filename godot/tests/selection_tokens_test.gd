@@ -156,10 +156,10 @@ func test_idle_villager_lines() -> void:
 		"ligne trajet",
 	)
 	view.free()
-	orbit.resources.wood = 10
 	var fire := Building.create_building("building-2", "campfire", 3, 4)
 	fire.status = "operational"
 	fire.active = true
+	fire.wood = Campfire.RESERVE_CAPACITY
 	orbit.buildings[fire.id] = fire
 	view = WorkerView.new()
 	view.bind(orbit)

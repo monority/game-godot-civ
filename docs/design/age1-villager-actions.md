@@ -32,7 +32,7 @@ Une action est une chose simple qu'un habitant fait à un tick. Elle a :
 | 9 | **Puiser l'eau** | Porteur d'eau | Source d'eau ou puits doté | Source / puits | Fait (cycle économique + rendu) |
 | 10 | **Livrer au Centre** | Porteur de marchandise | Colis d'eau ou de nourriture en route | Centre | Fait (colis + rendu) |
 | 11 | **Rentrer du bois pour chauffer** | Porteur de chauffage | Automne, coffre de maison à garnir | Maison | Fait (1 porteur, rendu) |
-| 12 | **Entretenir le feu de camp** | Habitant | Feu allumé | Feu de camp | Partiel (brûle 1 bois/tick ; geste d'apport à faire) |
+| 12 | **Entretenir le feu de camp** | Habitant libre | Réserve du feu sous 12 et bois au stock | Feu de camp | Fait (porteur + réserve + rendu) |
 | 13 | **Soigner** | Guérisseur | Cabane dotée et herbe disponible | Cabane de guérisseur | Partiel (soin au tick ; geste à faire) |
 | 14 | **Manger et boire** | Tous | Chaque tick | Centre / grenier / citerne | Fait (besoin au tick) |
 | 15 | **Se rassembler au feu** | Habitant sans poste | Feu de camp allumé | Autour du feu | Fait (rendu) |
@@ -112,6 +112,25 @@ gisement dans `GameState.worker_cycles` (champ Godot seul, hors snapshots).
 - **Arrêt propre** : poste sans main, arrêté, au repos d'outil ou supprimé →
   son cycle est retiré, plus de livraison.
 
+### L'entretien du feu de camp (réserve et porteur)
+
+- **Réserve** : chaque feu garde ses bûches dans `Building.wood` (plafond
+  `Campfire.RESERVE_CAPACITY = 12`). `Campfire.burn_wood` brûle 1 bûche par
+  tick et par feu actif (2 feux au plus, ordre des identifiants) dans cette
+  réserve, sans toucher au stock global. Un feu de réserve vide est éteint,
+  même avec du bois au stock.
+- **Porteur** : `FireSupply` détache un habitant libre au plus (postes reliés
+  au réseau d'accès et porteurs de chauffage retirés des mains). Il choisit
+  le feu le plus vide (`carrier_targets`), prend
+  `Campfire.WOOD_PER_TRIP = 6` bûches au stock du Centre au départ (borné par
+  la place libre du feu), marche à pied (Manhattan, 1 case/tick, sans route),
+  verse la charge dans la réserve à l'arrivée, revient à vide, puis repart.
+  Un feu qui disparaît en route rend sa charge au stock.
+- **Rendu** : porteur à sac marron (`wood`) entre le Centre et le feu,
+  sélectionnable (« Habitant — Porteur de bois », « Porte du bois vers Feu de
+  camp (x,y). »), compté dans l'inventaire (« Feu de camp : 1 porteur de
+  bois ») et retiré des flâneurs (`VillagerPlan`).
+
 ### Les matériaux de chantier (mode économique, drapeau `site_materials_carried`)
 
 - **Drapeau** : `GameState.site_materials_carried` (faux par défaut pour les
@@ -141,8 +160,8 @@ panneau en haut à droite sous le panneau d'information.
 - **Habitants** : résumé (population, lits, postes tenus, manœuvres,
   porteurs de chauffage), puis une ligne par habitant actif : métier,
   phase et charge en sac (`WorkCycles`), manœuvre de chantier et sa charge
-  (`SiteMaterials`), porteur de chauffage (`Heating`) et colis en route
-  (`GameState.shipments`).
+  (`SiteMaterials`), porteur de chauffage (`Heating`), porteur du feu
+  (`FireSupply`) et colis en route (`GameState.shipments`).
 - **Bâtiments** : une ligne par bâtiment dans l'ordre canonique des cases :
   maison (palier, lits, coffre de bois), feu de camp (allumé ou éteint),
   guérisseur (soin ou attente d'herbes), chantier (même ligne que le
@@ -166,8 +185,8 @@ Modules : `Inspector` (cibles de case), `TokenTargets` et `TokenPicker`
 1. Porter les matériaux d'un chantier prioritaire, puis des autres chantiers.
 2. Puiser l'eau et l'apporter au Centre.
 3. Cueillir, chasser, couper du bois, extraire la pierre.
-4. Chauffer les maisons en automne.
-5. Se rassembler au feu ou flâner.
+4. Chauffer les maisons en automne ; porter le bois des feux toute l'année.
+5. Se rassembler au feu allumé ou flâner.
 6. Partir si la satisfaction reste trop basse.
 
 ## 5. Questions ouvertes

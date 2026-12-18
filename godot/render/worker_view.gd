@@ -4,7 +4,8 @@ extends Node3D
 ## sur chaque chantier tenu par un manoeuvre (`Manoeuvres.manned_site_ids`) ;
 ## pendant le trajet des materiaux (`Building.travel_ticks_left`), il marche
 ## du Centre vers le chantier, charge d'un sac (`SiteMaterials.load_kind`). Un porteur marche entre le Centre et les
-## maisons a garnir pendant l'automne (`Heating.carrier_count`). Un porteur
+## maisons a garnir pendant l'automne (`Heating.carrier_count`) ; le porteur
+## du feu marche entre le Centre et le feu (`FireSupply.Trip`). Un porteur
 ## d'eau ou de nourriture marche entre le Centre et chaque poste eloigne qui
 ## travaille (`Building.goods_delay_ticks`). Les habitants qui ne travaillent
 ## pas marchent entre une maison et le Centre, ou tournent autour du Centre
@@ -91,8 +92,11 @@ func sync() -> void:
 		var kind := "worker" if load == "" else "worker:" + load
 		_token(worker_tokens, kind, TokenTargets.manoeuvre(_sites[index].id))
 	for index in _trips.size():
-		var target: Vector2i = _trips[index]["target"]
-		_token(carrier_tokens, "wood", TokenTargets.heating(target, index))
+		var trip: Dictionary = _trips[index]
+		var target: Vector2i = trip["target"]
+		var fire := str(trip["role"]) == "fire"
+		var pick := TokenTargets.fire_carrier(target, index) if fire else TokenTargets.heating(target, index)
+		_token(carrier_tokens, "wood", pick)
 	for index in _goods_trips.size():
 		var trip: Dictionary = _goods_trips[index]
 		var goods_target: Vector2i = trip["target"]
@@ -118,19 +122,18 @@ func _manned_sites() -> Array[Building]:
 	return sites
 
 
-## Un trajet par porteur : du Centre vers une maison a garnir.
+## Un trajet par porteur : chauffage vers une maison, puis porteur du feu.
 func _carrier_trips() -> Array[Dictionary]:
 	var trips: Array[Dictionary] = []
-	var count := Heating.carrier_count(_state)
-	if count <= 0:
-		return trips
-	var targets := Heating.delivery_targets(_state)
-	if targets.is_empty():
-		return trips
 	var home := _colony_center_cell()
-	for index in count:
+	var targets := Heating.delivery_targets(_state)
+	for index in Heating.carrier_count(_state):
+		if targets.is_empty():
+			break
 		var target := targets[index % targets.size()]
-		trips.append({"home": home, "target": Vector2i(target.x, target.y)})
+		trips.append({"home": home, "target": Vector2i(target.x, target.y), "role": "heating"})
+	for trip in _state.fire_trips.values():
+		trips.append({"home": home, "target": trip.target, "role": "fire"})
 	return trips
 
 
@@ -174,7 +177,7 @@ func _signature_of(
 	for trip in trips:
 		var home: Vector2i = trip["home"]
 		var target: Vector2i = trip["target"]
-		parts.append("c:%d,%d>%d,%d" % [home.x, home.y, target.x, target.y])
+		parts.append("c:%s:%d,%d>%d,%d" % [str(trip["role"]), home.x, home.y, target.x, target.y])
 	for trip in goods:
 		var target: Vector2i = trip["target"]
 		parts.append("g:%s:%d,%d" % [str(trip["kind"]), target.x, target.y])

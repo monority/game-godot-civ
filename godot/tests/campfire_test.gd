@@ -1,6 +1,6 @@
 extends "res://tests/test_case.gd"
-## Feu de camp, age 1 (mecanique Godot) : pose, combustion du bois, bonus de
-## satisfaction, textes du panneau et du prix.
+## Feu de camp, age 1 (mecanique Godot) : pose, combustion dans la reserve,
+## bonus de satisfaction, textes du panneau et du prix.
 
 func _campfire_state(wood: int = 5) -> GameState:
 	var state := GameState.new()
@@ -44,26 +44,35 @@ func test_campfire_placement_costs_wood_and_builds() -> void:
 	if fire == null:
 		return
 	check(fire.status == "underConstruction", "le feu commence en chantier")
-	Simulation.step_ticks(state, 3)
-	equal(fire.status, "operational", "feu operationnel apres 3 ticks")
-	check(Campfire.is_lit(state, fire), "feu allume avec du bois")
-	check(state.resources.wood <= 28, "prix debite a la prise puis le feu a brule du bois")
+	Simulation.step_ticks(state, 4)
+	equal(fire.status, "operational", "feu operationnel apres 4 ticks")
+	check(Campfire.is_lit(state, fire), "feu allume avec sa reserve")
+	equal(fire.wood, Campfire.WOOD_PER_TRIP - Campfire.WOOD_PER_TICK, "6 buches versees puis 1 brulee")
+	equal(state.resources.wood, 16, "2 buches au chantier et deux voyages de 6")
 	equal(state.campfire_lit, 1, "un feu a brule ce tick")
 
 
 func test_campfire_burns_at_most_two_and_raises_satisfaction() -> void:
 	var state := _campfire_state(5)
-	_fire(state, "fire-1", 1, 1)
-	_fire(state, "fire-2", 2, 1)
-	_fire(state, "fire-3", 3, 1)
+	var first := _fire(state, "fire-1", 1, 1)
+	first.wood = 5
+	var second := _fire(state, "fire-2", 2, 1)
+	second.wood = 1
+	var third := _fire(state, "fire-3", 3, 1)
+	third.wood = 5
 	equal(Campfire.lit_count(state), 2, "deux feux au plus")
 	equal(Campfire.burn_wood(state), 2, "deux feux brulent")
-	equal(state.resources.wood, 3, "deux bois pris")
+	equal(first.wood, 4, "premiere reserve baissee")
+	equal(second.wood, 0, "seconde reserve vide")
+	equal(third.wood, 5, "troisieme feu non compte")
+	equal(state.resources.wood, 5, "le stock global n'est pas touche")
 	equal(Campfire.satisfaction_bonus(state), 12, "bonus de deux feux")
-	equal(Campfire.burn_wood(state), 2, "encore deux feux")
-	equal(Campfire.burn_wood(state), 1, "plus qu'un feu avec un bois")
+	third.wood = 0
+	equal(Campfire.burn_wood(state), 1, "plus qu'un feu avec une buche")
+	equal(first.wood, 3, "une buche de plus dans la reserve")
 	equal(Campfire.satisfaction_bonus(state), 6, "bonus d'un feu")
-	equal(Campfire.burn_wood(state), 0, "plus de bois, plus de feu")
+	first.wood = 0
+	equal(Campfire.burn_wood(state), 0, "plus de reserve, plus de feu")
 	equal(Campfire.satisfaction_bonus(state), 0, "aucun bonus sans feu")
 	var inputs := Needs.Inputs.new()
 	inputs.population = 5
@@ -72,11 +81,13 @@ func test_campfire_burns_at_most_two_and_raises_satisfaction() -> void:
 	equal(Needs.satisfaction_target(inputs), 57, "cible sans feu")
 	inputs.fire_bonus = 12
 	equal(Needs.satisfaction_target(inputs), 69, "cible avec deux feux")
-	var ticked := _campfire_state(5)
-	_fire(ticked, "fire-1", 1, 1)
+	var ticked := _campfire_state(0)
+	var lit := _fire(ticked, "fire-1", 1, 1)
+	lit.wood = Campfire.RESERVE_CAPACITY
 	ticked.satisfaction = 0
 	Simulation.step_simulation(ticked)
-	equal(ticked.resources.wood, 4, "le tick a brule un bois")
+	equal(lit.wood, Campfire.RESERVE_CAPACITY - 1, "le tick a brule une buche")
+	equal(ticked.resources.wood, 0, "le tick n'a pas touche le stock global")
 	equal(ticked.campfire_lit, 1, "un feu allume au tick")
 	equal(Satisfaction.satisfaction_percent(ticked, 5, 5), 63, "cible du tick avec le feu")
 
@@ -86,6 +97,7 @@ func test_campfire_copy_lines_and_panel() -> void:
 	equal(ActionCopy.placed_line("campfire"), "Pose reussie : Feu de camp.", "pose du feu")
 	var state := _campfire_state(5)
 	var fire := _fire(state, "fire-1", 1, 1)
+	fire.wood = 5
 	equal(
 		InfoCopy.building_title(fire),
 		"Feu de camp — opérationnel",
@@ -97,6 +109,7 @@ func test_campfire_copy_lines_and_panel() -> void:
 		"ligne de feu allume",
 	)
 	state.resources.wood = 0
+	fire.wood = 0
 	equal(
 		InfoCopy.activity_line(state, fire, Activity.OPERATIONAL),
 		"Feu éteint : il faut du bois.",
